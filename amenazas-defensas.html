@@ -1,0 +1,1361 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Amenazas y Defensas</title>
+<style>:root {
+  --paper: #05060a;
+  --paper-raised: #0e1118;
+  --panel: #181c25;
+  --steel: #3a4150;
+  --chrome-hi: #2a303c;
+  --ink: #d5dae2;
+  --muted: #858d9b;
+  --cobalt: #1f33d1;
+  --on-cobalt: #ffffff;
+  --hyperlink: #7d92ff;
+  --visited: #b38cff;
+  --marker: #e8b800;
+  --on-marker: #05060a;
+  --signal: #e04a00;
+  --grid: #121725;
+  --horizon: #2a3cff;
+  --glow: #1f33d14d;
+  --scanline: #00000066;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-40: 40px;
+  --space-64: 64px;
+  --radius-0: 0;
+  --radius-chip: 2px;
+  --radius-led: 50%;
+  --shadow-hard: 4px 4px 0 0 #1f33d1;
+  --shadow-press: 1px 1px 0 0 #1f33d1;
+  --bevel-out: inset -2px -2px 0 0 #05060a, inset 2px 2px 0 0 #2a303c;
+  --bevel-in: inset 2px 2px 0 0 #05060a, inset -2px -2px 0 0 #2a303c;
+  --dur-snap: 80ms;
+  --dur-step: 240ms;
+  --dur-wipe: 480ms;
+  --dur-type: 28ms;
+  --dur-blink: 1060ms;
+  --dur-ticker: 18s;
+  --dur-floor: 6s;
+  --ease-snap: steps(4, end);
+  --ease-wipe: steps(8, end);
+  --ease-mech: cubic-bezier(0.7, 0, 0.3, 1);
+  --ease-linear: linear;
+  --font-display: "Michroma", "Arial Black", sans-serif;
+  --font-sans: "IBM Plex Sans", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", "Courier New", monospace;
+  --font-pixel: "VT323", "Courier New", monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; margin: 0; }
+body { background: var(--paper); color: var(--ink); }
+</style>
+<style>@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Michroma&family=VT323&display=swap");
+
+body { margin: 0; padding: 16px; color-scheme: dark; background-color: var(--paper); background-image: repeating-linear-gradient(0deg, var(--scanline) 0 1px, transparent 1px 3px), linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: auto, var(--space-24) var(--space-24), var(--space-24) var(--space-24); color: var(--ink); font-family: var(--font-sans); font-size: 16px; line-height: 26px; }
+.nc-row { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: flex-start; }
+.nc-label { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.nc-mark { background: var(--marker); color: var(--on-marker); padding: 0 var(--space-4); }
+.nc-link { color: var(--hyperlink); text-decoration: underline; }
+.nc-link:visited { color: var(--visited); }
+
+.nc-win { border: 2px solid var(--steel); background: var(--paper-raised); box-shadow: var(--shadow-hard); border-radius: var(--radius-0); min-width: 0; max-width: 100%; }
+.nc-win-bar { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-4) var(--space-8); background: var(--cobalt); color: var(--on-cobalt); border-bottom: 2px solid var(--steel); }
+.nc-led { width: 8px; height: 8px; border-radius: var(--radius-led); background: var(--marker); border: 1px solid var(--ink); animation: nc-blink var(--dur-blink) var(--ease-snap) infinite; }
+.nc-win-ctl { margin-left: auto; display: flex; gap: var(--space-4); }
+.nc-win-ctl span { width: 16px; height: 14px; background: var(--panel); box-shadow: var(--bevel-out); color: var(--ink); font: 600 10px/14px var(--font-mono); text-align: center; }
+.nc-win-body { padding: var(--space-24); }
+.nc-win-body h2 { font-family: var(--font-display); font-size: 20px; line-height: 28px; font-weight: 400; margin: 0 0 var(--space-8); }
+.nc-win-body p { margin: 0; max-width: 65ch; }
+.nc-enter { animation: nc-wipe var(--dur-wipe) var(--ease-wipe) both; }
+
+.nc-btn { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: var(--space-8) var(--space-16); background: var(--panel); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--radius-0); box-shadow: var(--bevel-out), var(--shadow-hard); cursor: pointer; transition: transform var(--dur-snap) var(--ease-snap), box-shadow var(--dur-snap) var(--ease-snap); }
+.nc-btn:hover { background: var(--chrome-hi); }
+.nc-btn:active { transform: translate(3px, 3px); box-shadow: var(--bevel-in), var(--shadow-press); }
+.nc-btn:focus-visible { outline: 2px dashed var(--ink); outline-offset: 4px; }
+.nc-btn-primary { background: var(--cobalt); color: var(--on-cobalt); }
+.nc-btn-primary:hover { background: var(--cobalt); text-decoration: underline; }
+
+.nc-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-16); }
+.nc-step { border: 2px solid var(--ink); background: var(--paper-raised); padding: var(--space-16); display: grid; gap: var(--space-8); min-width: 0; transition: background var(--dur-step) var(--ease-snap); }
+.nc-step-n { font-family: var(--font-pixel); font-size: 40px; line-height: 40px; color: var(--muted); }
+.nc-step.is-active { background: var(--marker); color: var(--on-marker); box-shadow: var(--shadow-hard); }
+.nc-step.is-active .nc-step-n { color: var(--on-marker); }
+.nc-step.is-active .nc-step-n::after { content: "_"; animation: nc-blink var(--dur-blink) var(--ease-snap) infinite; }
+.nc-step.is-done .nc-step-n { color: var(--hyperlink); }
+
+.nc-analogy { display: grid; grid-template-columns: 1fr auto 1fr; border: 2px solid var(--ink); background: var(--paper-raised); box-shadow: var(--shadow-hard); }
+.nc-analogy > div { padding: var(--space-16) var(--space-24); min-width: 0; display: grid; gap: var(--space-8); }
+.nc-analogy-eq { display: flex; align-items: center; justify-content: center; padding: 0 var(--space-16); background: var(--cobalt); color: var(--on-cobalt); font: 400 40px/1 var(--font-pixel); border-inline: 2px solid var(--ink); }
+.nc-analogy .nc-label { color: var(--muted); }
+@media (max-width: 520px) { .nc-analogy { grid-template-columns: 1fr; } .nc-analogy-eq { border-inline: 0; border-block: 2px solid var(--ink); padding: var(--space-8); } }
+
+.nc-alert { border: 2px solid var(--ink); background: var(--signal); color: var(--on-marker); padding: var(--space-16); box-shadow: var(--shadow-hard); }
+
+.nc-ticker { border: 2px solid var(--steel); background: var(--panel); color: var(--ink); overflow: hidden; display: flex; font: 400 20px/32px var(--font-pixel); }
+.nc-ticker-tag { position: relative; z-index: 1; flex: none; background: var(--marker); color: var(--on-marker); padding: 0 var(--space-8); }
+.nc-ticker-track { display: flex; gap: var(--space-40); white-space: nowrap; padding-left: var(--space-16); animation: nc-scroll var(--dur-ticker) var(--ease-linear) infinite; }
+
+.nc-cursor::after { content: "\2588"; margin-left: 2px; animation: nc-blink var(--dur-blink) var(--ease-snap) infinite; }
+
+.nc-stage { position: relative; overflow: hidden; isolation: isolate; min-height: 320px; background: var(--paper); padding: var(--space-40) var(--space-24); }
+.nc-stage::before { content: ""; position: absolute; left: -50%; right: -50%; bottom: -10%; height: 60%; z-index: -2; background-image: linear-gradient(var(--horizon) 2px, transparent 2px), linear-gradient(90deg, var(--horizon) 2px, transparent 2px); background-size: var(--space-64) var(--space-64); transform: perspective(320px) rotateX(62deg); transform-origin: 50% 0; animation: nc-floor var(--dur-floor) var(--ease-linear) infinite; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%); mask-image: linear-gradient(to bottom, transparent, #000 45%); }
+.nc-stage::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 70% 30% at 50% 56%, var(--glow), transparent 70%), repeating-linear-gradient(0deg, var(--scanline) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, var(--paper) 100%); }
+.nc-stage-horizon { position: absolute; left: 0; right: 0; top: 52%; height: 2px; z-index: -1; background: var(--horizon); box-shadow: 0 0 24px 4px var(--glow); }
+
+@keyframes nc-floor { from { background-position: 0 0; } to { background-position: 0 var(--space-64); } }
+@keyframes nc-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes nc-blink { 50% { opacity: 0; } }
+@keyframes nc-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .nc-stage::before, .nc-enter, .nc-led, .nc-ticker-track, .nc-cursor::after, .nc-step.is-active .nc-step-n::after { animation: none; }
+  .nc-btn, .nc-step, .nc-layer, .nc-msg, .nc-cw-code li, .nc-dg-bar i { transition: none; }
+}
+
+.nc-ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; display: block; }
+.nc-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--space-8); }
+.nc-icon-cell { border: 2px solid var(--steel); background: var(--paper-raised); padding: var(--space-16) var(--space-8); display: grid; justify-items: center; gap: var(--space-8); text-align: center; min-width: 0; }
+.nc-icon-box { width: 48px; height: 48px; display: grid; place-items: center; background: var(--panel); box-shadow: var(--bevel-out); color: var(--ink); }
+.nc-icon-cell:hover .nc-icon-box { background: var(--cobalt); color: var(--on-cobalt); }
+.nc-icon-desc { font-size: 12px; line-height: 16px; color: var(--muted); }
+
+.nc-dg [hidden] { display: none !important; }
+.nc-dg { display: grid; gap: var(--space-16); border: 2px solid var(--steel); background: var(--paper-raised); box-shadow: var(--shadow-hard); padding: var(--space-24); min-width: 0; outline: none; }
+.nc-dg:focus-visible { outline: 2px dashed var(--marker); outline-offset: 4px; }
+.nc-dg-head { display: grid; gap: var(--space-4); }
+.nc-dg-type { color: var(--hyperlink); }
+.nc-dg-title { font: 400 22px/30px var(--font-display); margin: 0; text-wrap: balance; }
+.nc-dg-sub { margin: 0; color: var(--muted); max-width: 70ch; }
+.nc-dg-legend, .nc-dg-gloss { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-16); align-items: center; font: 400 13px/18px var(--font-mono); }
+.nc-dg-legend .nc-label, .nc-dg-gloss .nc-label { color: var(--muted); }
+.nc-lg { display: inline-flex; align-items: center; gap: var(--space-8); }
+.nc-lg i { width: 28px; height: 0; border-top: 2px solid var(--hyperlink); }
+.nc-lg-res i { border-top: 2px dashed var(--ink); }
+.nc-lg-async i { border-top: 2px dotted var(--muted); }
+.nc-lg-err i { border-top-color: var(--signal); }
+.nc-lg-active i { height: 12px; width: 12px; border: 0; background: var(--marker); }
+.nc-chip { border: 1px solid var(--steel); background: var(--panel); padding: 2px var(--space-8); }
+.nc-chip b { color: var(--marker); font-weight: 600; }
+.nc-dg-canvas { overflow-x: auto; border: 2px solid var(--steel); background: var(--paper); min-width: 0; }
+.nc-svg { display: block; font-family: var(--font-mono); }
+.nc-zone { fill: var(--paper); }
+.nc-zone-alt { fill: var(--grid); }
+.nc-zone-t { fill: var(--muted); font: 600 11px var(--font-mono); letter-spacing: .08em; }
+.nc-node rect, .nc-actor rect { fill: var(--panel); stroke: var(--steel); stroke-width: 2; }
+.nc-node-ic { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: square; }
+.nc-node-t { fill: var(--ink); font: 600 13px var(--font-sans); }
+.nc-node-s { fill: var(--muted); font: 400 11px var(--font-mono); }
+.nc-node.is-on rect, .nc-actor.is-on rect { fill: var(--marker); stroke: var(--marker); }
+.nc-node.is-on .nc-node-t, .nc-node.is-on .nc-node-s, .nc-actor.is-on .nc-node-t, .nc-actor.is-on .nc-node-s { fill: var(--on-marker); }
+.nc-node.is-on .nc-node-ic, .nc-actor.is-on .nc-node-ic { stroke: var(--on-marker); }
+.nc-edge { fill: none; stroke-width: 2; opacity: .35; }
+.nc-edge-req { stroke: var(--hyperlink); }
+.nc-edge-res { stroke: var(--ink); stroke-dasharray: 6 4; }
+.nc-edge-async { stroke: var(--muted); stroke-dasharray: 2 4; }
+.nc-edge-err { stroke: var(--signal); }
+.nc-edge.is-done { opacity: .75; }
+.nc-edge.is-on, .nc-msg.is-on .nc-edge { opacity: 1; stroke: var(--marker); stroke-width: 3; }
+.nc-ah { opacity: 1; }
+.nc-ah-req { fill: var(--hyperlink); } .nc-ah-res { fill: var(--ink); } .nc-ah-async { fill: var(--muted); } .nc-ah-err { fill: var(--signal); } .nc-ah-on { fill: var(--marker); }
+.nc-badge rect { fill: var(--paper); stroke: var(--steel); stroke-width: 2; }
+.nc-badge text { fill: var(--ink); font: 400 16px var(--font-pixel); text-anchor: middle; }
+.nc-badge .nc-badge-l { text-anchor: start; font: 600 11px var(--font-mono); fill: var(--muted); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+.nc-badge.is-on rect { fill: var(--marker); stroke: var(--marker); }
+.nc-badge.is-on text { fill: var(--on-marker); }
+.nc-badge.is-on .nc-badge-l { fill: var(--marker); }
+.nc-pk { fill: var(--marker); stroke: var(--on-marker); stroke-width: 2; }
+.nc-life { stroke: var(--steel); stroke-width: 2; stroke-dasharray: 4 6; }
+.nc-msg { transition: opacity var(--dur-step) var(--ease-snap); }
+.nc-msg.is-todo { opacity: .3; }
+.nc-msg-t { fill: var(--ink); font: 600 12px var(--font-mono); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+.nc-msg.is-on .nc-msg-t { fill: var(--marker); }
+.nc-seq-n { fill: var(--panel); stroke: var(--steel); stroke-width: 1; }
+.nc-seq-nt { fill: var(--ink); font: 400 15px var(--font-pixel); text-anchor: middle; }
+.nc-msg.is-on .nc-seq-n { fill: var(--marker); stroke: var(--marker); }
+.nc-msg.is-on .nc-seq-nt { fill: var(--on-marker); }
+
+.nc-dg-cap { display: grid; grid-template-columns: auto 1fr 1fr 1.2fr; border: 2px solid var(--steel); background: var(--paper); }
+.nc-dg-cap:has(.nc-cap-codecell[hidden]) { grid-template-columns: auto 1fr 1fr; }
+.nc-dg-cap > div { padding: var(--space-16); display: grid; gap: var(--space-8); align-content: start; min-width: 0; border-left: 2px solid var(--steel); }
+.nc-dg-cap > div:first-child { border-left: 0; background: var(--marker); color: var(--on-marker); }
+.nc-dg-cap .nc-label { color: var(--muted); }
+.nc-dg-cap > div:first-child .nc-label { color: var(--on-marker); }
+.nc-cap-count { font: 400 40px/40px var(--font-pixel); }
+.nc-dg-cap p { margin: 0; }
+.nc-cap-code { margin: 0; font: 400 13px/20px var(--font-mono); color: var(--hyperlink); white-space: pre-wrap; word-break: break-word; }
+.nc-dg-ctl { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; }
+.nc-dg-bar { flex: 1 1 160px; height: 14px; border: 2px solid var(--steel); background: var(--paper); }
+.nc-dg-bar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--cobalt) 0 10px, transparent 10px 12px); transition: width var(--dur-step) var(--ease-snap); }
+@media (max-width: 760px) { .nc-dg-cap { grid-template-columns: 1fr; } .nc-dg-cap > div { border-left: 0; border-top: 2px solid var(--steel); } .nc-dg-cap > div:first-child { border-top: 0; } }
+
+.nc-stack { display: grid; gap: var(--space-8); padding: var(--space-16); }
+.nc-layer { display: grid; grid-template-columns: 48px 32px 1fr auto; gap: var(--space-16); align-items: center; border: 2px solid var(--steel); background: var(--panel); padding: var(--space-8) var(--space-16); margin-inline: calc(var(--depth) * 16px); transition: background var(--dur-step) var(--ease-snap); color: var(--ink); }
+.nc-layer-n { font: 400 32px/1 var(--font-pixel); color: var(--muted); }
+.nc-layer-t { display: grid; min-width: 0; }
+.nc-layer-t small { color: var(--muted); font-size: 13px; line-height: 18px; }
+.nc-layer-e { color: var(--hyperlink); }
+.nc-layer.is-on { background: var(--marker); border-color: var(--marker); color: var(--on-marker); box-shadow: var(--shadow-hard); }
+.nc-layer.is-on .nc-layer-n, .nc-layer.is-on small, .nc-layer.is-on .nc-layer-e { color: var(--on-marker); }
+@media (max-width: 600px) { .nc-layer { grid-template-columns: 32px 24px 1fr; margin-inline: 0; } .nc-layer-e { display: none; } }
+
+.nc-cw { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0; }
+.nc-cw-bar { padding: var(--space-4) var(--space-8); background: var(--panel); border-bottom: 2px solid var(--steel); color: var(--muted); }
+.nc-cw-code { border-right: 2px solid var(--steel); min-width: 0; overflow-x: auto; }
+.nc-cw-code ol { margin: 0; padding: var(--space-8) 0; list-style: none; counter-reset: ln; font: 400 13px/22px var(--font-mono); }
+.nc-cw-code li { counter-increment: ln; display: flex; white-space: pre; padding-right: var(--space-16); transition: background var(--dur-step) var(--ease-snap); }
+.nc-cw-code li::before { content: counter(ln); width: 40px; flex: none; text-align: right; padding-right: var(--space-16); color: var(--muted); }
+.nc-cw-code li.is-on { background: var(--marker); color: var(--on-marker); }
+.nc-cw-code li.is-on::before { color: var(--on-marker); content: "\25B6"; }
+.nc-cw-side { min-width: 0; display: grid; align-content: start; }
+.nc-cw-state { width: 100%; border-collapse: collapse; font: 400 13px/20px var(--font-mono); }
+.nc-cw-state th, .nc-cw-state td { text-align: left; padding: var(--space-4) var(--space-8); border-bottom: 1px solid var(--steel); vertical-align: top; word-break: break-word; }
+.nc-cw-state th { color: var(--hyperlink); width: 40%; font-weight: 600; }
+.nc-cw-state tr.is-on { background: var(--marker); }
+.nc-cw-state tr.is-on th, .nc-cw-state tr.is-on td { color: var(--on-marker); }
+.nc-cw-empty { color: var(--muted); }
+.nc-tbl-wrap { overflow-x: auto; }
+.nc-tbl { border-collapse: collapse; font: 400 13px/20px var(--font-mono); width: 100%; font-variant-numeric: tabular-nums; }
+.nc-tbl th, .nc-tbl td { border: 1px solid var(--steel); padding: 2px var(--space-8); text-align: left; white-space: nowrap; }
+.nc-tbl th { background: var(--panel); color: var(--muted); font-weight: 600; }
+.nc-tbl .is-on { background: var(--marker); color: var(--on-marker); }
+@media (max-width: 760px) { .nc-cw { grid-template-columns: 1fr; } .nc-cw-code { border-right: 0; border-bottom: 2px solid var(--steel); } }
+
+.nc-x, .nc-x * { box-sizing: border-box; }
+.nc-x [hidden] { display: none !important; }
+.nc-x-railbtn { display: none; }
+.nc-x { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--paper); color: var(--ink); }
+.nc-x-top { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-8) var(--space-16); background: var(--panel); border-bottom: 2px solid var(--steel); box-shadow: var(--bevel-out); min-width: 0; }
+.nc-x-brand { font: 400 13px/1 var(--font-display); white-space: nowrap; }
+.nc-x-concept { color: var(--hyperlink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nc-x-pos { margin-left: auto; color: var(--marker); }
+.nc-x-clock { font: 400 20px/1 var(--font-pixel); color: var(--hyperlink); }
+.nc-x-body { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 0; }
+.nc-x-rail { overflow-y: auto; padding: var(--space-16); display: grid; gap: var(--space-16); align-content: start; border-right: 2px solid var(--steel); background: var(--paper); }
+.nc-x .nc-win-body { display: grid; gap: var(--space-8); }
+.nc-x .nc-win-body p + p { margin-top: 0; }
+.nc-x-rail .nc-win { box-shadow: none; }
+.nc-x-rail .nc-win-body { padding: var(--space-16); }
+.nc-x-ctx { display: grid; gap: var(--space-8); }
+.nc-x-ctx-c { font: 400 16px/22px var(--font-display); }
+.nc-x-ctx p { font-size: 14px; line-height: 22px; }
+.nc-x-tags { display: flex; flex-wrap: wrap; gap: var(--space-4); font: 400 12px/18px var(--font-mono); }
+.nc-x-map { list-style: none; margin: 0; padding: var(--space-8); display: grid; gap: var(--space-4); }
+.nc-x-map button { width: 100%; display: grid; grid-template-columns: 36px 1fr; gap: var(--space-8); align-items: center; text-align: left; background: transparent; color: var(--ink); border: 2px solid transparent; padding: var(--space-4) var(--space-8); font: 400 14px/18px var(--font-sans); cursor: pointer; }
+.nc-x-map button small { display: block; color: var(--muted); font-size: 10px; line-height: 14px; }
+.nc-x-map-n { font: 400 24px/1 var(--font-pixel); color: var(--muted); }
+.nc-x-map button:hover { border-color: var(--steel); }
+.nc-x-map button.is-done .nc-x-map-n { color: var(--hyperlink); }
+.nc-x-map button.is-on { background: var(--marker); color: var(--on-marker); }
+.nc-x-map button.is-on small, .nc-x-map button.is-on .nc-x-map-n { color: var(--on-marker); }
+.nc-x-map button:focus-visible { outline: 2px dashed var(--marker); outline-offset: 2px; }
+.nc-x-gloss { margin: 0; padding: var(--space-16); display: grid; gap: var(--space-4); font-size: 13px; line-height: 19px; }
+.nc-x-gloss dt { font: 600 12px/16px var(--font-mono); color: var(--marker); margin-top: var(--space-8); }
+.nc-x-gloss dt:first-child { margin-top: 0; }
+.nc-x-gloss dd { margin: 0; color: var(--ink); }
+.nc-x-main { position: relative; overflow-y: auto; isolation: isolate; display: grid; grid-template-rows: auto auto; align-content: start; }
+.nc-x-stage { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.nc-x-stage::before { content: ""; position: absolute; left: -50%; right: -50%; bottom: -10%; height: 50%; background-image: linear-gradient(var(--horizon) 2px, transparent 2px), linear-gradient(90deg, var(--horizon) 2px, transparent 2px); background-size: var(--space-64) var(--space-64); transform: perspective(320px) rotateX(62deg); transform-origin: 50% 0; animation: nc-floor var(--dur-floor) var(--ease-linear) infinite; opacity: .55; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%); mask-image: linear-gradient(to bottom, transparent, #000 45%); }
+.nc-x-stage::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 30% at 50% 62%, var(--glow), transparent 70%), repeating-linear-gradient(0deg, var(--scanline) 0 1px, transparent 1px 3px); }
+.nc-x-stage .nc-stage-horizon { top: 60%; }
+.nc-x-screens { padding: var(--space-40) var(--space-24) var(--space-24); max-width: 1180px; width: 100%; margin: 0 auto; }
+.nc-x-screen { display: grid; gap: var(--space-24); }
+.nc-x-head { display: grid; gap: var(--space-8); }
+.nc-x-eye { color: var(--hyperlink); }
+.nc-x-head h1 { font: 400 clamp(26px, 4.4vw, 48px)/1.1 var(--font-display); margin: 0; text-wrap: balance; }
+.nc-x-lead { font: 500 19px/30px var(--font-sans); margin: 0; max-width: 68ch; min-height: 30px; }
+.nc-x-term { text-decoration: underline dotted var(--marker); text-underline-offset: 3px; cursor: help; }
+.nc-x-code { font: 400 .9em var(--font-mono); background: var(--panel); border: 1px solid var(--steel); padding: 0 var(--space-4); color: var(--hyperlink); }
+.nc-x-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-16); }
+.nc-x-card { border: 2px solid var(--steel); background: var(--paper-raised); padding: var(--space-16); display: grid; gap: var(--space-8); align-content: start; min-width: 0; }
+.nc-x-card b { font: 600 15px/22px var(--font-sans); }
+.nc-x-card p { margin: 0; font-size: 15px; line-height: 24px; }
+.nc-win-body p + p { margin-top: var(--space-8); }
+.nc-x-map-t td:nth-child(2) { color: var(--marker); text-align: center; width: 32px; }
+.nc-x-map-t td, .nc-x-cmp td, .nc-x-cmp th { white-space: normal; vertical-align: top; padding: var(--space-8); }
+.nc-x-cmp tbody th { background: var(--panel); color: var(--hyperlink); text-align: left; }
+.nc-x-limit { border: 2px dashed var(--signal); padding: var(--space-16); display: grid; gap: var(--space-8); background: var(--paper-raised); }
+.nc-x-limit .nc-label { color: var(--signal); }
+.nc-x-limit p { margin: 0; }
+.nc-alert p { margin: var(--space-8) 0 0; }
+.nc-x-wrong { font: 500 18px/28px var(--font-sans); text-decoration: line-through; text-decoration-thickness: 2px; }
+.nc-x-ok { display: inline-flex; gap: var(--space-8); align-items: center; color: var(--hyperlink); }
+.nc-x-line { font: 400 clamp(20px, 3vw, 30px)/1.4 var(--font-display); margin: 0; }
+.nc-x-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-24); }
+.nc-x-check { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-8); }
+.nc-x-check li::before { content: "\25A0  "; color: var(--marker); }
+.nc-x-dg .nc-dg { box-shadow: var(--shadow-hard); }
+.nc-x-nav { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: center; padding: 0 var(--space-24) var(--space-40); max-width: 1180px; width: 100%; margin: 0 auto; }
+.nc-x-hint { color: var(--muted); }
+.nc-x-ticker { border-inline: 0; border-bottom: 0; }
+.nc-enter.d1 { animation-delay: .2s; } .nc-enter.d2 { animation-delay: .4s; }
+@media (max-width: 900px) {
+  .nc-x-body { grid-template-columns: 1fr; position: relative; }
+  .nc-x-rail { display: none; position: absolute; inset: 0; z-index: 3; border-right: 0; }
+  .nc-x.rail-open .nc-x-rail { display: grid; }
+  .nc-x-railbtn { display: inline-block; padding: var(--space-4) var(--space-8); }
+  .nc-x-brand { display: none; }
+  .nc-x-screens { padding: var(--space-24) var(--space-16) var(--space-16); }
+  .nc-x-nav { padding: 0 var(--space-16) var(--space-24); }
+  .nc-x-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .nc-x-stage::before { animation: none; } }
+
+.nc-math { font-family: var(--font-sans); font-style: normal; white-space: nowrap; color: var(--ink); }
+.nc-math-block { display: block; margin: var(--space-16) 0; padding: var(--space-16) var(--space-24); background: var(--paper); border: 2px solid var(--steel); border-left-width: 2px; font: 400 26px/1.5 var(--font-sans); text-align: center; overflow-x: auto; white-space: nowrap; }
+.nc-math i, .nc-math-block i { font-family: var(--font-sans); font-style: italic; color: var(--hyperlink); padding: 0 1px; }
+.nc-math .nc-op, .nc-math-block .nc-op { font-family: var(--font-mono); font-size: .88em; color: var(--ink); }
+.nc-math .nc-sym, .nc-math-block .nc-sym { padding: 0 .22em; color: var(--marker); }
+.nc-math sup, .nc-math-block sup { font-size: .62em; vertical-align: .9em; line-height: 0; }
+.nc-math sub, .nc-math-block sub { font-size: .62em; vertical-align: -.35em; line-height: 0; }
+.nc-frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 .15em; line-height: 1.1; }
+.nc-frac > span:first-child { border-bottom: 2px solid currentColor; padding: 0 .2em .05em; }
+.nc-frac > span:last-child { padding: .05em .2em 0; }
+.nc-x-src p { margin: 0; font-size: 13px; line-height: 20px; }
+.nc-x-q p { margin: 0; font: 500 18px/28px var(--font-sans); }
+.nc-x-hint-box, .nc-x-ans { border: 2px dashed var(--steel); padding: var(--space-16); display: grid; gap: var(--space-8); background: var(--paper); }
+.nc-x-ans { border: 2px solid var(--marker); }
+.nc-x-ans .nc-label { color: var(--marker); }
+.nc-x-ans-steps { margin: 0; padding-left: var(--space-24); display: grid; gap: var(--space-4); }
+.nc-x-ans-final { margin: 0; font: 600 18px/28px var(--font-sans); }
+.nc-x-ex-ctl { display: flex; flex-wrap: wrap; gap: var(--space-12); align-items: center; }
+.nc-btn:disabled { opacity: .45; cursor: default; transform: none; }
+.nc-x-mc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); gap: var(--space-24); border: 2px solid var(--steel); background: var(--paper-raised); box-shadow: var(--shadow-hard); padding: var(--space-24); }
+.nc-x-mc-c { position: relative; min-height: 340px; background: var(--paper); border: 2px solid var(--steel); }
+.nc-x-mc-c canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nc-x-mc-side { display: grid; gap: var(--space-12); align-content: start; }
+.nc-x-mc-read { display: grid; gap: 2px; border-bottom: 1px solid var(--steel); padding-bottom: var(--space-8); }
+.nc-x-mc-read .nc-label { color: var(--muted); }
+.nc-x-mc-read b { font: 400 32px/1 var(--font-pixel); color: var(--hyperlink); }
+.nc-x-mc-read b.done { color: var(--on-marker); background: var(--marker); padding: 0 var(--space-8); justify-self: start; }
+.nc-x-mc-op { color: var(--ink) !important; font-family: var(--font-sans) !important; font-size: 24px !important; }
+.nc-x-mc-note { margin: 0; font-size: 14px; line-height: 22px; }
+.nc-x-aes { display: grid; gap: var(--space-16); border: 2px solid var(--steel); background: var(--paper-raised); box-shadow: var(--shadow-hard); padding: var(--space-24); }
+.nc-x-aes-top { display: flex; gap: var(--space-16); align-items: flex-start; }
+.nc-x-aes-top h3 { font: 400 22px/30px var(--font-display); margin: var(--space-4) 0; }
+.nc-x-aes-top p { margin: 0; max-width: 70ch; }
+.nc-x-aes-k { color: var(--hyperlink); }
+.nc-x-aes-n { margin-left: auto; font: 400 40px/1 var(--font-pixel); color: var(--marker); }
+.nc-x-aes-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-24); }
+.nc-x-aes-g { display: grid; grid-template-columns: repeat(4, 64px); gap: 4px; padding: var(--space-12); background: var(--paper); border: 2px solid var(--steel); }
+.nc-x-aes-g.key { border-color: var(--cobalt); }
+.nc-x-aes-g.key .nc-x-cell { color: var(--hyperlink); }
+.nc-x-aes-op { font: 400 48px/1 var(--font-pixel); color: var(--marker); }
+.nc-x-cell { height: 52px; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--steel); font: 400 26px/1 var(--font-pixel); color: var(--ink); text-transform: uppercase; transition: background var(--dur-step) var(--ease-snap); }
+.nc-x-cell.chg { background: var(--marker); color: var(--on-marker); border-color: var(--marker); }
+.focus-rows .nc-x-cell { animation: nc-shift .9s var(--ease-snap) both; animation-delay: calc(var(--r) * .15s); }
+@keyframes nc-shift { from { transform: translateX(calc(var(--r) * 68px)); } to { transform: none; } }
+.focus-cols .nc-x-cell { animation: nc-colpulse 2.4s steps(1, end) infinite; animation-delay: calc(var(--c) * .6s); }
+@keyframes nc-colpulse { 0%, 24% { outline: 2px solid var(--hyperlink); outline-offset: -2px; } 25%, 100% { outline: 0; } }
+.nc-x-aes-hex { color: var(--muted); word-break: break-all; }
+@media (max-width: 760px) { .nc-x-mc { grid-template-columns: 1fr; } .nc-x-aes-g { grid-template-columns: repeat(4, 52px); } .nc-x-cell { height: 44px; font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .focus-rows .nc-x-cell, .focus-cols .nc-x-cell { animation: none; } }
+.nc-mark .nc-sym, .nc-mark i, .nc-mark .nc-op, .nc-x-cmp .nc-mark .nc-sym { color: inherit; }
+.nc-math-block { box-sizing: border-box; max-width: 100%; font-size: clamp(17px, 2vw, 26px); }
+.nc-x-card .nc-math-block { padding: var(--space-12) var(--space-16); }
+</style>
+<style>html,body{height:100%}body{margin:0;padding:0;overflow:hidden;background:var(--paper);background-image:none}#x{height:100%}</style>
+</head><body><div id="x"></div>
+<script>/* @ds-bundle: {"format":4,"namespace":"NeoCorp","components":[{"name":"Window"},{"name":"Backdrop"},{"name":"Button"},{"name":"Steps"},{"name":"Analogy"},{"name":"Ticker"},{"name":"Icon"},{"name":"FlowDiagram"},{"name":"SequenceDiagram"},{"name":"StackDiagram"},{"name":"CodeWalk"},{"name":"Explainer"}]} */
+(function () {
+  var reduce = function () { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; };
+  var cssMs = function (name, fallback) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    var n = parseFloat(v);
+    if (isNaN(n)) return fallback;
+    return /ms$/.test(v) ? n : n * 1000;
+  };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+
+  function typewriter(el, opts) {
+    opts = opts || {};
+    var text = opts.text != null ? opts.text : el.textContent;
+    el.classList.add("nc-cursor");
+    if (reduce()) { el.textContent = text; return Promise.resolve(); }
+    var speed = opts.speed || cssMs("--dur-type", 28);
+    el.textContent = "";
+    return new Promise(function (done) {
+      var i = 0;
+      (function tick() {
+        el.textContent = text.slice(0, ++i);
+        if (i < text.length) setTimeout(tick, speed); else done();
+      })();
+    });
+  }
+  function wipe(el) { el.classList.remove("nc-enter"); void el.offsetWidth; el.classList.add("nc-enter"); }
+  function stepper(list, opts) {
+    opts = opts || {};
+    var items = Array.prototype.slice.call(list.querySelectorAll(".nc-step"));
+    var idx = opts.start || 0;
+    function render() { items.forEach(function (it, i) { it.classList.toggle("is-active", i === idx); it.classList.toggle("is-done", i < idx); }); }
+    render();
+    var api = {
+      next: function () { idx = Math.min(idx + 1, items.length - 1); render(); return idx; },
+      prev: function () { idx = Math.max(idx - 1, 0); render(); return idx; },
+      go: function (i) { idx = Math.max(0, Math.min(i, items.length - 1)); render(); return idx; },
+      get index() { return idx; }
+    };
+    if (opts.auto && !reduce()) setInterval(function () { idx = (idx + 1) % items.length; render(); }, opts.auto);
+    return api;
+  }
+  function ticker(el) {
+    var track = el.querySelector(".nc-ticker-track");
+    if (track && !track.dataset.doubled) { track.innerHTML += track.innerHTML; track.dataset.doubled = "1"; }
+  }
+
+  var ICONS = {
+    user: ["Usuario", "M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"],
+    client: ["Cliente / navegador", "M3 4h18v16H3zM3 8h18M6 6h1M9 6h1"],
+    server: ["Servidor", "M4 3h16v7H4zM4 14h16v7H4zM7 6.5h2M7 17.5h2"],
+    function: ["Función serverless", "M3 3h18v18H3zM13 7h-1.5A1.5 1.5 0 0 0 10 8.5V17M8 11h5M14 13l3 4M17 13l-3 4"],
+    container: ["Contenedor", "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"],
+    pod: ["Pod", "M3 3h18v18H3zM7 7h4v4H7zM13 13h4v4h-4z"],
+    cluster: ["Cluster / orquestador", "M2 3h8v7H2zM14 3h8v7h-8zM8 14h8v7H8zM6 10v4h2M18 10v4h-2"],
+    cloud: ["Nube / región", "M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"],
+    network: ["Red", "M12 3v6M12 15v6M3 12h6M15 12h6M9 9h6v6H9z"],
+    gateway: ["Gateway / entrada", "M3 21V9l9-6 9 6v12M8 21v-7h8v7M2 21h20"],
+    bff: ["BFF", "M2 3h7v5H2zM2 16h7v5H2zM15 9h7v6h-7zM9 5.5h3v13H9M12 12h3"],
+    service: ["Microservicio", "M12 2l8.66 5v10L12 22l-8.66-5V7zM12 8l3.46 2v4L12 16l-3.46-2v-4z"],
+    api: ["API / endpoint", "M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"],
+    queue: ["Cola", "M2 7h20v10H2zM7 7v10M12 7v10M17 7v10"],
+    event: ["Evento", "M13 2 4 14h7l-1 8 9-12h-7z"],
+    message: ["Mensaje", "M3 5h18v14H3zM3 5l9 8 9-8"],
+    database: ["Base de datos", "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3v12c0 1.7-3.6 3-8 3s-8-1.3-8-3zM4 6c0 1.7 3.6 3 8 3s8-1.3 8-3M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"],
+    cache: ["Cache", "M3 3h18v18H3zM13 6l-5 7h4l-1 5 5-7h-4z"],
+    code: ["Código / terminal", "M3 3h18v18H3zM7 9l3 3-3 3M12 15h5"],
+    types: ["Tipos", "M8 4H6v6l-2 2 2 2v6h2M16 4h2v6l2 2-2 2v6h-2M9 8h6M12 8v8"],
+    variable: ["Variable / estado", "M3 6h18v12H3zM7 10l4 4M11 10l-4 4M14 11h4M14 13h4"],
+    loop: ["Bucle / reintento", "M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"],
+    agent: ["Agente", "M5 8h14v12H5zM12 4v4M8.5 12h2v2h-2zM13.5 12h2v2h-2zM9 17h6M2 12v4M22 12v4"],
+    model: ["Modelo / LLM", "M2 3h4v4H2zM2 10h4v4H2zM2 17h4v4H2zM18 10h4v4h-4zM6 5l12 7M6 12h12M6 19l12-7"],
+    prompt: ["Prompt", "M3 4h18v12H9l-5 4v-4H3zM7 10h6M16 8v4"],
+    tool: ["Herramienta", "M14 3a5 5 0 0 0-4.6 6.9L3 16.3V21h4.7l6.4-6.4A5 5 0 0 0 21 10l-3 3-3-1-1-3 3-3a5 5 0 0 0-3-3z"],
+    memory: ["Memoria / contexto", "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5"],
+    vector: ["Embedding / vector", "M4 20V4M4 20h16M4 20l12-12M16 8h-5M16 8v5"],
+    search: ["Búsqueda / retrieval", "M4 10a6 6 0 1 0 12 0a6 6 0 1 0-12 0M15 15l6 6"],
+    key: ["Clave", "M3 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M11 12h10M17 12v4M21 12v3"],
+    lock: ["Cifrado", "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2"],
+    hash: ["Hash", "M9 3 7 21M17 3l-2 18M4 8h17M3 16h17"],
+    signature: ["Firma", "M3 21l4-1 12-12-3-3L4 17zM14 6l3 3M12 21h9"],
+    certificate: ["Certificado", "M4 3h16v12H4zM8 7h8M8 11h5M14 15v6l2-1.5 2 1.5v-6"],
+    handshake: ["Protocolo / intercambio", "M3 8h15l-3-3M21 16H6l3 3"],
+    shield: ["Seguridad / escaneo", "M12 2l8 3v7c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V5zM8 12l3 3 5-6"],
+    bug: ["Vulnerabilidad", "M8 8h8v11H8zM9 5l2 3M15 5l-2 3M4 11h4M16 11h4M4 16h4M16 16h4M12 8v11"],
+    score: ["Scoring", "M3 17a9 9 0 0 1 18 0M12 17l5-6M3 21h18"],
+    inventory: ["Inventario", "M3 4h4v4H3zM3 10h4v4H3zM3 16h4v4H3zM10 6h11M10 12h11M10 18h11"],
+    chart: ["Gráfico", "M3 3v18h18M7 17v-4M11 17V8M15 17v-6M19 17V5"],
+    table: ["Tabla / DataFrame", "M3 4h18v16H3zM3 9h18M3 14h18M9 4v16"],
+    pipeline: ["Pipeline / transformación", "M2 9h6v6H2zM16 9h6v6h-6zM8 12h8M13 9l3 3-3 3"],
+    framework: ["Framework / marco", "M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"],
+    log: ["Log", "M5 3h10l4 4v14H5zM15 3v4h4M8 11h8M8 15h8M8 19h5"],
+    clock: ["Latencia / tiempo", "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7v5l3 3"],
+    error: ["Error", "M12 3l10 18H2zM12 10v5M12 18v.01"],
+    ok: ["Correcto", "M4 12l5 5L20 6"]
+  };
+  function iconPath(name) { return (ICONS[name] || ICONS.code)[1]; }
+  function icon(name, size) {
+    size = size || 24;
+    return '<svg class="nc-ic" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + iconPath(name) + '"/></svg>';
+  }
+  function iconGrid(el) {
+    el.innerHTML = Object.keys(ICONS).map(function (k) {
+      return '<div class="nc-icon-cell"><span class="nc-icon-box">' + icon(k, 28) + '</span><span class="nc-label">' + k + '</span><span class="nc-icon-desc">' + esc(ICONS[k][0]) + '</span></div>';
+    }).join("");
+  }
+
+  var KINDS = { req: "Petición", res: "Respuesta", async: "Asíncrono", err: "Error" };
+  function frame(el, spec, type) {
+    var kinds = spec.kinds || ["req", "res"];
+    var gl = spec.glossary ? Object.keys(spec.glossary).map(function (k) { return '<span class="nc-chip"><b>' + esc(k) + '</b> ' + esc(spec.glossary[k]) + '</span>'; }).join("") : "";
+    el.classList.add("nc-dg");
+    el.setAttribute("tabindex", "0");
+    el.innerHTML =
+      '<div class="nc-dg-head"><span class="nc-label nc-dg-type">DIAGRAMA // ' + type + '</span><h2 class="nc-dg-title">' + esc(spec.title) + '</h2>' + (spec.subtitle ? '<p class="nc-dg-sub">' + esc(spec.subtitle) + '</p>' : "") + '</div>' +
+      '<div class="nc-dg-legend"><span class="nc-label">Leyenda</span>' + kinds.map(function (k) { return '<span class="nc-lg nc-lg-' + k + '"><i></i>' + KINDS[k] + '</span>'; }).join("") + '<span class="nc-lg nc-lg-active"><i></i>Paso actual</span></div>' +
+      (gl ? '<div class="nc-dg-gloss"><span class="nc-label">Siglas</span>' + gl + '</div>' : "") +
+      '<div class="nc-dg-canvas"></div>' +
+      '<div class="nc-dg-cap"><div class="nc-cap-n"><span class="nc-label">Paso</span><b class="nc-cap-count">00/00</b></div><div><span class="nc-label">Qué pasa</span><p class="nc-cap-what"></p></div><div><span class="nc-label">Por qué</span><p class="nc-cap-why"></p></div><div class="nc-cap-codecell"><span class="nc-label">En código</span><pre class="nc-cap-code"></pre></div></div>' +
+      '<div class="nc-dg-ctl"><button class="nc-btn" data-a="first" aria-label="Inicio">|&#9664;</button><button class="nc-btn" data-a="prev" aria-label="Anterior">&#9664;</button><button class="nc-btn nc-btn-primary" data-a="play">Reproducir</button><button class="nc-btn" data-a="next" aria-label="Siguiente">&#9654;</button><div class="nc-dg-bar"><i></i></div></div>';
+    return { canvas: el.querySelector(".nc-dg-canvas"), el: el };
+  }
+  function controller(f, steps, show) {
+    var el = f.el, i = 0, timer = null, playBtn = el.querySelector('[data-a="play"]');
+    var per = steps.map(function (s) { return s.ms || 4200; });
+    function render() {
+      var s = steps[i];
+      el.querySelector(".nc-cap-count").textContent = String(i + 1).padStart(2, "0") + "/" + String(steps.length).padStart(2, "0");
+      var w = el.querySelector(".nc-cap-what"); w.textContent = s.what || "";
+      el.querySelector(".nc-cap-why").textContent = s.why || "";
+      var cc = el.querySelector(".nc-cap-codecell");
+      cc.hidden = !s.code;
+      el.querySelector(".nc-cap-code").textContent = s.code || "";
+      el.querySelector(".nc-dg-bar i").style.width = ((i + 1) / steps.length * 100) + "%";
+      var cap = el.querySelector(".nc-dg-cap"); cap.classList.remove("nc-enter"); void cap.offsetWidth; cap.classList.add("nc-enter");
+      show(i, s);
+    }
+    function go(n) { i = Math.max(0, Math.min(n, steps.length - 1)); render(); }
+    function stop() { if (timer) { clearTimeout(timer); timer = null; } playBtn.textContent = "Reproducir"; }
+    function loop() { timer = setTimeout(function () { if (i >= steps.length - 1) { stop(); return; } go(i + 1); loop(); }, per[i]); }
+    function play() { if (timer) { stop(); return; } if (i >= steps.length - 1) go(0); playBtn.textContent = "Pausa"; loop(); }
+    el.addEventListener("click", function (e) {
+      var a = e.target.closest("[data-a]"); if (!a) return;
+      var k = a.dataset.a;
+      if (k === "play") play(); else { stop(); if (k === "next") go(i + 1); if (k === "prev") go(i - 1); if (k === "first") go(0); }
+    });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); stop(); go(i + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); stop(); go(i - 1); }
+      if (e.key === " ") { e.preventDefault(); e.stopPropagation(); play(); }
+    });
+    go(0);
+    return { go: go, play: play, stop: stop, get index() { return i; } };
+  }
+  function packet(svg, path, cls) {
+    var old = svg.querySelector(".nc-pk"); if (old) old.remove();
+    if (!path) return;
+    var len = path.getTotalLength();
+    var pk = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    pk.setAttribute("class", "nc-pk " + (cls || ""));
+    pk.setAttribute("width", 12); pk.setAttribute("height", 12);
+    svg.appendChild(pk);
+    var place = function (t) { var p = path.getPointAtLength(len * t); pk.setAttribute("x", p.x - 6); pk.setAttribute("y", p.y - 6); };
+    if (reduce()) { place(1); return; }
+    var frames = 14, f = 0;
+    place(0);
+    var iv = setInterval(function () { f++; place(f / frames); if (f >= frames) clearInterval(iv); }, 70);
+  }
+  function svgEl(w, h) { return '<svg class="nc-svg" style="width:100%;min-width:' + w + 'px;max-width:' + Math.round(w * 1.25) + 'px;height:auto;margin:0 auto" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+    '<defs>' + ["req", "res", "async", "err", "on"].map(function (k) { return '<marker id="nc-ah-' + k + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="nc-ah nc-ah-' + k + '" d="M0 0L10 5L0 10z"/></marker>'; }).join("") + '</defs>'; }
+
+  function flow(el, spec) {
+    var f = frame(el, spec, "FLUJO");
+    var ZW = spec.zoneWidth || 270, NW = 160, NH = 64, RH = spec.rowHeight || 140, TOP = 64, GX = (ZW - NW) / 2;
+    var zones = spec.zones, byId = {};
+    var maxRow = 0;
+    spec.nodes.forEach(function (n) { n.zi = zones.indexOf(n.zone); n.x = n.zi * ZW + GX; n.y = TOP + (n.row || 0) * RH; byId[n.id] = n; maxRow = Math.max(maxRow, n.row || 0); });
+    var W = zones.length * ZW, H = TOP + maxRow * RH + NH + 48;
+    var s = svgEl(W, H);
+    zones.forEach(function (z, i) { s += '<rect class="nc-zone' + (i % 2 ? " nc-zone-alt" : "") + '" x="' + (i * ZW) + '" y="0" width="' + ZW + '" height="' + H + '"/><text class="nc-zone-t" x="' + (i * ZW + 12) + '" y="24">' + esc(String(i + 1).padStart(2, "0") + " " + z.toUpperCase()) + '</text>'; });
+    var pairs = {};
+    spec.edges.forEach(function (e) { pairs[e.from + ">" + e.to] = 1; });
+    spec.edges.forEach(function (e, k) {
+      var a = byId[e.from], b = byId[e.to], d, kind = e.kind || "req";
+      var both = !!pairs[e.to + ">" + e.from];
+      var first = a.zi < b.zi || (a.zi === b.zi && a.y < b.y);
+      var off = both ? (first ? -10 : 10) : 0, sh = both ? (first ? -1 : 1) : 0;
+      var below = e.labelBelow != null ? e.labelBelow : (both && !first);
+      if (a.zi === b.zi) {
+        var x = a.x + NW / 2 + off;
+        var y1 = a.y < b.y ? a.y + NH : a.y, y2 = a.y < b.y ? b.y : b.y + NH;
+        d = "M" + x + " " + y1 + "V" + y2;
+        e.bx = x; e.by = (y1 + y2) / 2 + sh * 14; e.lm = "side";
+      } else if (a.y === b.y) {
+        var r = b.zi > a.zi, sx = r ? a.x + NW : a.x, ex = r ? b.x : b.x + NW, y = a.y + NH / 2 + off;
+        d = "M" + sx + " " + y + "H" + ex;
+        e.bx = (sx + ex) / 2 + sh * 16; e.by = y; e.lm = below ? "below" : "above";
+      } else {
+        var L = a.zi < b.zi ? a : b, R = L === a ? b : a, vx = L.x + NW / 2 + (first ? -10 : 10) * (both ? 1 : 0);
+        var hy = R.y + NH / 2 + off, vy = L.y < R.y ? L.y + NH : L.y;
+        d = L === a ? "M" + vx + " " + vy + "V" + hy + "H" + R.x : "M" + R.x + " " + hy + "H" + vx + "V" + vy;
+        e.bx = vx + (R.x - vx) * (both ? (first ? 0.4 : 0.6) : 0.5); e.by = hy; e.lm = below ? "below" : "above";
+      }
+      e.d = d;
+      s += '<path class="nc-edge nc-edge-' + kind + '" data-e="' + k + '" d="' + d + '" marker-end="url(#nc-ah-' + kind + ')"/>';
+    });
+    spec.nodes.forEach(function (n) {
+      s += '<g class="nc-node" data-n="' + n.id + '" transform="translate(' + n.x + ',' + n.y + ')"><rect width="' + NW + '" height="' + NH + '"/>' +
+        '<g transform="translate(10,20)"><path class="nc-node-ic" d="' + iconPath(n.icon) + '"/></g>' +
+        '<text class="nc-node-t" x="44" y="28">' + esc(n.label) + '</text>' + (n.sub ? '<text class="nc-node-s" x="44" y="46">' + esc(n.sub) + '</text>' : "") + '</g>';
+    });
+    spec.edges.forEach(function (e, k) {
+      var lx = e.lm === "side" ? 16 : 10, ly = e.lm === "side" ? 15 : (e.lm === "below" ? 34 : -6), an = e.lm === "side" ? "start" : "middle";
+      s += '<g class="nc-badge" data-b="' + k + '" transform="translate(' + (e.bx - 10) + ',' + (e.by - 10) + ')"><rect width="20" height="20"/><text x="10" y="15">' + (k + 1) + '</text>' + (e.label ? '<text class="nc-badge-l" x="' + (e.lm === "side" ? 26 : lx) + '" y="' + ly + '" text-anchor="' + an + '">' + esc(e.label) + '</text>' : "") + '</g>';
+    });
+    s += '</svg>';
+    f.canvas.innerHTML = s;
+    var svg = f.canvas.querySelector("svg");
+    return controller(f, spec.steps, function (i, st) {
+      svg.querySelectorAll(".is-on,.is-done").forEach(function (x) { x.classList.remove("is-on", "is-done"); });
+      spec.steps.slice(0, i).forEach(function (p) { if (p.edge != null) { svg.querySelector('[data-e="' + p.edge + '"]').classList.add("is-done"); } });
+      (st.nodes || []).forEach(function (id) { var g = svg.querySelector('[data-n="' + id + '"]'); if (g) g.classList.add("is-on"); });
+      if (st.edge != null) {
+        var p = svg.querySelector('[data-e="' + st.edge + '"]');
+        p.classList.add("is-on"); svg.querySelector('[data-b="' + st.edge + '"]').classList.add("is-on");
+        packet(svg, p, "nc-pk-" + (spec.edges[st.edge].kind || "req"));
+      } else packet(svg, null);
+    });
+  }
+
+  function sequence(el, spec) {
+    var f = frame(el, spec, "SECUENCIA");
+    var CW = spec.colWidth || 340, TOP = 84, RH = 56, A = spec.actors, M = spec.messages;
+    var W = A.length * CW, H = TOP + M.length * RH + 30, ix = {};
+    A.forEach(function (a, i) { ix[a.id] = i * CW + CW / 2; });
+    var s = svgEl(W, H);
+    A.forEach(function (a, i) {
+      var x = ix[a.id];
+      s += '<line class="nc-life" x1="' + x + '" y1="64" x2="' + x + '" y2="' + H + '"/>';
+      s += '<g class="nc-actor" data-n="' + a.id + '" transform="translate(' + (x - (CW - 40) / 2) + ',8)"><rect width="' + (CW - 40) + '" height="56"/><g transform="translate(10,16)"><path class="nc-node-ic" d="' + iconPath(a.icon) + '"/></g><text class="nc-node-t" x="44" y="26">' + esc(a.label) + '</text>' + (a.sub ? '<text class="nc-node-s" x="44" y="44">' + esc(a.sub) + '</text>' : "") + '</g>';
+    });
+    M.forEach(function (m, k) {
+      var y = TOP + k * RH + 28, x1 = ix[m.from], x2 = ix[m.to], d;
+      if (m.from === m.to) d = "M" + x1 + " " + (y - 10) + "H" + (x1 + 44) + "V" + (y + 10) + "H" + (x1 + 4);
+      else d = "M" + (x1 + (x2 > x1 ? 4 : -4)) + " " + y + "H" + (x2 + (x2 > x1 ? -4 : 4));
+      var lx = m.from === m.to ? x1 + 52 : (x1 + x2) / 2;
+      s += '<g class="nc-msg" data-m="' + k + '"><path class="nc-edge nc-edge-' + (m.kind || "req") + '" d="' + d + '" marker-end="url(#nc-ah-' + (m.kind || "req") + ')"/>' +
+        '<rect class="nc-seq-n" x="' + (x1 + (m.from === m.to ? -30 : (x2 > x1 ? 10 : -30))) + '" y="' + (y - 22) + '" width="20" height="18"/><text class="nc-seq-nt" x="' + (x1 + (m.from === m.to ? -20 : (x2 > x1 ? 20 : -20))) + '" y="' + (y - 8) + '">' + (k + 1) + '</text>' +
+        '<text class="nc-msg-t" x="' + lx + '" y="' + (y - 9) + '" text-anchor="' + (m.from === m.to ? "start" : "middle") + '">' + esc(m.label) + '</text></g>';
+    });
+    s += '</svg>';
+    f.canvas.innerHTML = s;
+    var svg = f.canvas.querySelector("svg");
+    var steps = M.map(function (m) { return { what: m.what, why: m.why, code: m.code, ms: m.ms }; });
+    return controller(f, steps, function (i) {
+      svg.querySelectorAll(".nc-msg").forEach(function (g, k) { g.classList.toggle("is-on", k === i); g.classList.toggle("is-done", k < i); g.classList.toggle("is-todo", k > i); });
+      svg.querySelectorAll(".nc-actor").forEach(function (g) { g.classList.toggle("is-on", g.dataset.n === M[i].from || g.dataset.n === M[i].to); });
+      var g = svg.querySelector('[data-m="' + i + '"] path');
+      packet(svg, g, "nc-pk-" + (M[i].kind || "req"));
+    });
+  }
+
+  function stack(el, spec) {
+    var f = frame(el, spec, "CAPAS");
+    var layers = spec.layers.slice().reverse();
+    f.el.querySelector(".nc-dg-legend").hidden = true;
+    f.canvas.innerHTML = '<div class="nc-stack">' + layers.map(function (l, k) {
+      var idx = spec.layers.length - 1 - k;
+      return '<div class="nc-layer" data-l="' + idx + '" style="--depth:' + idx + '"><span class="nc-layer-n">' + String(idx + 1).padStart(2, "0") + '</span><span class="nc-layer-ic">' + icon(l.icon, 24) + '</span><span class="nc-layer-t"><b>' + esc(l.label) + '</b><small>' + esc(l.sub || "") + '</small></span><span class="nc-label nc-layer-e">' + esc(l.example || "") + '</span></div>';
+    }).join("") + '</div>';
+    var steps = spec.steps || spec.layers.map(function (l, k) { return { layer: k, what: l.what, why: l.why, code: l.code }; });
+    return controller(f, steps, function (i, st) {
+      f.canvas.querySelectorAll(".nc-layer").forEach(function (d) {
+        var n = +d.dataset.l;
+        d.classList.toggle("is-on", (st.layers || [st.layer]).indexOf(n) > -1);
+      });
+    });
+  }
+
+  function codewalk(el, spec) {
+    var f = frame(el, spec, "CÓDIGO");
+    f.el.querySelector(".nc-dg-legend").hidden = true;
+    var lines = spec.code.replace(/\n$/, "").split("\n");
+    f.canvas.innerHTML = '<div class="nc-cw"><div class="nc-cw-code"><div class="nc-cw-bar nc-label">' + esc(spec.file || "main") + ' // ' + esc(spec.lang || "") + '</div><ol>' +
+      lines.map(function (l, k) { return '<li data-ln="' + (k + 1) + '"><span>' + (esc(l) || " ") + '</span></li>'; }).join("") +
+      '</ol></div><div class="nc-cw-side"><div class="nc-cw-bar nc-label">Estado</div><table class="nc-cw-state"><tbody></tbody></table><div class="nc-cw-out"></div></div></div>';
+    var prev = {};
+    return controller(f, spec.steps, function (i, st) {
+      var on = st.lines || [];
+      f.canvas.querySelectorAll("li[data-ln]").forEach(function (li) {
+        var n = +li.dataset.ln;
+        li.classList.toggle("is-on", n >= on[0] && n <= (on[1] || on[0]));
+      });
+      var acc = {};
+      spec.steps.slice(0, i + 1).forEach(function (p) { Object.keys(p.state || {}).forEach(function (k) { acc[k] = p.state[k]; }); });
+      var ch = st.state || {};
+      f.canvas.querySelector(".nc-cw-state tbody").innerHTML = Object.keys(acc).map(function (k) {
+        return '<tr class="' + (k in ch ? "is-on" : "") + '"><th>' + esc(k) + '</th><td>' + esc(acc[k]) + '</td></tr>';
+      }).join("") || '<tr><td class="nc-cw-empty">Sin variables todavía</td></tr>';
+      var out = f.canvas.querySelector(".nc-cw-out"), t = null;
+      spec.steps.slice(0, i + 1).forEach(function (p) { if (p.table) t = p; });
+      if (t) {
+        var tb = t.table, mk = {};
+        (st.table && st.table.mark || []).forEach(function (m) { mk[m[0] + ":" + m[1]] = 1; });
+        out.innerHTML = '<div class="nc-cw-bar nc-label">' + esc(tb.name || "DataFrame") + ' // ' + tb.rows.length + ' filas</div><div class="nc-tbl-wrap"><table class="nc-tbl"><thead><tr>' + tb.cols.map(function (c, ci) { return '<th class="' + ((st.table && (st.table.markCols || []).indexOf(ci) > -1) ? "is-on" : "") + '">' + esc(c) + '</th>'; }).join("") + '</tr></thead><tbody>' +
+          tb.rows.map(function (r, ri) { return '<tr>' + r.map(function (c, ci) { return '<td class="' + ((mk[ri + ":" + ci] || (st.table && (st.table.markCols || []).indexOf(ci) > -1)) ? "is-on" : "") + '">' + esc(c) + '</td>'; }).join("") + '</tr>'; }).join("") + '</tbody></table></div>';
+      } else out.innerHTML = "";
+    });
+  }
+
+
+
+  var TEXSYM = { times: "×", cdot: "·", equiv: "≡", neq: "≠", ne: "≠", to: "→", rightarrow: "→", leftarrow: "←", le: "≤", leq: "≤", ge: "≥", geq: "≥", oplus: "⊕", in: "∈", notin: "∉", subset: "⊂", approx: "≈", infty: "∞", ldots: "…", dots: "…", cdots: "⋯", pm: "±", lbrace: "{", rbrace: "}", mid: "∣", forall: "∀", exists: "∃", alpha: "α", beta: "β", lambda: "λ", sigma: "σ", phi: "φ", pi: "π", quad: " ", qquad: "  " };
+  function tex(src) {
+    var i = 0;
+    function group() {
+      while (src[i] === " ") i++;
+      if (src[i] === "{") { var d = 1, j = i + 1; while (j < src.length && d) { if (src[j] === "{" && src[j - 1] !== "\\") d++; else if (src[j] === "}" && src[j - 1] !== "\\") d--; j++; } var g = src.slice(i + 1, j - 1); i = j; return g; }
+      if (src[i] === "\\") { var m = /^\\([a-zA-Z]+|.)/.exec(src.slice(i)); i += m[0].length; return m[0]; }
+      return src[i++] || "";
+    }
+    function sub(t) { return tex(t); }
+    var out = "";
+    while (i < src.length) {
+      var ch = src[i];
+      if (ch === "\\") {
+        var m = /^\\([a-zA-Z]+|.)/.exec(src.slice(i)); i += m[0].length; var c = m[1];
+        if (c === "frac") { var a = group(), b = group(); out += '<span class="nc-frac"><span>' + sub(a) + '</span><span>' + sub(b) + '</span></span>'; }
+        else if (c === "pmod") { out += ' (mod ' + sub(group()) + ')'; }
+        else if (c === "bmod" || c === "mod") { out += ' mod '; }
+        else if (c === "operatorname" || c === "mathrm" || c === "text") { out += '<span class="nc-op">' + esc(group()) + '</span>'; }
+        else if (c === "left" || c === "right") { }
+        else if (c === "," || c === ";" || c === " ") { out += " "; }
+        else if (c === "{" || c === "}") { out += c; }
+        else if (TEXSYM[c]) { out += '<span class="nc-sym">' + TEXSYM[c] + '</span>'; }
+        else out += esc(c);
+      } else if (ch === "^" || ch === "_") { i++; out += (ch === "^" ? "<sup>" : "<sub>") + sub(group()) + (ch === "^" ? "</sup>" : "</sub>"); }
+      else if (ch === "{" ) { out += sub(group()); }
+      else if (/[A-Za-z]/.test(ch)) { var w = /^[A-Za-z]+/.exec(src.slice(i))[0]; i += w.length; out += w.length === 1 ? "<i>" + w + "</i>" : '<span class="nc-op">' + w + '</span>'; }
+      else if (ch === "=" || ch === "+" || ch === "-" || ch === "<" || ch === ">") { i++; out += '<span class="nc-sym">' + esc(ch === "-" ? "−" : ch) + '</span>'; }
+      else { i++; out += esc(ch); }
+    }
+    return out;
+  }
+  function math(t) {
+    var parts = [], k = 0;
+    t = String(t == null ? "" : t).replace(/\$\$([\s\S]+?)\$\$/g, function (m, x) { parts.push('<span class="nc-math-block">' + tex(x.trim()) + '</span>'); return "\u0000" + (k++) + "\u0000"; })
+      .replace(/\$([^$\n]+?)\$/g, function (m, x) { parts.push('<span class="nc-math">' + tex(x.trim()) + '</span>'); return "\u0000" + (k++) + "\u0000"; });
+    return { text: t, parts: parts };
+  }
+
+  function explainer(root, data) {
+    var G = data.glossary || {}, terms = Object.keys(G).sort(function (a, b) { return b.length - a.length; });
+    var re = terms.length ? new RegExp("(^|[^\\wÁÉÍÓÚáéíóúñÑ])(" + terms.map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")(?![\\wÁÉÍÓÚáéíóúñÑ])", "g") : null;
+    var rich = function (t) {
+      var M = math(t), links = [], h;
+      h = M.text.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, function (m, a, u) { links.push('<a class="nc-link" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(a) + '</a>'); return "\u0001" + (links.length - 1) + "\u0001"; });
+      h = esc(h);
+      h = h.replace(/==(.+?)==/g, '<span class="nc-mark">$1</span>').replace(/`(.+?)`/g, '<code class="nc-x-code">$1</code>').replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+      if (re) h = h.replace(re, function (m, p, t2) { return p + '<abbr class="nc-x-term" title="' + esc(G[t2]) + '">' + t2 + '</abbr>'; });
+      h = h.replace(/\u0000(\d+)\u0000/g, function (m, n) { return M.parts[+n]; }).replace(/\u0001(\d+)\u0001/g, function (m, n) { return links[+n]; });
+      return h;
+    };
+    var S = data.screens, N = S.length, cur = 0, mounted = {};
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    var names = { idea: "Idea", analogy: "Analogía", flow: "Flujo", sequence: "Secuencia", stack: "Capas", code: "Código", steps: "Pasos", compare: "Comparación", text: "Piezas", mistake: "Error común", summary: "Resumen", exercise: "Ejercicio", modclock: "Reloj modular", aes: "Estado AES" };
+    root.classList.add("nc-x");
+    root.innerHTML =
+      '<header class="nc-x-top"><span class="nc-led"></span><b class="nc-x-brand">NEO CORP 98</b><span class="nc-label nc-x-concept">' + esc(data.concept) + '</span><span class="nc-x-pos nc-label"></span><button class="nc-btn nc-x-railbtn" data-x="rail">Mapa</button><span class="nc-x-clock"></span></header>' +
+      '<div class="nc-x-body"><aside class="nc-x-rail">' +
+        '<section class="nc-win"><div class="nc-win-bar"><span class="nc-label">Contexto</span></div><div class="nc-win-body nc-x-ctx"><b class="nc-x-ctx-c">' + esc(data.concept) + '</b><p>' + rich(data.oneLiner) + '</p>' + (data.tags ? '<div class="nc-x-tags">' + data.tags.map(function (t) { return '<span class="nc-chip">' + esc(t) + '</span>'; }).join("") + '</div>' : "") + '</div></section>' +
+        '<section class="nc-win"><div class="nc-win-bar"><span class="nc-label">Mapa</span></div><ol class="nc-x-map">' + S.map(function (sc, i) { return '<li><button data-go="' + i + '"><span class="nc-x-map-n">' + pad(i + 1) + '</span><span><small class="nc-label">' + esc(names[sc.type] || sc.type) + '</small>' + esc(sc.nav || sc.title || "") + '</span></button></li>'; }).join("") + '</ol></section>' +
+        (data.sources ? '<section class="nc-win"><div class="nc-win-bar"><span class="nc-label">Fuentes</span></div><div class="nc-win-body nc-x-src">' + data.sources.map(function (x) { return '<p>' + rich(x) + '</p>'; }).join("") + '</div></section>' : "") +
+        (terms.length ? '<section class="nc-win"><div class="nc-win-bar"><span class="nc-label">Siglas y términos</span></div><dl class="nc-x-gloss">' + Object.keys(G).map(function (k) { return '<dt>' + esc(k) + '</dt><dd>' + esc(G[k]) + '</dd>'; }).join("") + '</dl></section>' : "") +
+      '</aside><main class="nc-x-main"><div class="nc-x-stage"><div class="nc-stage-horizon"></div></div><div class="nc-x-screens">' + S.map(function (sc, i) { return '<section class="nc-x-screen" data-s="' + i + '" hidden></section>'; }).join("") + '</div>' +
+      '<nav class="nc-x-nav"><button class="nc-btn" data-x="prev">&#9664; Anterior</button><button class="nc-btn nc-btn-primary" data-x="next">Siguiente &#9654;</button><span class="nc-label nc-x-hint">Flechas para avanzar · enlace directo #s1, #s2...</span></nav></main></div>' +
+      '<footer class="nc-ticker nc-x-ticker"><span class="nc-ticker-tag">SYS</span><div class="nc-ticker-track"></div></footer>';
+    var $ = function (q) { return root.querySelector(q); };
+    function head(sc, i) {
+      return '<div class="nc-x-head nc-enter"><span class="nc-label nc-x-eye">' + pad(i + 1) + ' // ' + esc(sc.eyebrow || names[sc.type] || sc.type) + '</span><h1>' + esc(sc.title || "") + '</h1>' + (sc.lead ? '<p class="nc-x-lead">' + rich(sc.lead) + '</p>' : "") + '</div>';
+    }
+    function win(title, inner, cls) { return '<div class="nc-win nc-enter ' + (cls || "") + '"><div class="nc-win-bar"><span class="nc-led"></span><span class="nc-label">' + esc(title) + '</span><div class="nc-win-ctl"><span>_</span><span>x</span></div></div><div class="nc-win-body">' + inner + '</div></div>'; }
+    function para(a) { return (Array.isArray(a) ? a : [a]).filter(Boolean).map(function (p) { return '<p>' + rich(p) + '</p>'; }).join(""); }
+    var R = {
+      idea: function (sc) { return (sc.body ? win(sc.window || "NUCLEO.TXT", para(sc.body), "d1") : "") + (sc.points ? '<div class="nc-x-grid nc-enter d2">' + sc.points.map(function (p) { return '<div class="nc-x-card">' + (p.icon ? '<span class="nc-icon-box">' + icon(p.icon, 24) + '</span>' : "") + '<b>' + esc(p.title) + '</b><p>' + rich(p.text) + '</p></div>'; }).join("") + '</div>' : ""); },
+      analogy: function (sc) {
+        return '<div class="nc-analogy nc-enter d1"><div><span class="nc-label">Concepto</span><strong>' + esc(sc.concept.name) + '</strong><span>' + rich(sc.concept.desc) + '</span></div><div class="nc-analogy-eq">&#8776;</div><div><span class="nc-label">Es como</span><strong>' + esc(sc.like.name) + '</strong><span>' + rich(sc.like.desc) + '</span></div></div>' +
+          (sc.mapping ? win("EQUIVALENCIAS", '<table class="nc-tbl nc-x-map-t"><thead><tr><th>En la analogía</th><th></th><th>En la realidad</th></tr></thead><tbody>' + sc.mapping.map(function (m) { return '<tr><td>' + rich(m[0]) + '</td><td>&#8594;</td><td>' + rich(m[1]) + '</td></tr>'; }).join("") + '</tbody></table>', "d2") : "") +
+          (sc.limit ? '<div class="nc-x-limit nc-enter d2"><span class="nc-label">Dónde falla la analogía</span><p>' + rich(sc.limit) + '</p></div>' : "");
+      },
+      steps: function (sc) { return '<ol class="nc-steps nc-enter d1">' + sc.items.map(function (it, k) { return '<li class="nc-step"><span class="nc-step-n">' + pad(k + 1) + '</span>' + (it.icon ? icon(it.icon, 24) : "") + '<span class="nc-label">' + esc(it.label) + '</span><span>' + rich(it.text) + '</span></li>'; }).join("") + '</ol>'; },
+      compare: function (sc) { return win(sc.window || "COMPARACION.TBL", '<div class="nc-tbl-wrap"><table class="nc-tbl nc-x-cmp"><thead><tr>' + sc.cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join("") + '</tr></thead><tbody>' + sc.rows.map(function (r) { return '<tr>' + r.map(function (c, k) { return k ? '<td>' + rich(c) + '</td>' : '<th>' + rich(c) + '</th>'; }).join("") + '</tr>'; }).join("") + '</tbody></table></div>', "d1"); },
+      text: function (sc) { return '<div class="nc-x-grid nc-enter d1">' + sc.blocks.map(function (b) { return '<div class="nc-x-card">' + (b.icon ? '<span class="nc-icon-box">' + icon(b.icon, 24) + '</span>' : "") + '<b>' + esc(b.title) + '</b>' + para(b.text) + '</div>'; }).join("") + '</div>'; },
+      mistake: function (sc) { return '<div class="nc-alert nc-enter d1"><span class="nc-label">Lo que se suele creer</span><p class="nc-x-wrong">' + rich(sc.wrong) + '</p></div>' + win("CORRECCION.TXT", '<span class="nc-label nc-x-ok">' + icon("ok", 20) + ' Lo correcto</span>' + para(sc.right) + (sc.why ? '<span class="nc-label">Por qué importa</span>' + para(sc.why) : ""), "d2"); },
+      exercise: function (sc) {
+        return win("EJERCICIO.EXE", '<div class="nc-x-q">' + para(sc.question) + '</div>' +
+          (sc.hint ? '<div class="nc-x-hint-box" hidden><span class="nc-label">Pista</span>' + para(sc.hint) + '</div>' : "") +
+          '<div class="nc-x-ans" hidden><span class="nc-label">Respuesta</span>' + (sc.steps ? '<ol class="nc-x-ans-steps">' + sc.steps.map(function (s2) { return '<li>' + rich(s2) + '</li>'; }).join("") + '</ol>' : "") + '<p class="nc-x-ans-final">' + rich(sc.answer) + '</p></div>' +
+          '<div class="nc-x-ex-ctl">' + (sc.hint ? '<button class="nc-btn" data-ex="hint">Ver pista</button>' : "") + '<button class="nc-btn nc-btn-primary" data-ex="ans">Revelar respuesta</button><span class="nc-label nc-x-hint">Primero intenta resolverlo</span></div>', "d1");
+      },
+      modclock: function (sc) {
+        return '<div class="nc-x-mc nc-enter d1"><div class="nc-x-mc-c"><canvas></canvas></div><div class="nc-x-mc-side">' +
+          '<div class="nc-x-mc-read"><span class="nc-label">Operación</span><b class="nc-x-mc-op"></b></div>' +
+          '<div class="nc-x-mc-read"><span class="nc-label">Pasos dados</span><b class="nc-x-mc-n">00</b></div>' +
+          '<div class="nc-x-mc-read"><span class="nc-label">Vueltas completas</span><b class="nc-x-mc-v">0</b></div>' +
+          '<div class="nc-x-mc-read"><span class="nc-label">Resto</span><b class="nc-x-mc-r">0</b></div>' +
+          '<p class="nc-x-mc-note">' + rich(sc.note || "") + '</p>' +
+          '<div class="nc-x-ex-ctl"><button class="nc-btn nc-btn-primary" data-mc="play">Reproducir</button><button class="nc-btn" data-mc="step">+1 paso</button><button class="nc-btn" data-mc="reset">Reiniciar</button></div></div></div>';
+      },
+      aes: function (sc) {
+        return '<div class="nc-x-aes nc-enter d1"><div class="nc-x-aes-top"><div><span class="nc-label nc-x-aes-k">Etapa</span><h3 class="nc-x-aes-name"></h3><p class="nc-x-aes-desc"></p></div><b class="nc-x-aes-n"></b></div>' +
+          '<div class="nc-x-aes-row"><div class="nc-x-aes-g" data-g="s"></div><div class="nc-x-aes-op"></div><div class="nc-x-aes-g key" data-g="k"></div></div>' +
+          '<div class="nc-x-aes-hex nc-label"></div>' +
+          '<div class="nc-x-ex-ctl"><button class="nc-btn" data-aes="prev">&#9664; Anterior</button><button class="nc-btn nc-btn-primary" data-aes="next">Siguiente etapa &#9654;</button><span class="nc-label nc-x-hint">' + esc(sc.source || "") + '</span></div></div>';
+      },
+      summary: function (sc) { return '<p class="nc-x-line nc-enter d1"><span class="nc-mark">' + esc(sc.line) + '</span></p><div class="nc-x-cols nc-enter d2">' + (sc.remember ? win("RECORDAR", '<ul class="nc-x-check">' + sc.remember.map(function (r) { return '<li>' + rich(r) + '</li>'; }).join("") + '</ul>') : "") + (sc.next ? win("SIGUIENTE", '<ul class="nc-x-check">' + sc.next.map(function (r) { return '<li>' + rich(r) + '</li>'; }).join("") + '</ul>') : "") + '</div>'; }
+    };
+    var LIVE = {
+      exercise: function (el) {
+        el.addEventListener("click", function (e) {
+          var b = e.target.closest("[data-ex]"); if (!b) return;
+          var box = el.querySelector(b.dataset.ex === "hint" ? ".nc-x-hint-box" : ".nc-x-ans");
+          box.hidden = false; box.classList.remove("nc-enter"); void box.offsetWidth; box.classList.add("nc-enter");
+          b.disabled = true;
+        });
+      },
+      modclock: function (el, sc) {
+        var n = sc.n || 5, total = sc.total || 17, k = 0, timer = null, cv = el.querySelector("canvas"), ctx = cv.getContext("2d");
+        el.querySelector(".nc-x-mc-op").innerHTML = tex(total + " \\bmod " + n);
+        function css2(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+        function draw() {
+          var r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2), w = r.width, h = r.height;
+          cv.width = w * d; cv.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, w, h);
+          var cx = w / 2, cy = h / 2, R0 = Math.min(w, h) * 0.36, pos = k % n, j;
+          ctx.strokeStyle = css2("--steel"); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, Math.PI * 2); ctx.stroke();
+          for (j = 0; j < n; j++) {
+            var a = -Math.PI / 2 + j / n * Math.PI * 2, x = cx + Math.cos(a) * R0, y = cy + Math.sin(a) * R0, s2 = 44, on = j === pos;
+            ctx.fillStyle = on ? css2("--marker") : css2("--panel"); ctx.fillRect(x - s2 / 2, y - s2 / 2, s2, s2);
+            ctx.strokeStyle = on ? css2("--marker") : css2("--steel"); ctx.strokeRect(x - s2 / 2, y - s2 / 2, s2, s2);
+            ctx.fillStyle = on ? css2("--on-marker") : css2("--ink"); ctx.font = "28px " + css2("--font-pixel"); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(j), x, y + 1);
+          }
+          var ha = -Math.PI / 2 + pos / n * Math.PI * 2;
+          ctx.strokeStyle = css2("--hyperlink"); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ha) * (R0 - 30), cy + Math.sin(ha) * (R0 - 30)); ctx.stroke();
+          ctx.fillStyle = css2("--cobalt"); ctx.fillRect(cx - 6, cy - 6, 12, 12);
+          el.querySelector(".nc-x-mc-n").textContent = String(k).padStart(2, "0") + " / " + total;
+          el.querySelector(".nc-x-mc-v").textContent = Math.floor(k / n);
+          el.querySelector(".nc-x-mc-r").textContent = k === total ? String(pos) : "—";
+          el.querySelector(".nc-x-mc-r").classList.toggle("done", k === total);
+        }
+        function stop() { if (timer) { clearInterval(timer); timer = null; } el.querySelector('[data-mc="play"]').textContent = "Reproducir"; }
+        function play() { if (timer) { stop(); return; } if (k >= total) k = 0; el.querySelector('[data-mc="play"]').textContent = "Pausa"; timer = setInterval(function () { k++; draw(); if (k >= total) stop(); }, 520); }
+        el.addEventListener("click", function (e) {
+          var b = e.target.closest("[data-mc]"); if (!b) return;
+          if (b.dataset.mc === "play") play(); else { stop(); if (b.dataset.mc === "step") k = Math.min(total, k + 1); else k = 0; draw(); }
+        });
+        if (window.ResizeObserver) new ResizeObserver(draw).observe(cv);
+        draw(); if (!reduce()) setTimeout(play, 900); else { k = total; draw(); }
+      },
+      aes: function (el, sc) {
+        var st = sc.stages, i = 0;
+        function grid(hex, cls) {
+          var b = []; for (var q = 0; q < 16; q++) b.push(hex.substr(q * 2, 2));
+          var h = "";
+          for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) h += '<span class="nc-x-cell ' + (cls ? cls(r, c) : "") + '" style="--r:' + r + ';--c:' + c + '">' + b[r + 4 * c] + '</span>';
+          return h;
+        }
+        function show() {
+          var s0 = st[i], prev = i ? st[i - 1].state : null;
+          el.querySelector(".nc-x-aes-name").textContent = s0.name;
+          el.querySelector(".nc-x-aes-desc").innerHTML = rich(s0.desc);
+          el.querySelector(".nc-x-aes-n").textContent = String(i + 1).padStart(2, "0") + "/" + String(st.length).padStart(2, "0");
+          var changed = function (r, c) { if (!prev) return ""; var a = s0.state.substr((r + 4 * c) * 2, 2), p2 = prev.substr((r + 4 * c) * 2, 2); return (a !== p2 ? "chg " : "") + (s0.focus === "rows" ? "row" + r : s0.focus === "cols" ? "col" + c : ""); };
+          var g = el.querySelector('[data-g="s"]'); g.className = "nc-x-aes-g focus-" + (s0.focus || "none"); g.innerHTML = grid(s0.state, changed);
+          var kg = el.querySelector('[data-g="k"]'), op = el.querySelector(".nc-x-aes-op");
+          kg.hidden = !s0.key; op.hidden = !s0.key; if (s0.key) { kg.innerHTML = grid(s0.key); op.textContent = "⊕"; }
+          el.querySelector(".nc-x-aes-hex").textContent = "HEX: " + s0.state.match(/../g).join(" ");
+          el.querySelector('[data-aes="prev"]').disabled = i === 0;
+          el.querySelector('[data-aes="next"]').disabled = i === st.length - 1;
+          g.classList.remove("nc-enter"); void g.offsetWidth; g.classList.add("nc-enter");
+        }
+        el.addEventListener("click", function (e) { var b = e.target.closest("[data-aes]"); if (!b) return; i = Math.max(0, Math.min(st.length - 1, i + (b.dataset.aes === "next" ? 1 : -1))); show(); });
+        show();
+      }
+    };
+    var D = { flow: flow, sequence: sequence, stack: stack, code: codewalk };
+    function mount(i) {
+      var sc = S[i], el = root.querySelector('[data-s="' + i + '"]');
+      if (D[sc.type]) {
+        if (!mounted[i]) { el.innerHTML = head(sc, i) + '<div class="nc-x-dg nc-enter d1"></div>'; var spec = sc.spec; spec.glossary = spec.glossary || pick(spec); D[sc.type](el.querySelector(".nc-x-dg"), spec); mounted[i] = 1; }
+      } else if (LIVE[sc.type]) {
+        if (!mounted[i]) { el.innerHTML = head(sc, i) + R[sc.type](sc); LIVE[sc.type](el, sc); mounted[i] = 1; }
+      } else el.innerHTML = head(sc, i) + (R[sc.type] ? R[sc.type](sc) : para(sc.body));
+      el.querySelectorAll(".nc-enter").forEach(function (n) { wipe(n); });
+      var lead = el.querySelector(".nc-x-lead");
+      if (lead && !lead.querySelector("abbr,.nc-mark,code,b,.nc-math,.nc-math-block,a") && !reduce()) typewriter(lead);
+      var st = el.querySelector(".nc-steps"); if (st && !st.dataset.on) { st.dataset.on = 1; stepper(st, { auto: 2200 }); }
+    }
+    function pick(spec) {
+      var txt = JSON.stringify(spec), o = {};
+      terms.forEach(function (t) { if (txt.indexOf(t) > -1) o[t] = G[t]; });
+      return Object.keys(o).length ? o : null;
+    }
+    function tick(i) {
+      var sc = S[i], items = [].concat(data.ticker || [], ["CONCEPTO: " + data.concept.toUpperCase(), "PANTALLA " + pad(i + 1) + " DE " + pad(N) + " // " + (sc.nav || sc.title || "").toUpperCase(), "SIGUIENTE: " + (S[i + 1] ? (S[i + 1].nav || S[i + 1].title).toUpperCase() : "FIN")], sc.ticker || []);
+      var h = items.map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("");
+      $(".nc-ticker-track").innerHTML = h + h;
+    }
+    function go(i, keepHash) {
+      i = Math.max(0, Math.min(i, N - 1)); cur = i;
+      root.querySelectorAll(".nc-x-screen").forEach(function (s, k) { s.hidden = k !== i; });
+      root.querySelectorAll(".nc-x-map button").forEach(function (b, k) { b.classList.toggle("is-on", k === i); b.classList.toggle("is-done", k < i); });
+      $(".nc-x-pos").textContent = pad(i + 1) + "/" + pad(N);
+      $('[data-x="prev"]').disabled = i === 0;
+      $('[data-x="next"]').innerHTML = i === N - 1 ? "Volver al inicio &#9654;" : "Siguiente &#9654;";
+      mount(i); tick(i);
+      $(".nc-x-main").scrollTop = 0;
+      if (!keepHash) { try { history.replaceState(null, "", "#s" + (i + 1)); } catch (e) {} }
+    }
+    root.addEventListener("click", function (e) {
+      var g = e.target.closest("[data-go]"); if (g) { root.classList.remove("rail-open"); go(+g.dataset.go); return; }
+      var x = e.target.closest("[data-x]"); if (!x) return;
+      if (x.dataset.x === "rail") { root.classList.toggle("rail-open"); return; }
+      if (x.dataset.x === "prev") go(cur - 1);
+      if (x.dataset.x === "next") go(cur === N - 1 ? 0 : cur + 1);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.target.closest && e.target.closest(".nc-dg,input,textarea")) return;
+      if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(cur + 1); }
+      if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(cur - 1); }
+    });
+    var clk = $(".nc-x-clock"), tc = function () { clk.textContent = new Date().toTimeString().slice(0, 8); };
+    tc(); setInterval(tc, 1000);
+    var m = /^#s(\d+)$/.exec(location.hash || "");
+    go(m ? +m[1] - 1 : 0, true);
+    return { go: go };
+  }
+
+  window.NeoCorp = { typewriter: typewriter, wipe: wipe, stepper: stepper, ticker: ticker, icon: icon, icons: ICONS, iconGrid: iconGrid, flow: flow, sequence: sequence, stack: stack, codewalk: codewalk, explainer: explainer, tex: tex };
+})();
+</script>
+<script>window.EXPLAINER = {
+  concept: "Amenazas y defensas en banca",
+  oneLiner: "Cada amenaza tiene un punto principal de prevención y otro de detección; ninguna se resuelve con un solo control del diagrama.",
+  tags: ["ciberseguridad", "banca", "defensa en capas", "MITRE ATT&CK"],
+  sources: ["Documento: Amenazas y defensas en banca: pipelines por etapa (contenido hipotético y educativo)"],
+  glossary: {
+    "DDoS": "Denegación de servicio distribuida: muchos equipos agotan un recurso del servicio",
+    "HTTP Flood": "DDoS hecho con solicitudes web válidas en exceso",
+    "WAF": "Firewall de aplicaciones web: examina cada solicitud HTTP",
+    "SQL": "Lenguaje para consultar una base de datos",
+    "SAST": "Análisis estático: revisa el código sin ejecutarlo",
+    "DAST": "Análisis dinámico: prueba la aplicación desplegada",
+    "CI": "Integración continua: pipeline que construye y prueba cada cambio",
+    "RDP": "Escritorio remoto de Windows",
+    "VPN": "Red privada virtual",
+    "ZTNA": "Acceso de confianza cero a aplicaciones",
+    "PAM": "Gestión de accesos privilegiados",
+    "MFA": "Autenticación con más de un factor",
+    "CIAM": "Gestión de identidad de clientes",
+    "IDOR": "Referencia directa insegura a un objeto",
+    "BOLA": "Autorización rota a nivel de objeto en APIs",
+    "AD": "Active Directory: organiza cuentas y grupos",
+    "ACL": "Lista de control de acceso de un recurso",
+    "AGDLP": "Modelo de grupos: cuentas, grupo global, grupo de dominio local, permiso",
+    "DLP": "Prevención de fuga de datos",
+    "UEBA": "Análisis de comportamiento de usuarios y entidades",
+    "SIEM": "Sistema que reúne y analiza registros de seguridad",
+    "SOC": "Centro de operaciones de seguridad",
+    "CSIRT": "Equipo de respuesta a incidentes",
+    "CTI": "Inteligencia de amenazas",
+    "IAM": "Gestión de identidades y accesos",
+    "KMS": "Servicio de gestión de claves de AWS",
+    "SCP": "Política de control de servicio de AWS Organizations",
+    "LAPS": "Contraseña de administrador local única por equipo",
+    "CAB": "Comité de aprobación de cambios"
+  },
+  ticker: ["NEOCORP EXPLICADOR", "DEFENSA EN CAPAS", "PREVENIR · DETECTAR · RESPONDER"],
+  screens: [
+    {
+      type: "idea", nav: "Panorama", eyebrow: "00 · Marco", title: "Tres puntos de partida",
+      lead: "Cada amenaza se estudia con el mismo molde: el concepto, qué control del diagrama actúa, qué examina, qué equipo lo enfrenta y en qué capa se previene, detecta y responde.",
+      body: ["Todo el contenido es **hipotético y educativo**. Nombres, rutas, cuentas y reglas son ficticios.", "La clasificación depende de ==desde dónde comienza== la amenaza."],
+      points: [
+        { icon: "network", title: "Externo", text: "Comienza utilizando un acceso público. Se previene sobre todo en código y perímetro." },
+        { icon: "user", title: "Interno de confianza", text: "Comienza con una cuenta de trabajo autorizada. Se previene en permisos y segmentación." },
+        { icon: "key", title: "Interno privilegiado", text: "Comienza con permisos de administración. Se previene en separación de funciones, guardrails y registros." }
+      ]
+    },
+    {
+      type: "steps", nav: "7 etapas", eyebrow: "00 · Marco", title: "Las 7 etapas que se repiten",
+      lead: "Las etapas 1 a 5 son del atacante; 6 y 7 del defensor. ==Prevenir== significa cortar la cadena lo más a la izquierda posible.",
+      items: [
+        { icon: "search", label: "1 · Reconocimiento", text: "Averiguar qué existe: dominios, IPs, servicios, APIs." },
+        { icon: "inventory", label: "2 · Preparación", text: "Conseguir lo necesario: infraestructura, credenciales." },
+        { icon: "handshake", label: "3 · Acceso inicial", text: "Primer contacto útil: una solicitud, un inicio de sesión, una conexión." },
+        { icon: "database", label: "4 · Acción", text: "Lo que realmente busca: saturar, leer datos, escalar." },
+        { icon: "clock", label: "5 · Persistencia / evasión", text: "Mantener el acceso u ocultar rastros." },
+        { icon: "log", label: "6 · Detección", text: "El banco nota algo: alerta, anomalía, reporte." },
+        { icon: "shield", label: "7 · Respuesta", text: "Contener, erradicar, restaurar, aprender." }
+      ]
+    },
+    {
+      type: "compare", nav: "Equipos", eyebrow: "00 · Marco", title: "Quién actúa y cuándo",
+      lead: "Cada equipo cubre un momento distinto del ciclo.",
+      cols: ["Equipo", "Qué hace", "Momento"],
+      rows: [
+        ["CTI", "Vigila filtraciones de credenciales y campañas contra la banca", "Antes del ataque"],
+        ["Arquitectura de seguridad", "Diseña zonas de red, flujos permitidos, patrones de identidad", "Diseño"],
+        ["AppSec / DevSecOps", "Opera SAST, DAST, SCA en el pipeline CI/CD", "Construcción"],
+        ["Seguridad perimetral", "Firewalls, WAF, anti-DDoS", "Operación"],
+        ["IAM / CIAM", "Identidades de empleados y de clientes", "Operación"],
+        ["Cloud / Plataforma", "Cuentas AWS, KMS, CloudTrail, guardrails", "Operación"],
+        ["SOC", "Monitorea el SIEM Splunk 24x7", "Detección"],
+        ["CSIRT", "Contiene, investiga, coordina, reporta", "Respuesta"],
+        ["Prevención de fraude", "Transacciones y comportamiento de clientes", "Detección"],
+        ["Red Team", "Simula ataques autorizados", "Validación"]
+      ]
+    },
+    {
+      type: "flow", nav: "1.1 Recorrido", eyebrow: "1.1 · DDoS", title: "Dónde actúa cada control",
+      lead: "Un DDoS no busca robar datos: busca que el servicio deje de responder. La defensa se reparte en capas, desde fuera del banco hacia dentro.",
+      spec: {
+        title: "Recorrido de una solicitud web", subtitle: "De izquierda a derecha, cada capa filtra algo distinto.",
+        kinds: ["req"],
+        zones: ["Cliente", "Borde", "Cómputo", "Datos"],
+        nodes: [
+          { id: "c", icon: "client", label: "Cliente", sub: "navegador", zone: "Cliente", row: 0 },
+          { id: "dns", icon: "search", label: "DNS", sub: "apunta al proveedor", zone: "Borde", row: 0 },
+          { id: "ddos", icon: "shield", label: "Anti-DDoS", sub: "Imperva / Shield", zone: "Borde", row: 1 },
+          { id: "waf", icon: "gateway", label: "WAF", sub: "reglas y frecuencia", zone: "Borde", row: 2 },
+          { id: "lb", icon: "network", label: "Balanceador", sub: "reparte carga", zone: "Cómputo", row: 2 },
+          { id: "app", icon: "server", label: "Aplicación", sub: "origen cerrado", zone: "Cómputo", row: 1 },
+          { id: "db", icon: "database", label: "Base de datos", sub: "cartolas", zone: "Datos", row: 1 }
+        ],
+        edges: [
+          { from: "c", to: "dns", kind: "req", label: "resuelve nombre" },
+          { from: "dns", to: "ddos", kind: "req", label: "hacia proveedor" },
+          { from: "ddos", to: "waf", kind: "req", label: "tráfico limpio" },
+          { from: "waf", to: "lb", kind: "req", label: "permitida" },
+          { from: "lb", to: "app", kind: "req", label: "servidor sano" },
+          { from: "app", to: "db", kind: "req", label: "consulta" }
+        ],
+        steps: [
+          { nodes: ["c", "dns", "ddos", "waf", "lb", "app", "db"], what: "Mapa completo: seis capas entre el cliente y los datos.", why: "Cada capa atiende un tipo distinto de exceso: volumen de red o solicitudes válidas." },
+          { edge: 0, nodes: ["c", "dns"], what: "El DNS apunta al proveedor de protección, no al servidor real.", why: "Así todo el tráfico pasa primero por el filtro." },
+          { edge: 1, nodes: ["dns", "ddos"], what: "Imperva o AWS Shield absorben y filtran tráfico de red anómalo.", why: "Shield Standard mira paquetes y conexiones (capas 3 y 4)." },
+          { edge: 2, nodes: ["ddos", "waf"], what: "El WAF examina cada solicitud y aplica límites de frecuencia.", why: "Detiene el HTTP Flood: solicitudes válidas en exceso." },
+          { edge: 3, nodes: ["waf", "lb"], what: "El balanceador reparte entre servidores sanos.", why: "Ningún servidor recibe toda la carga." },
+          { edge: 4, nodes: ["lb", "app"], what: "La aplicación limita operaciones costosas como generar cartolas.", why: "Una solicitud cara agota procesamiento aunque sean pocas." },
+          { nodes: ["app"], what: "El origen solo acepta conexiones que vienen del proveedor.", why: "Un origen expuesto permite rodear toda la protección frontal." }
+        ]
+      }
+    },
+    {
+      type: "idea", nav: "1.1 Recursos", eyebrow: "1.1 · DDoS", title: "Qué se agota",
+      lead: "Muchos equipos envían tráfico al mismo tiempo para consumir un recurso que el servicio necesita.",
+      body: ["Un DDoS de **volumen** satura la red.", "Un HTTP Flood usa ==solicitudes web válidas en exceso==."],
+      points: [
+        { icon: "network", title: "Ancho de banda", text: "La capacidad de transportar datos." },
+        { icon: "handshake", title: "Conexiones", text: "Los recursos que el servidor reserva para comunicarse." },
+        { icon: "function", title: "Procesamiento", text: "El trabajo de responder: abrir páginas, hacer consultas." }
+      ]
+    },
+    {
+      type: "code", nav: "1.1 Regla WAF", eyebrow: "1.1 · DDoS", title: "Regla de frecuencia en AWS WAF",
+      lead: "Configuración teórica y ficticia: bloquea una IP que supere 300 solicitudes a /login en 5 minutos.",
+      spec: {
+        title: "Regla basada en frecuencia", subtitle: "La línea amarilla es la que se lee.", file: "limite-login.json", lang: "json",
+        code: "{\n  \"Name\": \"limite-login\",\n  \"RateBasedStatement\": {\n    \"Limit\": 300,\n    \"EvaluationWindowSec\": 300,\n    \"AggregateKeyType\": \"IP\",\n    \"SearchString\": \"/login\"\n  },\n  \"Action\": { \"Block\": {} }\n}",
+        steps: [
+          { lines: [2], state: { regla: "limite-login" }, what: "Nombre de la regla.", why: "Aparece en métricas y alertas." },
+          { lines: [4, 5], state: { limite: "300", ventana: "300 s" }, what: "Cuenta solicitudes durante una ventana de 5 minutos.", why: "Contar en un intervalo es lo que separa uso normal de exceso." },
+          { lines: [6], state: { agrupa: "por IP" }, what: "Agrupa el conteo por dirección IP.", why: "Cada IP tiene su propio contador." },
+          { lines: [7], state: { ruta: "/login" }, what: "Solo aplica a solicitudes que empiezan por /login.", why: "Acota la regla a la operación protegida." },
+          { lines: [9], state: { accion: "Block" }, what: "Al superar el límite, bloquea.", why: "También puede configurarse solo para contar." }
+        ]
+      }
+    },
+    {
+      type: "mistake", nav: "1.1 Error", eyebrow: "1.1 · DDoS", title: "La protección frontal no basta sola",
+      wrong: "Con Shield o Imperva delante, el servidor ya está protegido.",
+      right: "El origen debe aceptar **solo** tráfico desde los rangos del proveedor de protección.",
+      why: "Si el servidor de origen admite acceso directo, existe un camino que rodea la protección. Un umbral mal calibrado también bloquea clientes legítimos o deja pasar el exceso."
+    },
+    {
+      type: "code", nav: "1.2 SQLi", eyebrow: "1.2 · Inyección SQL", title: "Instrucción y dato, separados",
+      lead: "La causa raíz está en el código: la aplicación mezcla instrucción SQL y dato del usuario en un mismo texto.",
+      spec: {
+        title: "Vulnerable vs. corregido", subtitle: "Java, ejemplo ficticio.", file: "CartolaRepo.java", lang: "java",
+        code: "String sql = \"SELECT * FROM cartolas WHERE cuenta = '\" + cuenta + \"'\";\nResultSet rs = conn.createStatement().executeQuery(sql);\n\nString sql = \"SELECT * FROM cartolas WHERE cuenta = ?\";\nPreparedStatement ps = conn.prepareStatement(sql);\nps.setString(1, cuenta);\nResultSet rs = ps.executeQuery();",
+        steps: [
+          { lines: [1], state: { patron: "vulnerable" }, what: "El dato `cuenta` se pega dentro de la instrucción.", why: "La base de datos ya no puede distinguir instrucción de dato." },
+          { lines: [2], state: { ejecuta: "texto mezclado" }, what: "Se ejecuta el texto completo.", why: "Lo que vino del usuario se ejecuta como parte de la instrucción." },
+          { lines: [4], state: { patron: "corregido", sql: "con ?" }, what: "La instrucción es fija; `?` marca dónde irá el dato.", why: "La instrucción ya no cambia según lo que escriba el usuario." },
+          { lines: [5, 6], state: { parametro1: "cuenta" }, what: "El dato viaja aparte como parámetro.", why: "Esto es la consulta parametrizada." },
+          { lines: [7], state: { ejecuta: "instrucción + parámetro" }, what: "Se ejecuta con ambas partes separadas.", why: "Solo el código corregido elimina la causa." }
+        ]
+      }
+    },
+    {
+      type: "steps", nav: "1.2 Ciclo", eyebrow: "1.2 · Inyección SQL", title: "Dónde se previene en el ciclo de vida",
+      lead: "El WAF es una capa de apoyo; la corrección definitiva es la ==consulta parametrizada==.",
+      items: [
+        { icon: "framework", label: "Diseño", text: "Estándar de codificación segura que exige consultas parametrizadas." },
+        { icon: "code", label: "Código", text: "Revisión entre pares (pull request) y reglas del IDE." },
+        { icon: "search", label: "SAST", text: "SonarQube, Checkmarx, Semgrep detectan concatenación en consultas." },
+        { icon: "pipeline", label: "Build / CI", text: "El pipeline falla si hay hallazgos críticos (quality gate)." },
+        { icon: "bug", label: "DAST", text: "OWASP ZAP o Burp prueban la app desplegada en pruebas." },
+        { icon: "gateway", label: "Producción", text: "WAF con firmas de inyección en modo bloqueo." },
+        { icon: "database", label: "Base de datos", text: "La cuenta de la app tiene solo permisos mínimos." }
+      ]
+    },
+    {
+      type: "mistake", nav: "1.2 Error", eyebrow: "1.2 · Inyección SQL", title: "Un WAF que solo observa",
+      wrong: "La política de F5 está creada, así que la aplicación está protegida.",
+      right: "En F5 Advanced WAF, **Transparent** registra sin bloquear; **Blocking** rechaza la solicitud.",
+      why: "Una política olvidada en Transparent no protege. Además, el WAF puede no reconocer variantes o tener excepciones amplias."
+    },
+    {
+      type: "compare", nav: "1.3 Reglas", eyebrow: "1.3 · Servicios remotos (T1133)", title: "Cómo lee un firewall sus reglas",
+      lead: "Palo Alto y FirePower comparan cada conexión contra reglas ordenadas; ==gana la primera que coincide==.",
+      cols: ["Regla", "Origen", "Destino", "Aplicación", "Acción"],
+      rows: [
+        ["10", "internet", "dmz-web", "https", "permitir + IPS/WAF"],
+        ["20", "vpn-admins", "zona-servers", "rdp, ssh", "permitir a grp-admin-mfa"],
+        ["30", "internet", "cualquiera", "rdp, ssh, smb", "denegar + log"],
+        ["99", "cualquiera", "cualquiera", "cualquiera", "denegar + log"]
+      ]
+    },
+    {
+      type: "sequence", nav: "1.3 Acceso admin", eyebrow: "1.3 · Servicios remotos (T1133)", title: "Patrón de acceso administrativo",
+      lead: "El firewall decide si una comunicación puede ocurrir; el servicio decide quién entra.",
+      spec: {
+        title: "La administración nunca se publica directamente", subtitle: "De arriba hacia abajo.",
+        kinds: ["req", "res"],
+        actors: [
+          { id: "a", icon: "user", label: "Administrador", sub: "estación" },
+          { id: "v", icon: "lock", label: "VPN / ZTNA", sub: "con MFA" },
+          { id: "p", icon: "key", label: "PAM / bastion", sub: "CyberArk, SSM" },
+          { id: "s", icon: "server", label: "Servidor", sub: "zona servers" }
+        ],
+        messages: [
+          { from: "a", to: "v", kind: "req", label: "autenticación + MFA", what: "El administrador se autentica en VPN o ZTNA con MFA.", why: "La contraseña sola no basta." },
+          { from: "v", to: "p", kind: "req", label: "llega al bastion", what: "Solo desde la VPN de administradores se alcanza el PAM.", why: "Regla 20 del firewall." },
+          { from: "p", to: "a", kind: "res", label: "credencial temporal", what: "El PAM entrega credenciales temporales y graba la sesión.", why: "No existen credenciales permanentes de administrador." },
+          { from: "p", to: "s", kind: "req", label: "RDP / SSH", what: "Solo el bastion puede abrir RDP o SSH hacia los servidores.", why: "Desde Internet esos puertos se deniegan (regla 30)." }
+        ]
+      }
+    },
+    {
+      type: "stack", nav: "1.4 CIAM", eyebrow: "1.4 · Cuentas válidas (T1078)", title: "Capas del CIAM",
+      lead: "Con credenciales correctas el sistema no ve un ataque sino un inicio de sesión. Por eso el CIAM combina varias preguntas.",
+      spec: {
+        title: "Del almacenamiento de la clave a cada operación", subtitle: "De abajo hacia arriba.",
+        layers: [
+          { icon: "hash", label: "Credencial", sub: "bcrypt, Argon2", example: "contraseña con hash fuerte", what: "La contraseña se guarda con hash, nunca en texto.", why: "Responde: ¿sabe la clave?" },
+          { icon: "key", label: "MFA", sub: "FIDO2 / passkey", example: "llave de seguridad", what: "Un factor adicional; la llave FIDO2 resiste el phishing.", why: "Responde: ¿tiene el factor adicional?" },
+          { icon: "chart", label: "Señales de riesgo", sub: "dispositivo, ubicación", example: "IP con mala reputación", what: "Dispositivo nuevo, ubicación inusual, velocidad de intentos.", why: "Responde: ¿se comporta como siempre?" },
+          { icon: "score", label: "Decisión adaptativa", sub: "permitir, pedir, bloquear", example: "pedir otro factor", what: "Según el riesgo, permite, pide otro factor o bloquea.", why: "No todos los inicios de sesión pesan igual." },
+          { icon: "clock", label: "Sesión", sub: "token corto", example: "cookie de 10 minutos", what: "Token de vida corta y cookie protegida.", why: "La sesión es lo que mantiene la identidad después." },
+          { icon: "shield", label: "Re-autenticación", sub: "por operación", example: "transferencias", what: "Operaciones sensibles exigen confirmar de nuevo.", why: "Una sesión robada no basta para mover dinero." }
+        ]
+      }
+    },
+    {
+      type: "code", nav: "1.4 Sesión", eyebrow: "1.4 · Cuentas válidas (T1078)", title: "Cookie de sesión protegida",
+      lead: "La autenticación ocurre una vez; la ==sesión== mantiene esa identidad después.",
+      spec: {
+        title: "Spring, ejemplo ficticio", subtitle: "Cada atributo cierra una vía distinta.", file: "SesionConfig.java", lang: "java",
+        code: "ResponseCookie cookie = ResponseCookie.from(\"SESSION\", token)\n    .httpOnly(true)\n    .secure(true)\n    .sameSite(\"Strict\")\n    .path(\"/\")\n    .maxAge(Duration.ofMinutes(10))\n    .build();",
+        steps: [
+          { lines: [1], state: { cookie: "SESSION" }, what: "Crea la cookie que transporta el token de sesión.", why: "Es la credencial temporal tras el inicio de sesión." },
+          { lines: [2], state: { httpOnly: "true" }, what: "JavaScript no puede leerla.", why: "Protege la credencial dentro del navegador." },
+          { lines: [3], state: { secure: "true" }, what: "Solo viaja por HTTPS.", why: "No se envía por canales sin cifrar." },
+          { lines: [4], state: { sameSite: "Strict" }, what: "Limita su envío desde otros sitios.", why: "Otro sitio no puede usarla en nombre del cliente." },
+          { lines: [6], state: { maxAge: "10 min" }, what: "Acota su vida a 10 minutos.", why: "Una sesión robada sirve menos tiempo." }
+        ]
+      }
+    },
+    {
+      type: "code", nav: "1.5 IDOR", eyebrow: "1.5 · IDOR / BOLA", title: "¿Este objeto concreto es tuyo?",
+      lead: "Es un fallo de autorización, no de autenticación: el usuario sí inició sesión, pero la app no comprueba que el recurso le pertenezca.",
+      spec: {
+        title: "Vulnerable vs. corregido", subtitle: "Spring, ejemplo ficticio.", file: "CartolaController.java", lang: "java",
+        code: "@GetMapping(\"/cartolas/{id}\")\npublic Cartola obtener(@PathVariable Long id) {\n    return repo.findById(id).orElseThrow();\n}\n\n@GetMapping(\"/cartolas/{id}\")\npublic Cartola obtener(@PathVariable Long id, Authentication auth) {\n    String cliente = auth.getName();\n    return repo.findByIdAndClienteId(id, cliente)\n               .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));\n}",
+        steps: [
+          { lines: [1, 2], state: { patron: "vulnerable", id: "del parámetro" }, what: "Recibe el identificador desde la URL.", why: "El identificador puede ser válido y la solicitud parecer normal." },
+          { lines: [3], state: { filtro: "solo id" }, what: "Busca la cartola solo por su identificador.", why: "Entrega el recurso sin comprobar su relación con el solicitante." },
+          { lines: [7, 8], state: { patron: "corregido", cliente: "de la sesión" }, what: "Toma el dueño desde la sesión, nunca del parámetro.", why: "El usuario no puede elegir quién es." },
+          { lines: [9], state: { filtro: "id + dueño" }, what: "Busca por identificador **y** dueño.", why: "Esto es la autorización por objeto." },
+          { lines: [10], state: { respuesta: "404" }, what: "Si no es suyo, responde 404.", why: "404 en vez de 403 evita confirmar que el recurso existe." }
+        ]
+      }
+    },
+    {
+      type: "mistake", nav: "1.5 Error", eyebrow: "1.5 · IDOR / BOLA", title: "Inició sesión no significa autorizado",
+      wrong: "Si la ruta exige inicio de sesión, la cartola está protegida.",
+      right: "Autenticación responde **quién eres**; autorización por objeto responde **este objeto es tuyo**.",
+      why: "Ni el WAF ni el firewall lo ven, porque la solicitud es formalmente correcta. BOLA es el primer riesgo del OWASP API Security Top 10. Cada nuevo endpoint es una oportunidad de olvidar la comprobación."
+    },
+    {
+      type: "sequence", nav: "2.1 Carpetas", eyebrow: "2.1 · Carpetas compartidas (T1039)", title: "Cómo se decide el acceso a un archivo",
+      lead: "El servidor compara los grupos del usuario contra la ACL de la carpeta.",
+      spec: {
+        title: "Del inicio de sesión a la lectura", subtitle: "De arriba hacia abajo.",
+        kinds: ["req", "res", "async"],
+        actors: [
+          { id: "e", icon: "user", label: "Empleado", sub: "cuenta autorizada" },
+          { id: "ad", icon: "inventory", label: "Active Directory", sub: "cuentas y grupos" },
+          { id: "fs", icon: "server", label: "Servidor archivos", sub: "fs01" },
+          { id: "log", icon: "log", label: "Auditoría", sub: "eventos 4663 / 5145" }
+        ],
+        messages: [
+          { from: "e", to: "ad", kind: "req", label: "inicio de sesión", what: "El empleado inicia sesión.", why: "AD es quien conoce sus grupos." },
+          { from: "ad", to: "e", kind: "res", label: "ticket Kerberos con grupos", what: "AD le entrega un ticket Kerberos con sus grupos.", why: "Los grupos viajan con el usuario." },
+          { from: "e", to: "fs", kind: "req", label: "abrir Cartolas/2026", what: "Pide abrir la carpeta compartida.", why: "Aquí empieza la decisión de acceso." },
+          { from: "fs", to: "fs", kind: "async", label: "SMB + NTFS", what: "Evalúa permisos del recurso compartido y permisos NTFS.", why: "Gana el permiso más restrictivo de ambas capas." },
+          { from: "fs", to: "log", kind: "async", label: "registra acceso", what: "Si la auditoría está habilitada, registra el acceso.", why: "Un permiso correcto no revela la intención; el registro sí permite revisarla." }
+        ]
+      }
+    },
+    {
+      type: "compare", nav: "2.1 AGDLP", eyebrow: "2.1 · Carpetas compartidas (T1039)", title: "Modelo de grupos AGDLP",
+      lead: "Conceder o quitar acceso es mover una persona de un grupo de rol; ==la ACL no se toca==.",
+      cols: ["Nivel", "Ejemplo ficticio", "Contiene"],
+      rows: [
+        ["Cuentas (A)", "jperez", "Persona"],
+        ["Grupo global por rol (G)", "GG-Operaciones-Cartolas", "Cuentas de ese rol"],
+        ["Grupo de dominio local (DL)", "DL-FS01-Cartolas-Lectura", "Grupos globales autorizados"],
+        ["Permiso (P)", "Lectura en la carpeta", "Solo el grupo DL"]
+      ]
+    },
+    {
+      type: "flow", nav: "2.2 Segmentación", eyebrow: "2.2 · Movimiento lateral (T1021)", title: "Microsegmentación",
+      lead: "Tráfico norte-sur entra o sale del banco; tráfico ==este-oeste== circula entre máquinas internas.",
+      spec: {
+        title: "Lista blanca por aplicación", subtitle: "Todo lo no listado se deniega y registra.",
+        kinds: ["req", "err"],
+        zones: ["Estaciones", "Administración", "Aplicaciones", "Datos"],
+        nodes: [
+          { id: "pc", icon: "client", label: "Estaciones", sub: "de trabajo", zone: "Estaciones", row: 1 },
+          { id: "bas", icon: "key", label: "Bastion", sub: "admin", zone: "Administración", row: 1 },
+          { id: "web", icon: "server", label: "app-web", sub: "cartolas", zone: "Aplicaciones", row: 0 },
+          { id: "api", icon: "api", label: "app-api", sub: "cartolas", zone: "Aplicaciones", row: 2 },
+          { id: "bd", icon: "database", label: "bd-cartolas", sub: "1433", zone: "Datos", row: 2 }
+        ],
+        edges: [
+          { from: "web", to: "api", kind: "req", label: "tcp/8443" },
+          { from: "api", to: "bd", kind: "req", label: "tcp/1433" },
+          { from: "bas", to: "web", kind: "req", label: "admin 3389, 22" },
+          { from: "pc", to: "api", kind: "err", label: "3389, 22, 445, 5985: denegado" }
+        ],
+        steps: [
+          { nodes: ["pc", "bas", "web", "api", "bd"], what: "Mapa completo: cinco cargas de trabajo y sus flujos.", why: "La microsegmentación controla cada carga, no solo zonas." },
+          { edge: 0, nodes: ["web", "api"], what: "app-web solo habla con app-api por 8443.", why: "Solo la comunicación necesaria entre aplicaciones." },
+          { edge: 1, nodes: ["api", "bd"], what: "app-api solo habla con la base de datos por 1433.", why: "La base no queda alcanzable desde otras cargas." },
+          { edge: 2, nodes: ["bas", "web"], what: "La administración solo sale del bastion.", why: "Un único punto de entrada administrativo, grabado." },
+          { edge: 3, nodes: ["pc", "api"], what: "Las estaciones no abren sesiones administrativas hacia servidores.", why: "Cortar esta vía impide continuar desde un equipo de trabajo." }
+        ]
+      }
+    },
+    {
+      type: "stack", nav: "2.2 Tiering", eyebrow: "2.2 · Movimiento lateral (T1021)", title: "Niveles administrativos",
+      lead: "Las credenciales de cada nivel solo sirven en su propio nivel.",
+      spec: {
+        title: "Modelo de tiering", subtitle: "De abajo hacia arriba, más privilegio.",
+        layers: [
+          { icon: "client", label: "Tier 2", sub: "estaciones de trabajo", example: "sin privilegios sobre servidores", what: "Administra estaciones de trabajo.", why: "Un equipo de trabajo comprometido no da acceso a servidores." },
+          { icon: "server", label: "Tier 1", sub: "servidores y aplicaciones", example: "no inicia sesión en estaciones", what: "Administra servidores y aplicaciones.", why: "Sus credenciales no quedan expuestas en estaciones." },
+          { icon: "key", label: "Tier 0", sub: "identidad", example: "controladores de dominio, PKI", what: "Sus cuentas solo inician sesión en Tier 0.", why: "Protege lo que controla a todos los demás." }
+        ]
+      }
+    },
+    {
+      type: "sequence", nav: "3.1 KMS", eyebrow: "3.1 · Abuso de KMS (T1078.004)", title: "Cómo decide KMS una solicitud",
+      lead: "KMS distingue ==administrar== una clave de usarla. Una denegación explícita en cualquier capa gana.",
+      spec: {
+        title: "Una operación Decrypt", subtitle: "De arriba hacia abajo.",
+        kinds: ["req", "res", "async"],
+        actors: [
+          { id: "r", icon: "user", label: "Solicitante", sub: "rol IAM" },
+          { id: "k", icon: "key", label: "AWS KMS", sub: "clave" },
+          { id: "ct", icon: "log", label: "CloudTrail", sub: "registro" }
+        ],
+        messages: [
+          { from: "r", to: "k", kind: "req", label: "Decrypt", what: "KMS recibe la operación.", why: "Toda operación con la clave pasa por aquí." },
+          { from: "k", to: "k", kind: "async", label: "¿quién pide?", what: "Identifica al solicitante: rol o usuario IAM.", why: "El permiso depende de la identidad." },
+          { from: "k", to: "k", kind: "async", label: "política + IAM + grants + SCP", what: "Evalúa la política de la clave, IAM, concesiones y SCP.", why: "Una denegación explícita en cualquier capa gana." },
+          { from: "k", to: "ct", kind: "async", label: "registra", what: "Registra la operación en CloudTrail.", why: "Permite detectar usos inusuales." },
+          { from: "k", to: "r", kind: "res", label: "resultado", what: "Entrega el resultado o rechaza.", why: "El cifrado protege solo si el permiso de descifrar está bien repartido." }
+        ]
+      }
+    },
+    {
+      type: "code", nav: "3.1 Política", eyebrow: "3.1 · Abuso de KMS (T1078.004)", title: "Separar administrar de usar",
+      lead: "Política de clave teórica y ficticia, más un guardrail de organización.",
+      spec: {
+        title: "Política de clave + SCP", subtitle: "JSON resumido.", file: "kms-politica.json", lang: "json",
+        code: "{ \"Sid\": \"Administradores\",\n  \"Principal\": \"role/kms-admin\",\n  \"Action\": [\"kms:Describe*\", \"kms:Enable*\", \"kms:Disable*\"] }\n{ \"Sid\": \"UsoSoloViaS3\",\n  \"Principal\": \"role/app-cartolas\",\n  \"Action\": [\"kms:Decrypt\", \"kms:GenerateDataKey\"],\n  \"Condition\": { \"kms:ViaService\": \"s3.us-east-1.amazonaws.com\" } }\n{ \"Effect\": \"Deny\",\n  \"Action\": [\"kms:PutKeyPolicy\", \"kms:CreateGrant\", \"kms:ScheduleKeyDeletion\"],\n  \"Condition\": { \"ArnNotLike\": \"role/break-glass-kms\" } }",
+        steps: [
+          { lines: [1, 3], state: { admin: "gestiona, no descifra" }, what: "El rol administrador gestiona la clave sin permiso de descifrar.", why: "Administrar y usar quedan separados." },
+          { lines: [4, 6], state: { app: "Decrypt" }, what: "La aplicación puede descifrar.", why: "Es quien realmente necesita usar la clave." },
+          { lines: [7], state: { via: "solo S3" }, what: "Solo a través de S3, no directamente.", why: "Acota cómo se usa el permiso." },
+          { lines: [8, 10], state: { scp: "Deny salvo break-glass" }, what: "Nadie, salvo un rol de emergencia, cambia políticas o crea concesiones.", why: "Un administrador que modifica políticas podría darse permisos de uso." }
+        ]
+      }
+    },
+    {
+      type: "steps", nav: "3.2 Cambios", eyebrow: "3.2 · Cambio de firewall (T1686.002)", title: "Flujo de cambio controlado",
+      lead: "Un cambio de una cuenta autorizada es válido para el firewall. El control está en el proceso: separar ==proponer, aprobar y aplicar==.",
+      items: [
+        { icon: "message", label: "Solicitud", text: "Justificación y ticket (ServiceNow, Jira)." },
+        { icon: "ok", label: "Aprobación", text: "Revisión técnica y de riesgo; CAB si es sensible." },
+        { icon: "code", label: "Policy-as-code", text: "El cambio se escribe como código en un repositorio." },
+        { icon: "search", label: "Pull request", text: "Revisado por otra persona; el pipeline valida reglas prohibidas." },
+        { icon: "pipeline", label: "Aplicación", text: "El pipeline aplica con una cuenta de servicio; nadie a mano." },
+        { icon: "log", label: "Registro", text: "Diferencia antes / después enviada al SIEM." },
+        { icon: "clock", label: "Deriva", text: "Un proceso periódico compara lo aplicado contra el repositorio." }
+      ]
+    },
+    {
+      type: "flow", nav: "3.3 Logs", eyebrow: "3.3 · Desactivación de logs (T1685.002)", title: "Arquitectura de registro resistente",
+      lead: "Los registros sirven como evidencia solo si ==quien es auditado no puede apagarlos ni borrarlos==.",
+      spec: {
+        title: "Generar, almacenar y analizar en lugares distintos", subtitle: "AWS, teórica.",
+        kinds: ["req", "async"],
+        zones: ["Cuentas miembro", "Administración", "Archivo de logs", "Análisis"],
+        nodes: [
+          { id: "m", icon: "cloud", label: "Cuentas AWS", sub: "operan sistemas", zone: "Cuentas miembro", row: 1 },
+          { id: "org", icon: "log", label: "Organization trail", sub: "+ SCP", zone: "Administración", row: 1 },
+          { id: "s3", icon: "lock", label: "S3 Object Lock", sub: "cuenta separada", zone: "Archivo de logs", row: 0 },
+          { id: "val", icon: "hash", label: "Validación", sub: "integridad", zone: "Archivo de logs", row: 1 },
+          { id: "spl", icon: "chart", label: "Splunk", sub: "SIEM", zone: "Análisis", row: 2 },
+          { id: "soc", icon: "shield", label: "SOC", sub: "alertas", zone: "Análisis", row: 1 }
+        ],
+        edges: [
+          { from: "m", to: "org", kind: "req", label: "eventos" },
+          { from: "org", to: "s3", kind: "req", label: "archivos de log" },
+          { from: "s3", to: "val", kind: "async", label: "verifica" },
+          { from: "org", to: "spl", kind: "async", label: "copia independiente" },
+          { from: "spl", to: "soc", kind: "async", label: "cambio o silencio" }
+        ],
+        steps: [
+          { nodes: ["m", "org", "s3", "val", "spl", "soc"], what: "Mapa completo: generación, custodia y análisis separados.", why: "Separación de funciones aplicada a la auditoría." },
+          { edge: 0, nodes: ["m", "org"], what: "El trail se crea desde la cuenta de administración; las cuentas miembro no pueden modificarlo.", why: "Una SCP impide detener o modificar el trail." },
+          { edge: 1, nodes: ["org", "s3"], what: "Los logs van a un bucket con Object Lock en una cuenta separada.", why: "Los objetos no pueden borrarse antes de su retención." },
+          { edge: 2, nodes: ["s3", "val"], what: "La validación de integridad detecta archivos alterados.", why: "La evidencia debe ser confiable." },
+          { edge: 3, nodes: ["org", "spl"], what: "Splunk recibe una copia independiente.", why: "Análisis y alertas sin depender del administrador." },
+          { edge: 4, nodes: ["spl", "soc"], what: "El SOC recibe alertas de cambio y de silencio.", why: "Una fuente que deja de enviar eventos también es una señal." }
+        ]
+      }
+    },
+    {
+      type: "code", nav: "3.3 Alertas", eyebrow: "3.3 · Desactivación de logs (T1685.002)", title: "Dos alertas complementarias",
+      lead: "Una vigila los cambios; la otra vigila el ==silencio==.",
+      spec: {
+        title: "Splunk, ficticio", subtitle: "SPL.", file: "alertas.spl", lang: "text",
+        code: "index=cloudtrail eventName IN (StopLogging, DeleteTrail, UpdateTrail, PutEventSelectors)\n| table _time userIdentity.arn eventName errorCode sourceIPAddress\n\n| tstats latest(_time) as ultimo where index=cloudtrail by aws_account_id\n| where now() - ultimo > 1800",
+        steps: [
+          { lines: [1], state: { busca: "cambios en la auditoría" }, what: "Busca intentos de detener o modificar el trail.", why: "Son las operaciones que apagan la evidencia." },
+          { lines: [2], state: { muestra: "quién, qué, desde dónde" }, what: "Muestra quién lo hizo y si falló.", why: "`errorCode` revela intentos bloqueados por la SCP." },
+          { lines: [4], state: { calcula: "último evento por cuenta" }, what: "Calcula el último evento recibido de cada cuenta.", why: "Detecta fuentes que dejaron de enviar." },
+          { lines: [5], state: { umbral: "30 min" }, what: "Alerta si pasaron más de 30 minutos sin eventos.", why: "Una alerta sin respuesta oportuna no contiene nada." }
+        ]
+      }
+    },
+    {
+      type: "compare", nav: "Matriz", eyebrow: "04 · Matriz de estudio", title: "Prevenir, detectar, responder",
+      lead: "Ninguna amenaza se resuelve con un solo control del diagrama.",
+      cols: ["Amenaza", "Prevención principal", "Detección", "Respuesta"],
+      rows: [
+        ["1.1 DDoS", "Anti-DDoS + WAF por frecuencia + origen cerrado", "Métricas de tráfico, alertas del proveedor", "CSIRT + proveedor ajustan mitigación"],
+        ["1.2 Inyección SQL", "Consultas parametrizadas, SAST/DAST en CI", "Firmas WAF, errores SQL anómalos", "Bloqueo WAF, parche"],
+        ["1.3 Servicios remotos", "Sin administración pública, VPN/ZTNA + MFA, PAM", "Conexiones a puertos de administración", "Cerrar regla, rotar credenciales"],
+        ["1.4 Cuentas de clientes", "MFA resistente a phishing, sesiones cortas", "Fallos masivos por IP, fraude", "Bloquear cuenta, contactar cliente"],
+        ["1.5 IDOR / BOLA", "Autorización por objeto, pruebas en CI", "Volumen anómalo de IDs", "Parche, evaluar datos expuestos"],
+        ["2.1 Carpetas", "AGDLP, recertificación, DLP", "Eventos 4663/5145, UEBA", "Suspender acceso"],
+        ["2.2 Lateral", "Microsegmentación, tiering, LAPS", "RDP/SMB desde estaciones", "Aislar equipo, rotar credenciales"],
+        ["3.1 KMS", "Separar administrar/usar, SCP", "PutKeyPolicy, CreateGrant", "Revocar grant, rotar clave"],
+        ["3.2 Firewall", "Policy-as-code, cuatro ojos, RBAC", "Cambios fuera del pipeline", "Revertir al estado aprobado"],
+        ["3.3 Logs", "Organization trail, Object Lock, SCP", "Cambio + silencio", "Reactivar, preservar evidencia"]
+      ]
+    },
+    {
+      type: "exercise", nav: "Ejercicio", eyebrow: "Práctica", title: "¿Qué control lo detecta?",
+      question: "Un empleado tiene permiso legítimo de lectura sobre la carpeta de cartolas y copia cientos de archivos a un USB. ¿Lo detiene la ACL? ¿Qué controles sí lo ven?",
+      hint: "Revisa el límite residual de la sección 2.1.",
+      steps: ["La ACL compara grupos contra permisos: el empleado pertenece al grupo autorizado.", "El permiso por sí solo no distingue finalidad.", "Lo que cambia es el **volumen** y el **destino**."],
+      answer: "La ACL no lo detiene. Lo ven el ==DLP== (bloquea o alerta la copia a USB), la auditoría de archivos (eventos 4663) y UEBA en el SIEM (volumen fuera de lo habitual)."
+    },
+    {
+      type: "summary", nav: "Resumen", title: "En una línea",
+      line: "Externo: código y perímetro. Interno de confianza: permisos y segmentación. Interno privilegiado: separación de funciones y registros que el propio administrador no controla.",
+      remember: ["El firewall decide si la comunicación ocurre; el servicio decide quién entra", "Autenticación no es autorización por objeto", "La consulta parametrizada elimina la causa de la inyección SQL", "Un origen expuesto anula la protección frontal", "Administrar una clave no debe permitir usarla", "El silencio de una fuente de logs también es una alerta"],
+      next: ["Documento fuente: Amenazas y defensas en banca"]
+    }
+  ]
+};
+</script>
+<script>NeoCorp.explainer(document.getElementById("x"), window.EXPLAINER);</script>
+</body></html>
