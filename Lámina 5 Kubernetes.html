@@ -1,0 +1,221 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lámina 5 Kubernetes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#133d70;--ink:#eef5ff;--dim:#b4cbea;--g1:rgba(214,232,255,.06);--g2:rgba(214,232,255,.13);--hand:"Architects Daughter","Comic Sans MS",cursive;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--hand);background-image:linear-gradient(var(--g2) 1px,transparent 1px),linear-gradient(90deg,var(--g2) 1px,transparent 1px),linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
+.wrap{max-width:1560px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.grp{display:flex;flex-wrap:wrap;border:2px solid var(--ink)}
+.grp button{background:transparent;color:var(--ink);border:0;border-right:1px solid var(--ink);padding:9px 14px;font-family:var(--mono);font-size:13px;letter-spacing:.06em;cursor:pointer}
+.grp button:last-child{border-right:0}
+.grp button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+button:focus-visible,.step:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+.hint{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.05em}
+.main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
+.sheet{overflow-x:auto;min-width:0}
+svg{display:block;width:100%;min-width:900px;height:auto}
+svg text{fill:var(--ink);font-family:var(--hand)}
+svg text.dim{fill:var(--dim)}
+svg text.mono{font-family:var(--mono);letter-spacing:.05em}
+svg [data-s]{transition:opacity .35s}
+svg.focus [data-s]:not([data-s="0"]):not(.on){opacity:.2}
+.ink{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .7s ease-out forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.pk{fill:var(--ink)}
+.dlg{border:2px solid var(--ink);outline:1px solid var(--ink);outline-offset:4px;padding:18px;background:rgba(10,40,80,.35);display:grid;gap:18px;min-width:0}
+.dlg h2{margin:0;font-weight:400;font-size:24px;letter-spacing:.04em}
+.dlg .sub{margin:-12px 0 0;color:var(--dim);font-size:15px}
+.step{display:grid;gap:8px;padding:10px 12px;border:1px dashed transparent;transition:opacity .35s,border-color .35s;cursor:pointer}
+.step h3{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.1em;font-weight:600;color:var(--dim);text-transform:uppercase}
+.tt{margin:0;font-size:20px;letter-spacing:.02em}
+.nar{margin:0 0 4px;font-size:15px;line-height:1.5;color:var(--dim);border-left:2px solid var(--ink);padding-left:10px}
+.line{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;font-size:16px;line-height:1.45}
+.line b{font-family:var(--mono);font-size:11px;letter-spacing:.08em;font-weight:600;padding-top:4px}
+.line.th span{color:var(--dim);font-style:italic}
+.line.adv b,.line.adv span{color:var(--dim)}
+.dlg.focus .step:not(.on){opacity:.3}
+.step.on{border-color:var(--ink)}
+@media (max-width:1180px){.main{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.ink{animation:none;stroke-dashoffset:0}.pk{display:none}}
+</style>
+<div class="wrap">
+<div class="bar">
+<div class="grp" role="group" aria-label="Escenario"><button id="mHoy" aria-pressed="true">NORMAL</button><button id="mPqc" aria-pressed="false">FALLA EL NODO B</button></div>
+<div class="grp" role="group" aria-label="Recorrido"><button id="bPrev">‹ ANTERIOR</button><button id="bPlay">REPRODUCIR</button><button id="bNext">SIGUIENTE ›</button><button id="bAll">VER TODO</button></div>
+<span class="hint">clic en un paso del diálogo para verlo en el plano</span>
+</div>
+<div class="main">
+<div class="sheet"><svg id="s" viewBox="0 0 1400 1420" role="img" aria-label="Lámina 5: Kubernetes por dentro"></svg></div>
+<div class="dlg" id="dlg"></div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+<script>
+const S=document.getElementById("s"),NS="http://www.w3.org/2000/svg",INK="#eef5ff",DIM="#b4cbea",BG="#133d70",rc=rough.svg(S);
+let sd,tgt,mode="hoy",cur=0,first=true,timer=null;
+const o=(x={})=>Object.assign({stroke:INK,strokeWidth:1.5,roughness:1.2,bowing:1.1,seed:sd++},x);
+const put=n=>(tgt.appendChild(n),n);
+const R=(x,y,w,h,e)=>put(rc.rectangle(x,y,w,h,o(e)));
+const L=(a,b,c,d,e)=>put(rc.line(a,b,c,d,o(e)));
+const C=(x,y,d,e)=>put(rc.circle(x,y,d,o(e)));
+const P=(p,e)=>put(rc.path(p,o(e)));
+const G=(p,e)=>put(rc.polygon(p,o(e)));
+const DASH={strokeLineDash:[9,7],roughness:.8};
+const SOLID={fill:INK,fillStyle:"solid"};
+function T(x,y,s,z=16,c="",a="middle"){const t=document.createElementNS(NS,"text");t.setAttribute("x",x);t.setAttribute("y",y);t.setAttribute("font-size",z);t.setAttribute("text-anchor",a);if(c)t.setAttribute("class",c);t.textContent=s;tgt.appendChild(t);return t}
+function TL(x,y,arr,z,c,a,lh){arr.forEach((s,i)=>T(x,y+i*(lh||z+5),s,z,c,a))}
+function hd(x,y,g,e){const a=.42,l=14;L(x,y,x-l*Math.cos(g-a),y-l*Math.sin(g-a),e);L(x,y,x-l*Math.cos(g+a),y-l*Math.sin(g+a),e)}
+function A(x1,y1,x2,y2,b,e){L(x1,y1,x2,y2,e);const g=Math.atan2(y2-y1,x2-x1),w=e&&{strokeWidth:e.strokeWidth};hd(x2,y2,g,w);if(b)hd(x1,y1,g+Math.PI,w)}
+function N(x,y,n){C(x,y,28,{strokeWidth:1.2,roughness:.7,fill:BG,fillStyle:"solid"});T(x,y+5,n,14,"mono")}
+function grp(s){const g=document.createElementNS(NS,"g");g.setAttribute("data-s",s);S.appendChild(g);tgt=g;return g}
+function lock(x,y,open){P(open?`M${x-10} ${y-4} L${x-10} ${y-14} Q${x-10} ${y-26} ${x} ${y-26} Q${x+10} ${y-26} ${x+10} ${y-18}`:`M${x-10} ${y-4} L${x-10} ${y-14} Q${x-10} ${y-26} ${x} ${y-26} Q${x+10} ${y-26} ${x+10} ${y-14} L${x+10} ${y-4}`);R(x-16,y-4,32,26);C(x,y+7,6,SOLID)}
+function key(x,y){C(x-10,y,14,{strokeWidth:1.2});L(x-3,y,x+14,y,{strokeWidth:1.2});L(x+10,y,x+10,y+6,{strokeWidth:1.2});L(x+14,y,x+14,y+4,{strokeWidth:1.2})}
+function eye(x,y,cross){P(`M${x-22} ${y} Q${x} ${y-17} ${x+22} ${y} Q${x} ${y+17} ${x-22} ${y} Z`,{strokeWidth:1.2,roughness:.8});C(x,y,12,{strokeWidth:1.1});C(x,y,4,SOLID);if(cross){L(x-24,y-14,x+24,y+14,{strokeWidth:2});L(x-24,y+14,x+24,y-14,{strokeWidth:2})}}
+function cloudI(cx,cy){P(`M${cx-38} ${cy+22} C${cx-58} ${cy+22} ${cx-58} ${cy-4} ${cx-38} ${cy-6} C${cx-40} ${cy-30} ${cx-8} ${cy-36} ${cx} ${cy-20} C${cx+8} ${cy-42} ${cx+44} ${cy-36} ${cx+40} ${cy-12} C${cx+60} ${cy-12} ${cx+60} ${cy+22} ${cx+40} ${cy+22} Z`)}
+function shield(cx,cy){P(`M${cx} ${cy-47} L${cx+39} ${cy-33} L${cx+35} ${cy+8} Q${cx+27} ${cy+38} ${cx} ${cy+51} Q${cx-27} ${cy+38} ${cx-35} ${cy+8} L${cx-39} ${cy-33} Z`);const w={strokeWidth:1};L(cx-32,cy-14,cx+32,cy-14,w);L(cx-29,cy+10,cx+29,cy+10,w);L(cx-22,cy+30,cx+22,cy+30,w);L(cx,cy-34,cx,cy-14,w);L(cx-18,cy-14,cx-18,cy+10,w);L(cx+18,cy-14,cx+18,cy+10,w);L(cx,cy+10,cx,cy+30,w)}
+function lbI(cx,cy){C(cx,cy,70);L(cx-30,cy,cx-7,cy);A(cx-7,cy,cx+24,cy-20);A(cx-7,cy,cx+28,cy);A(cx-7,cy,cx+24,cy+20)}
+function apiI(cx,cy){R(cx-70,cy-42,140,84,{strokeWidth:1.8});const p=[];for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;p.push([cx+24*Math.cos(a),cy-4+24*Math.sin(a)])}G(p);T(cx,cy+2,"API",14,"mono")}
+function phone(cx,cy,e){R(cx-26,cy-44,52,88,e);R(cx-18,cy-33,36,58,e);C(cx,cy+35,9,e)}
+const DOT={strokeLineDash:[3,7],roughness:.5,strokeWidth:1};
+const LDASH={strokeLineDash:[12,8],roughness:.6,strokeWidth:1.2};
+const isF=()=>mode==="falla";
+function cyl(cx,cy,w,h){w=w||34;h=h||26;P(`M${cx-w} ${cy-h} A${w} 10 0 0 1 ${cx+w} ${cy-h} A${w} 10 0 0 1 ${cx-w} ${cy-h}`);L(cx-w,cy-h,cx-w,cy+h);L(cx+w,cy-h,cx+w,cy+h);P(`M${cx-w} ${cy+h} A${w} 10 0 0 0 ${cx+w} ${cy+h}`)}
+function box(x,y,w,h,e){R(x,y,w,h,Object.assign({strokeWidth:1.3},e||{}));for(let i=1;i<4;i++)L(x+w*i/4,y+4,x+w*i/4,y+h-4,{strokeWidth:.8,roughness:.5})}
+function pod(cx,cy,name,side,ghost){const e=ghost?{strokeWidth:1.2,strokeLineDash:[6,5]}:{strokeWidth:1.6,fill:BG,fillStyle:"solid"};R(cx-90,cy-35,180,70,e);T(cx-84,cy-40,ghost?"pod nuevo":"pod",10,"mono dim","start");if(side){R(cx-82,cy-25,28,50,{strokeWidth:1.1});T(cx-68,cy+5,"P",12,"mono")}box(cx-44,cy-24,124,48);T(cx+18,cy+6,name,15)}
+function svc(cx,cy,name,x1,x2){P(`M${cx-62} ${cy} A62 19 0 0 1 ${cx+62} ${cy} A62 19 0 0 1 ${cx-62} ${cy}`,{strokeLineDash:[7,5],roughness:.6,strokeWidth:1.3,fill:BG,fillStyle:"solid"});T(cx,cy+5,name,13,"mono");L(x1,cy,cx-63,cy,DOT);L(cx+63,cy,x2,cy,DOT)}
+function comp(cx,cy,w,a,b){R(cx-w/2,cy-40,w,80,{strokeWidth:1.6,fill:BG,fillStyle:"solid"});T(cx,cy-6,a,15,"mono");T(cx,cy+16,b,12,"dim")}
+function agent(cx,cy,a,b){R(cx-70,cy-23,140,46,{strokeWidth:1.2,fill:BG,fillStyle:"solid"});T(cx,cy-3,a,13,"mono");T(cx,cy+14,b,11,"dim")}
+function doc(cx,cy,a,b,lk){P(`M${cx-26} ${cy-32} L${cx+14} ${cy-32} L${cx+26} ${cy-20} L${cx+26} ${cy+32} L${cx-26} ${cy+32} Z`,{strokeWidth:1.4});[-14,-2,10].forEach(d=>L(cx-16,cy+d,cx+(lk?2:16),cy+d,{strokeWidth:.8,roughness:.8}));if(lk){C(cx+12,cy+18,12,{strokeWidth:1})}T(cx,cy+52,a,13,"mono");T(cx,cy+68,b,11,"dim")}
+function tri(x,y,n){P(`M${x} ${y-16} L${x+16} ${y+12} L${x-16} ${y+12} Z`,{roughness:.6,fill:BG,fillStyle:"solid"});T(x,y+8,n,12,"mono")}
+const PATHS={1:[[282,232],[558,232]],3:[[670,312],[415,408]],4:[[282,480],[498,440]],6:[[170,746],[170,812],[206,850],[300,850],[300,570],[438,570],[620,570],[778,570],[840,590],[840,680],[902,700],[1018,700]]};
+
+function draw(){
+S.innerHTML="";sd=61;
+grp(0);
+R(20,20,1360,1390,{roughness:.5,strokeWidth:2});R(40,40,1320,1350,{roughness:.4,strokeWidth:1.2});
+for(let i=0;i<6;i++){T(150+220*i,35,String(i+1),12,"mono dim");if(i)L(40+220*i,20,40+220*i,40,{roughness:.3})}
+"ABCDEFG".split("").forEach((l,i)=>{T(30,40+96+193*i+4,l,12,"mono dim");if(i)L(20,40+193*i,40,40+193*i,{roughness:.3})});
+T(70,92,"LÁMINA 5 · KUBERNETES POR DENTRO",28,"","start");T(1330,90,isF()?"ESCENARIO: FALLA EL NODO B":"ESCENARIO: OPERACIÓN NORMAL",15,"mono","end");
+L(40,115,1360,115,{roughness:.6});
+
+grp(1);
+R(310,135,1045,925,LDASH);T(325,158,"CLÚSTER KUBERNETES",15,"mono","start");
+R(330,170,1010,180,{strokeWidth:2});T(345,194,"PLANO DE CONTROL · el cerebro",14,"","start");T(1325,194,"en EKS lo opera AWS",12,"dim","end");
+R(330,372,500,678,{strokeWidth:1.6});T(345,394,"NODO A · máquina · zona A",13,"mono","start");
+R(850,372,490,678,{strokeWidth:1.6});T(1325,394,"NODO B · máquina · zona B",13,"mono","end");
+R(60,170,222,92,{strokeWidth:1.6});T(171,204,"TÚ · kubectl / CI-CD",14,"mono");T(171,224,"dices qué quieres",12,"dim");T(171,242,"(estado deseado)",12,"dim");
+A(282,232,556,232,false,{strokeWidth:1.6});
+
+grp(2);
+cyl(440,282);T(440,334,"etcd",13,"mono");
+comp(670,275,220,"API SERVER","la única puerta");
+comp(940,275,220,"SCHEDULER","elige el nodo");
+comp(1200,275,240,"CONTROLLER MGR","corrige diferencias");
+A(560,282,476,282,true,{strokeWidth:1.2});A(782,275,828,275,true,{strokeWidth:1.2});L(782,300,1078,300,{strokeWidth:1.2});hd(1078,300,0);hd(782,300,Math.PI);
+
+grp(3);
+agent(415,430,"kubelet","agente del nodo");agent(570,430,"containerd","ejecuta");agent(725,430,"kube-proxy","red");
+agent(935,430,"kubelet","agente del nodo");agent(1090,430,"containerd","ejecuta");agent(1245,430,"kube-proxy","red");
+L(670,316,415,406,DOT);L(670,316,935,406,DOT);T(560,354,"órdenes",11,"dim");T(800,354,"órdenes",11,"dim");
+
+grp(4);
+R(60,400,222,160,{strokeWidth:1.6});T(171,428,"REGISTRY · ECR",14,"mono");T(171,446,"almacén de imágenes",12,"dim");
+[["back:v34",478],["kong:3.x",516]].forEach(r=>{box(80,r[1]-14,56,28);T(150,r[1]+5,r[0],13,"mono","start")});
+A(282,480,498,442,false,DOT);T(390,476,"descarga imagen",11,"dim");
+pod(530,580,"Kong");pod(1110,580,"Kong");
+pod(530,710,"back",true);pod(1110,710,"back",true);
+T(530,628,"Ingress controller",11,"mono dim");T(1110,628,"Ingress controller",11,"mono dim");
+
+grp(5);
+R(360,790,180,60,{strokeWidth:1.5});T(450,814,"Deployment",14,"mono");T(450,834,"imagen v34 · 2 copias",11,"dim");
+A(542,820,588,820,false,{strokeWidth:1.3});
+R(590,790,170,60,{strokeWidth:1.5});T(675,814,"ReplicaSet",14,"mono");T(675,834,"vigila que haya 2",11,"dim");
+L(640,790,560,746,DOT);L(720,790,1040,746,DOT);
+R(360,872,180,48,{strokeWidth:1.4});T(450,893,"HPA",14,"mono");T(450,910,"escala de 2 a 6",11,"dim");A(450,872,450,852,false,{strokeWidth:1.2});
+
+grp(6);
+phone(170,700);T(110,700,"USUARIO",12,"mono","end");
+lbI(170,850);T(170,906,"Service tipo",12,"dim");T(170,922,"LoadBalancer",13,"mono");
+A(170,746,170,812,false,{strokeWidth:1.8});
+L(206,850,300,850,{strokeWidth:1.8});L(300,850,300,580,{strokeWidth:1.8});A(300,580,436,580,false,{strokeWidth:1.8});
+svc(840,580,"svc kong",622,1020);svc(840,710,"svc back",622,1020);
+A(840,600,840,688,false,{strokeWidth:1.6});T(852,650,"ruta /api",12,"mono","start");
+
+grp(7);
+R(340,478,990,462,{strokeLineDash:[4,6],roughness:.5,strokeWidth:1.3});T(355,500,"namespace: pagos",13,"mono","start");
+doc(990,820,"ConfigMap","configuración");doc(1170,820,"Secret","claves · cifrado",true);
+L(990,786,1080,746,DOT);L(1170,786,1140,746,DOT);
+for(let i=0;i<6;i++){const x=1215+i*18;L(x,912,x,932,{strokeWidth:1.2})}L(1205,918,1315,918,{strokeWidth:1});L(1205,928,1315,928,{strokeWidth:1});
+T(1195,926,"NetworkPolicy: solo Kong → back",11,"mono","end");
+
+grp(4);
+T(70,1098,"ANATOMÍA DE UN POD",13,"mono","start");
+R(70,1112,330,210,{strokeWidth:2});T(82,1132,"pod · IP 10.0.4.17",12,"mono","start");
+box(90,1150,180,70);T(180,1190,"contenedor app",13,"");T(180,1240,"imagen back:v34",11,"mono dim");
+R(290,1150,90,70,{strokeWidth:1.3});T(335,1182,"P",15,"mono");T(335,1202,"proxy mesh",10,"dim");
+R(90,1262,290,40,{strokeLineDash:[5,4],roughness:.5,strokeWidth:1});T(235,1287,"volumen compartido",12,"dim");
+
+grp(8);
+T(450,1098,"CÓMO ARMARLA BIEN",13,"mono","start");
+["mínimo 2 copias de todo, en zonas distintas","un namespace por dominio: pagos, clientes…","una sola entrada, por el Ingress","límites de CPU y memoria en cada pod","sondas de salud: liveness y readiness","Secrets fuera de la imagen, cifrados con KMS","NetworkPolicy: denegar todo, abrir lo justo","mesh con mTLS entre pods"].forEach((t,i)=>{const y=1128+i*25;R(452,y-13,14,14,{strokeWidth:1,roughness:.6});T(478,y,t,15,"","start")});
+
+grp(0);
+if(isF()){
+R(850,372,490,678,{fill:INK,fillStyle:"hachure",hachureGap:14,fillWeight:.5,hachureAngle:-45,stroke:"none"});
+L(870,392,1320,1030,{strokeWidth:3});L(1320,392,870,1030,{strokeWidth:3});
+R(1015,540,190,40,{fill:BG,fillStyle:"solid",strokeWidth:1.6});T(1110,566,"NODO CAÍDO",16,"mono");
+pod(560,740,"back",true,true);
+TL(662,758,["recreado aquí por","ReplicaSet + scheduler"],11,"mono","start",14);
+}
+R(1030,1090,310,150,{roughness:.5,strokeWidth:1.4});
+[1130,1170,1205].forEach(y=>L(1030,y,1340,y,{roughness:.4,strokeWidth:1}));L(1190,1130,1190,1240,{roughness:.4,strokeWidth:1});
+[[1040,1104,"PROYECTO","PQC · flujo bancario"],[1040,1144,"LÁMINA","5 · Kubernetes"],[1200,1144,"ESCENARIO",isF()?"falla nodo B":"normal"],[1040,1184,"DIBUJÓ","J. Laguna"],[1200,1184,"FECHA","2026-10-26"]].forEach(r=>{T(r[0],r[1],r[2],10,"mono dim","start");T(r[0],r[1]+19,r[3],15,"","start")});
+T(1040,1222,"SÍMBOLOS",10,"mono dim","start");
+box(1040,1250,40,22);T(1090,1266,"contenedor",12,"dim","start");
+P("M1180 1261 A22 8 0 0 1 1224 1261 A22 8 0 0 1 1180 1261",{strokeLineDash:[5,4],roughness:.5,strokeWidth:1});T(1232,1266,"Service",12,"dim","start");
+L(1040,1296,1080,1296,DOT);T(1090,1301,"relación",12,"dim","start");
+R(1180,1288,22,16,{strokeLineDash:[4,4],strokeWidth:1});T(1212,1301,"pod nuevo",12,"dim","start");
+R(1040,1322,28,14,{strokeWidth:1});T(1054,1333,"P",9,"mono");T(1090,1336,"proxy mesh",12,"dim","start");
+
+if(first){let k=0;S.querySelectorAll("path").forEach(p=>{if(p.getAttribute("stroke-dasharray"))return;p.setAttribute("pathLength","1");p.classList.add("ink");p.style.animationDelay=Math.min(k++*3,2400)+"ms"});first=false}
+apply();
+}
+
+const D=[
+{s:1,k:"plano de control + nodos",t:"El clúster",n:{normal:"Un clúster de Kubernetes tiene dos partes. El plano de control es el cerebro: guarda lo que se quiere tener y toma decisiones. Los nodos son las máquinas donde corren las aplicaciones. Tú nunca le dices a un nodo qué hacer: le dices al clúster qué quieres, y él se encarga."},l:[["TÚ",{normal:"Quiero dos copias del back, con la imagen back:v34."}],["PLANO DE CONTROL",{normal:"Anotado. Yo decido dónde ponerlas y me aseguro de que siempre haya dos."}],["NOTA",{normal:"Esta es la idea central de Kubernetes: declaras el estado deseado y el clúster trabaja todo el tiempo para que la realidad calce con él."}]]},
+{s:2,k:"API server · etcd · scheduler · controller manager",t:"El cerebro por dentro",n:{normal:"El plano de control tiene cuatro piezas, y cada una hace un solo trabajo."},l:[["API SERVER",{normal:"Soy la única puerta. Todo pasa por mí: tú con kubectl, los nodos y las demás piezas del cerebro."}],["ETCD",{normal:"Soy la memoria. Guardo el estado deseado y el estado real de todo el clúster."}],["SCHEDULER",{normal:"Cuando aparece un pod nuevo sin lugar, elijo el nodo que tenga espacio suficiente.",falla:"Me piden ubicar un pod nuevo del back. El nodo B no responde, así que lo pongo en el nodo A."}],["CONTROLLER MGR",{normal:"Comparo lo deseado con lo real todo el tiempo. Piden dos copias y hay dos: no hago nada.",falla:"El nodo B dejó de responder. Lo deseado son dos copias del back y solo queda una. Hay que crear otra."}]]},
+{s:3,k:"kubelet · containerd · kube-proxy",t:"El nodo por dentro",n:{normal:"Cada nodo tiene tres programas que lo conectan con el clúster.",falla:"Cada nodo tiene tres programas que lo conectan con el clúster. Cuando el nodo B se cae, sus tres programas dejan de responder."},l:[["KUBELET",{normal:"Soy el agente del nodo. Recibo órdenes del API server, me aseguro de que mis pods estén corriendo y aviso que el nodo está vivo."}],["CONTAINERD",{normal:"Descargo la imagen desde el registro y la ejecuto como contenedor."}],["KUBE-PROXY",{normal:"Configuro la red del nodo para que los Services funcionen: si alguien llama a svc back, lo dirijo a una copia viva."}],["KUBELET NODO B",{normal:"Reportando: nodo B vivo, dos pods corriendo.",falla:"(sin respuesta)"},"t"],["NOTA",{normal:"Si un kubelet deja de reportarse, el plano de control da el nodo por perdido después de unos minutos y reubica sus pods."}]]},
+{s:4,k:"registry · imagen · contenedor · pod",t:"Imagen, contenedor y pod",n:{normal:"La imagen es la aplicación empaquetada y guardada en el registro, ECR en AWS. Cuando se ejecuta, se convierte en un contenedor. Kubernetes siempre envuelve los contenedores en un pod, que les da una IP propia y espacio compartido. Abajo a la izquierda está la anatomía de un pod."},l:[["ECR",{normal:"Guardo back:v34. Soy solo un almacén: no ejecuto nada."}],["CONTAINERD",{normal:"Descargo back:v34 y la ejecuto. Ahora es un contenedor vivo."}],["POD",{normal:"Envuelvo al contenedor del back y a su proxy del mesh. Los dos comparten mi IP. Si muero, no me reparan: me reemplazan por otro.",falla:"Morí junto con el nodo B. Nadie me repara: el ReplicaSet crea un pod nuevo en otro nodo."}]]},
+{s:5,k:"copias y escala",t:"Deployment, ReplicaSet y HPA",n:{normal:"Nadie crea pods a mano. Se crea un Deployment, que dice qué imagen usar y cuántas copias. El Deployment crea un ReplicaSet, que vigila que exista exactamente ese número de pods. El HPA ajusta ese número según la carga."},l:[["DEPLOYMENT",{normal:"Quiero el back con la imagen v34 y dos copias. Si cambian la imagen a v35, reemplazo las copias de a poco, sin cortar el servicio."}],["REPLICASET",{normal:"Hay dos pods del back. Todo en orden.",falla:"Quedó un solo pod del back. Pido uno nuevo y el scheduler lo pone en el nodo A."}],["HPA",{normal:"Si la CPU del back pasa del 70%, subo las copias hasta seis. Cuando baja, las reduzco."}]]},
+{s:6,k:"cómo se encuentran y cómo se entra",t:"Services e Ingress",n:{normal:"Los pods cambian de IP cada vez que se recrean, así que nadie los llama directo. Un Service les da un nombre fijo y reparte las llamadas. Para entrar desde afuera hay un Service de tipo LoadBalancer, que crea un balanceador en la nube, y un Ingress controller, Kong en este caso, que decide a qué Service va cada ruta."},l:[["USUARIO",{normal:"Abro banco.cl/api/movimientos."}],["LOADBALANCER",{normal:"Soy el Service expuesto a internet. Paso la petición a los pods de Kong."}],["KONG",{normal:"Soy el Ingress controller. La ruta /api va a svc back."}],["SVC BACK",{normal:"Tengo dos copias vivas. Le paso la llamada a una de ellas.",falla:"Una copia murió con el nodo B. Mientras llega la nueva, envío todo a la que queda en el nodo A. El usuario no nota nada."}]]},
+{s:7,k:"namespace · ConfigMap · Secret · NetworkPolicy",t:"Orden y seguridad",n:{normal:"Dentro del clúster hay que ordenar y proteger. El namespace agrupa todo lo de un dominio, por ejemplo pagos. ConfigMap y Secret guardan la configuración fuera de la imagen. NetworkPolicy define quién puede hablar con quién."},l:[["NAMESPACE",{normal:"Agrupo todo lo de pagos. Puedo tener permisos y límites propios, separados de otros dominios."}],["CONFIGMAP",{normal:"Guardo configuración normal: direcciones, parámetros, nombres."}],["SECRET",{normal:"Guardo lo sensible: contraseñas y llaves. Debo estar cifrado, idealmente con el KMS."}],["NETWORKPOLICY",{normal:"Solo Kong puede llamar al back. Si cualquier otro pod lo intenta, lo bloqueo."}]]},
+{s:8,k:"lista de verificación",t:"Cómo armarla bien",n:{normal:"Con estas piezas, una arquitectura sólida sigue unas reglas básicas. Están en la lista al pie del plano.",falla:"El escenario de falla muestra por qué existen estas reglas: con dos copias en zonas distintas, perder un nodo completo no corta el servicio."},l:[["REGLA",{normal:"Mínimo dos copias de todo, en zonas distintas. Si cae una zona, la otra sigue."}],["REGLA",{normal:"Una sola entrada, por el Ingress. Nada expuesto directo a internet."}],["REGLA",{normal:"Cada pod con límites de CPU y memoria, y con sondas de salud para que Kubernetes sepa si está sano."}],["REGLA",{normal:"Secrets cifrados con KMS y NetworkPolicy que niega todo por defecto."}],["PQC",{normal:"En esta arquitectura, los puntos de migración son tres: el Ingress (Kong), el mesh y las imágenes con su librería TLS."}]]}
+];
+const dlg=document.getElementById("dlg");
+const NS_=D.length;
+const pk=v=>v[mode]??v.normal;
+function renderD(){dlg.innerHTML=`<h2>Diálogo del clúster</h2><p class="sub">Escenario: ${isF()?"falla el nodo B":"operación normal"}</p>`+D.map(st=>`<div class="step" data-s="${st.s}" tabindex="0"><h3>Paso ${st.s} · ${st.k}</h3><p class="tt">${st.t}</p><p class="nar">${pk(st.n)}</p>${st.l.map(l=>`<div class="line${l[2]==="t"?" th":""}${l[2]==="a"?" adv":""}"><b>${l[0]}</b><span>${pk(l[1])}</span></div>`).join("")}</div>`).join("");
+dlg.querySelectorAll(".step").forEach(el=>{const go=()=>{stop();show(+el.dataset.s)};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});apply()}
+function apply(){S.classList.toggle("focus",cur>0);dlg.classList.toggle("focus",cur>0);S.querySelectorAll("[data-s]").forEach(g=>g.classList.toggle("on",+g.dataset.s===cur));dlg.querySelectorAll(".step").forEach(g=>g.classList.toggle("on",+g.dataset.s===cur));
+S.querySelectorAll(".pk").forEach(n=>n.remove());const pts=PATHS[cur||6];if(!pts)return;const d="M"+pts.map(p=>p.join(" ")).join(" L");let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+for(let j=0;j<2;j++){const c=document.createElementNS(NS,"circle");c.setAttribute("r","6");c.setAttribute("class","pk");const m=document.createElementNS(NS,"animateMotion");const dur=Math.max(1.6,len/180);m.setAttribute("dur",dur.toFixed(2)+"s");m.setAttribute("repeatCount","indefinite");m.setAttribute("begin",(j*dur/2).toFixed(2)+"s");m.setAttribute("path",d);c.appendChild(m);S.appendChild(c)}}
+function show(n){cur=n;apply()}
+function stop(){if(timer){clearTimeout(timer);timer=null;document.getElementById("bPlay").textContent="REPRODUCIR"}}
+function play(){if(timer){stop();return}document.getElementById("bPlay").textContent="PAUSA";const run=n=>{if(n>NS_){stop();show(0);return}show(n);timer=setTimeout(()=>run(n+1),(D[n-1].l.length+1)*3000)};run(cur&&cur<NS_?cur:1)}
+function setMode(m){mode=m;document.getElementById("mHoy").setAttribute("aria-pressed",m==="normal");document.getElementById("mPqc").setAttribute("aria-pressed",m==="falla");draw();renderD()}
+document.getElementById("mHoy").onclick=()=>setMode("normal");
+document.getElementById("mPqc").onclick=()=>setMode("falla");
+document.getElementById("bPlay").onclick=play;
+document.getElementById("bPrev").onclick=()=>{stop();show(cur<=1?NS_:cur-1)};
+document.getElementById("bNext").onclick=()=>{stop();show(cur>=NS_?1:cur+1)};
+document.getElementById("bAll").onclick=()=>{stop();show(0)};
+mode="normal";
+draw();renderD();
+</script>
+
+</body></html>

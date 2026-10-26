@@ -1,0 +1,127 @@
+<title>Lámina 0 PQC</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#133d70;--ink:#eef5ff;--dim:#b4cbea;--g1:rgba(214,232,255,.06);--g2:rgba(214,232,255,.13);--hand:"Architects Daughter","Comic Sans MS",cursive;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--hand);background-image:linear-gradient(var(--g2) 1px,transparent 1px),linear-gradient(90deg,var(--g2) 1px,transparent 1px),linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
+.wrap{max-width:1440px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sheet{overflow-x:auto}
+svg{display:block;width:100%;min-width:980px;height:auto}
+svg text{fill:var(--ink);font-family:var(--hand)}
+svg text.dim{fill:var(--dim)}
+svg text.mono{font-family:var(--mono);letter-spacing:.06em}
+svg text.h{letter-spacing:.05em}
+.ink{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .7s ease-out forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.pk{fill:var(--ink)}
+@media (prefers-reduced-motion:reduce){.ink{animation:none;stroke-dashoffset:0}.pk{display:none}}
+</style>
+<div class="wrap"><div class="sheet"><svg id="s" viewBox="0 0 1400 1120" role="img" aria-label="Lámina 0: mapa general del flujo bancario y sus componentes criptográficos"></svg></div></div>
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+<script>
+const S=document.getElementById("s"),NS="http://www.w3.org/2000/svg",INK="#eef5ff",rc=rough.svg(S);let sd=11;
+const o=(x={})=>Object.assign({stroke:INK,strokeWidth:1.5,roughness:1.2,bowing:1.1,seed:sd++},x);
+const put=n=>(S.appendChild(n),n);
+const R=(x,y,w,h,e)=>put(rc.rectangle(x,y,w,h,o(e)));
+const L=(a,b,c,d,e)=>put(rc.line(a,b,c,d,o(e)));
+const C=(x,y,d,e)=>put(rc.circle(x,y,d,o(e)));
+const P=(p,e)=>put(rc.path(p,o(e)));
+const E=(x,y,w,h,e)=>put(rc.ellipse(x,y,w,h,o(e)));
+const G=(p,e)=>put(rc.polygon(p,o(e)));
+const DASH={strokeLineDash:[9,7],roughness:.9};
+function T(x,y,s,z=16,c="",a="middle"){const t=document.createElementNS(NS,"text");t.setAttribute("x",x);t.setAttribute("y",y);t.setAttribute("font-size",z);t.setAttribute("text-anchor",a);if(c)t.setAttribute("class",c);t.textContent=s;S.appendChild(t);return t}
+function hd(x,y,g,e){const a=.42,l=13;L(x,y,x-l*Math.cos(g-a),y-l*Math.sin(g-a),e);L(x,y,x-l*Math.cos(g+a),y-l*Math.sin(g+a),e)}
+function A(x1,y1,x2,y2,b,e){L(x1,y1,x2,y2,e);const g=Math.atan2(y2-y1,x2-x1);hd(x2,y2,g);if(b)hd(x1,y1,g+Math.PI)}
+function N(x,y,n){C(x,y,26,{strokeWidth:1.1,roughness:.7});T(x,y+5,n,13,"mono")}
+function lab(x,y,a,b,c){T(x,y,a,19,"h");if(b)T(x,y+21,b,14,"dim");if(c)T(x,y+40,c,13,"mono dim")}
+function gear(cx,cy,r,n){const p=[];for(let i=0;i<n*2;i++){const a=i*Math.PI/n,q=i%2?r*.78:r,b=Math.PI/n*.35;p.push([cx+q*Math.cos(a-b),cy+q*Math.sin(a-b)],[cx+q*Math.cos(a+b),cy+q*Math.sin(a+b)])}G(p,{roughness:.8});C(cx,cy,r*.6,{roughness:.8})}
+
+R(20,20,1360,1080,{roughness:.5,strokeWidth:2});R(40,40,1320,1040,{roughness:.4,strokeWidth:1.2});
+for(let i=0;i<6;i++){const x=40+110+220*i;T(x,35,String(i+1),12,"mono dim");if(i)L(40+220*i,20,40+220*i,40,{roughness:.3})}
+"ABCDE".split("").forEach((l,i)=>{const y=40+104+208*i;T(30,y+4,l,12,"mono dim");if(i)L(20,40+208*i,40,40+208*i,{roughness:.3})});
+T(70,92,"LÁMINA 0 · MAPA GENERAL",30,"h","start");T(1330,90,"FLUJO BANCARIO · MIGRACIÓN POST-CUÁNTICA",15,"mono","end");
+L(40,115,1360,115,{roughness:.6});
+L(230,135,230,870,DASH);L(650,135,650,870,DASH);
+T(135,160,"ZONA INTERNET",14,"mono dim");T(440,160,"ZONA DE BORDE · DMZ",14,"mono dim");T(1010,160,"ZONA INTERNA",14,"mono dim");
+
+R(94,335,52,90);R(102,346,36,58);C(120,414,9);L(112,340,128,340,{roughness:.6});
+lab(120,470,"CLIENTE","app · web");
+
+P("M282 402 C262 402 262 376 282 374 C280 350 312 344 320 360 C328 338 364 344 360 368 C380 368 380 402 360 402 Z");
+L(296,388,344,388,{roughness:.7,strokeWidth:1});C(300,388,6);C(320,388,6);C(340,388,6);
+lab(320,470,"CDN","red de entrega","[?]");
+
+P("M450 333 L489 347 L485 388 Q477 418 450 431 Q423 418 415 388 L411 347 Z");
+L(418,366,482,366,{strokeWidth:1});L(421,390,479,390,{strokeWidth:1});L(428,410,472,410,{strokeWidth:1});
+L(450,346,450,366,{strokeWidth:1});L(432,366,432,390,{strokeWidth:1});L(468,366,468,390,{strokeWidth:1});L(450,390,450,410,{strokeWidth:1});
+lab(450,470,"WAF","firewall web","[?]");
+
+C(570,380,70);L(540,380,563,380);A(563,380,594,360);A(563,380,598,380);A(563,380,594,400);
+lab(570,470,"BALANCEADOR","LB","[?]");
+
+R(680,325,160,110,{strokeWidth:1.8});
+{const p=[];for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;p.push([760+26*Math.cos(a),362+26*Math.sin(a)])}G(p)}
+T(760,368,"API",16,"mono");R(673,368,10,22);R(837,368,10,22);
+T(760,420,"API CONNECT",17,"h");T(760,455,"[?]",13,"mono dim");
+
+C(740,166,30);P("M712 226 C712 192 768 192 768 226");
+C(796,190,18);C(796,190,6);L(805,190,836,190);L(826,190,826,201);L(833,190,833,199);
+T(856,176,"ENTRA ID",20,"h","start");T(856,197,"SAML · OIDC",14,"dim","start");T(856,216,"[C] cloud",13,"mono dim","start");
+A(760,240,760,318,true);N(790,280,"5");T(810,285,"token firmado",14,"dim","start");
+
+gear(988,364,26,8);gear(1032,372,19,7);gear(1002,410,16,6);
+lab(1010,470,"MICROSERVICIOS","service mesh","[?]");
+
+E(1240,345,80,24);L(1200,345,1200,415);L(1280,345,1280,415);P("M1200 415 A40 12 0 0 0 1280 415");P("M1200 380 A40 12 0 0 0 1280 380",{strokeWidth:1});
+lab(1240,470,"CORE BANCARIO","datos en reposo","[P]");
+
+A(150,380,272,380);T(200,364,"TLS",14,"mono");N(248,356,"1");
+A(368,380,409,380);A(491,380,533,380);
+A(607,380,676,380,true);T(641,363,"mTLS",13,"mono");N(641,410,"2");
+A(846,380,957,380,true);T(901,363,"mTLS + JWT",13,"mono");N(901,410,"6");
+A(1063,380,1198,380,true);T(1130,363,"mTLS",13,"mono");N(1130,410,"7");
+
+P("M68 612 Q120 568 172 612 Q120 656 68 612 Z");C(120,612,32);C(120,612,11,{fill:INK,fillStyle:"solid"});
+L(205,384,152,580,DASH);hd(152,580,Math.atan2(580-384,152-205),{roughness:.6});N(196,490,"4");T(214,495,"copia",14,"dim","start");
+T(120,672,"ADVERSARIO",19,"h");T(120,693,"graba hoy",14,"dim");T(120,712,"descifra mañana",14,"dim");
+
+[320,450,570,1010].forEach(x=>{A(x,560,x,522,false,{roughness:.8});C(x,560,7,{fill:INK,fillStyle:"solid"})});
+A(760,560,760,468,false,{roughness:.8});C(760,560,7,{fill:INK,fillStyle:"solid"});
+L(320,560,1010,560,{roughness:.8});L(760,560,760,733,{roughness:.8});
+N(340,592,"3");T(360,597,"bus de certificados",14,"dim","start");
+
+R(700,735,120,90);L(712,754,792,754,{strokeWidth:1});L(712,769,782,769,{strokeWidth:1});L(712,784,770,784,{strokeWidth:1});L(712,799,760,799,{strokeWidth:1});
+C(796,800,28);C(796,800,14,{strokeWidth:1});L(789,813,782,834);L(803,813,810,834);
+lab(760,862,"CERTIFICADOS","PKI · CA","[?]");
+
+R(948,738,104,100,{strokeWidth:1.8});R(958,748,84,80,{strokeWidth:1});
+C(996,788,38);C(996,788,9,{fill:INK,fillStyle:"solid"});
+for(let i=0;i<8;i++){const a=i*Math.PI/4;L(996+20*Math.cos(a),788+20*Math.sin(a),996+26*Math.cos(a),788+26*Math.sin(a),{strokeWidth:1,roughness:.5})}
+L(1030,768,1030,808,{strokeWidth:3});R(956,838,14,8);R(1030,838,14,8);
+lab(1000,872,"HSM","llaves raíz","[?]");
+
+C(1206,790,46);C(1206,790,16);L(1229,790,1292,790,{strokeWidth:2});L(1276,790,1276,806);L(1288,790,1288,802);L(1264,790,1264,800);
+lab(1240,862,"KMS","llaves de datos","[?]");
+
+A(1186,790,1058,790);T(1122,773,"KEK",13,"mono");N(1122,814,"9");
+A(944,790,826,790);T(885,773,"raíz CA",13,"mono");N(885,814,"8");
+A(1240,525,1240,742,true);N(1262,632,"10");T(1282,637,"DEK",13,"mono","start");
+
+L(40,890,1360,890,{roughness:.6});
+T(70,918,"SÍMBOLOS",13,"mono","start");
+[["s","canal cifrado · TLS"],["d","canal mutuo · mTLS"],["x","copia ilícita del tráfico"],["b","bus de certificados"],["[C]","cloud"],["[P]","on-prem"],["[?]","por confirmar"]].forEach((r,i)=>{const y=944+i*20;
+if(r[0]==="s")A(70,y-5,128,y-5,false,{strokeWidth:1.2});else if(r[0]==="d")A(70,y-5,128,y-5,true,{strokeWidth:1.2});else if(r[0]==="x")L(70,y-5,128,y-5,DASH);else if(r[0]==="b"){L(70,y-5,128,y-5,{roughness:.8});C(99,y-5,6,{fill:INK,fillStyle:"solid"})}else T(99,y,r[0],12,"mono");
+T(145,y,r[1],14,"dim","start")});
+T(380,918,"NOTAS",13,"mono","start");
+const notes=["TLS: cifra el canal cliente → borde","mTLS: los dos lados muestran certificado","Certificados: identidad de cada pieza","El tráfico de (1) se puede grabar hoy","Entra ID firma tokens SAML / OIDC","API Connect → servicios: mTLS + JWT","mTLS servicios → core","El HSM guarda la llave raíz de la CA","El KMS pide al HSM la llave maestra","El core pide al KMS la llave de datos"];
+notes.forEach((t,i)=>{const x=i<5?380:700,y=946+(i%5)*24;T(x,y,"("+(i+1)+")",12,"mono dim","start");T(x+38,y,t,14,"","start")});
+R(1030,898,320,166,{roughness:.5,strokeWidth:1.4});
+[940,982,1023].forEach(y=>L(1030,y,1350,y,{roughness:.4,strokeWidth:1}));L(1200,940,1200,1064,{roughness:.4,strokeWidth:1});
+[[1040,912,"PROYECTO","PQC · flujo bancario"],[1040,954,"LÁMINA","0 / 7 · mapa general"],[1210,954,"REV","A"],[1040,996,"DIBUJÓ","J. Laguna"],[1210,996,"FECHA","2026-10-25"],[1040,1037,"ESCALA","S/E"],[1210,1037,"ESTADO","borrador"]].forEach(r=>{T(r[0],r[1],r[2],10,"mono dim","start");T(r[0],r[1]+20,r[3],16,"","start")});
+
+let k=0;S.querySelectorAll("path").forEach(p=>{if(p.getAttribute("stroke-dasharray"))return;p.setAttribute("pathLength","1");p.classList.add("ink");p.style.animationDelay=Math.min(k++*6,2600)+"ms"});
+[[150,380,272,380],[368,380,409,380],[491,380,533,380],[607,380,676,380],[846,380,957,380],[1063,380,1198,380],[205,384,152,580],[760,318,760,240],[1240,742,1240,525],[1186,790,1058,790],[944,790,826,790],[760,733,760,560]].forEach((s,i)=>{const len=Math.hypot(s[2]-s[0],s[3]-s[1]);for(let j=0;j<2;j++){const c=document.createElementNS(NS,"circle");c.setAttribute("r","3.5");c.setAttribute("class","pk");const m=document.createElementNS(NS,"animateMotion");m.setAttribute("dur",(len/60).toFixed(2)+"s");m.setAttribute("begin",(3+j*len/120+i*.1).toFixed(2)+"s");m.setAttribute("repeatCount","indefinite");m.setAttribute("path",`M${s[0]} ${s[1]} L${s[2]} ${s[3]}`);c.appendChild(m);const st=document.createElementNS(NS,"set");st.setAttribute("attributeName","opacity");st.setAttribute("to","1");st.setAttribute("begin",m.getAttribute("begin"));c.appendChild(st);c.setAttribute("opacity","0");S.appendChild(c)}});
+</script>

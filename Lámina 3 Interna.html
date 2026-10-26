@@ -1,0 +1,200 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lámina 3 Interna</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#133d70;--ink:#eef5ff;--dim:#b4cbea;--g1:rgba(214,232,255,.06);--g2:rgba(214,232,255,.13);--hand:"Architects Daughter","Comic Sans MS",cursive;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--hand);background-image:linear-gradient(var(--g2) 1px,transparent 1px),linear-gradient(90deg,var(--g2) 1px,transparent 1px),linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
+.wrap{max-width:1560px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.grp{display:flex;flex-wrap:wrap;border:2px solid var(--ink)}
+.grp button{background:transparent;color:var(--ink);border:0;border-right:1px solid var(--ink);padding:9px 14px;font-family:var(--mono);font-size:13px;letter-spacing:.06em;cursor:pointer}
+.grp button:last-child{border-right:0}
+.grp button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+button:focus-visible,.step:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+.hint{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.05em}
+.main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
+.sheet{overflow-x:auto;min-width:0}
+svg{display:block;width:100%;min-width:900px;height:auto}
+svg text{fill:var(--ink);font-family:var(--hand)}
+svg text.dim{fill:var(--dim)}
+svg text.mono{font-family:var(--mono);letter-spacing:.05em}
+svg [data-s]{transition:opacity .35s}
+svg.focus [data-s]:not([data-s="0"]):not(.on){opacity:.2}
+.ink{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .7s ease-out forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.pk{fill:var(--ink)}
+.dlg{border:2px solid var(--ink);outline:1px solid var(--ink);outline-offset:4px;padding:18px;background:rgba(10,40,80,.35);display:grid;gap:18px;min-width:0}
+.dlg h2{margin:0;font-weight:400;font-size:24px;letter-spacing:.04em}
+.dlg .sub{margin:-12px 0 0;color:var(--dim);font-size:15px}
+.step{display:grid;gap:8px;padding:10px 12px;border:1px dashed transparent;transition:opacity .35s,border-color .35s;cursor:pointer}
+.step h3{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.1em;font-weight:600;color:var(--dim);text-transform:uppercase}
+.tt{margin:0;font-size:20px;letter-spacing:.02em}
+.nar{margin:0 0 4px;font-size:15px;line-height:1.5;color:var(--dim);border-left:2px solid var(--ink);padding-left:10px}
+.line{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;font-size:16px;line-height:1.45}
+.line b{font-family:var(--mono);font-size:11px;letter-spacing:.08em;font-weight:600;padding-top:4px}
+.line.th span{color:var(--dim);font-style:italic}
+.line.adv b,.line.adv span{color:var(--dim)}
+.dlg.focus .step:not(.on){opacity:.3}
+.step.on{border-color:var(--ink)}
+@media (max-width:1180px){.main{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.ink{animation:none;stroke-dashoffset:0}.pk{display:none}}
+</style>
+<div class="wrap">
+<div class="bar">
+<div class="grp" role="group" aria-label="Estado"><button id="mHoy" aria-pressed="true">HOY</button><button id="mPqc" aria-pressed="false">CON PQC</button></div>
+<div class="grp" role="group" aria-label="Recorrido"><button id="bPrev">‹ ANTERIOR</button><button id="bPlay">REPRODUCIR</button><button id="bNext">SIGUIENTE ›</button><button id="bAll">VER TODO</button></div>
+<span class="hint">clic en un paso del diálogo para verlo en el plano</span>
+</div>
+<div class="main">
+<div class="sheet"><svg id="s" viewBox="0 0 1400 1280" role="img" aria-label="Lámina 3: recorrido interno desde el balanceador hasta el core bancario"></svg></div>
+<div class="dlg" id="dlg"></div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+<script>
+const S=document.getElementById("s"),NS="http://www.w3.org/2000/svg",INK="#eef5ff",DIM="#b4cbea",BG="#133d70",rc=rough.svg(S);
+let sd,tgt,mode="hoy",cur=0,first=true,timer=null;
+const o=(x={})=>Object.assign({stroke:INK,strokeWidth:1.5,roughness:1.2,bowing:1.1,seed:sd++},x);
+const put=n=>(tgt.appendChild(n),n);
+const R=(x,y,w,h,e)=>put(rc.rectangle(x,y,w,h,o(e)));
+const L=(a,b,c,d,e)=>put(rc.line(a,b,c,d,o(e)));
+const C=(x,y,d,e)=>put(rc.circle(x,y,d,o(e)));
+const P=(p,e)=>put(rc.path(p,o(e)));
+const G=(p,e)=>put(rc.polygon(p,o(e)));
+const DASH={strokeLineDash:[9,7],roughness:.8};
+const SOLID={fill:INK,fillStyle:"solid"};
+function T(x,y,s,z=16,c="",a="middle"){const t=document.createElementNS(NS,"text");t.setAttribute("x",x);t.setAttribute("y",y);t.setAttribute("font-size",z);t.setAttribute("text-anchor",a);if(c)t.setAttribute("class",c);t.textContent=s;tgt.appendChild(t);return t}
+function TL(x,y,arr,z,c,a,lh){arr.forEach((s,i)=>T(x,y+i*(lh||z+5),s,z,c,a))}
+function hd(x,y,g,e){const a=.42,l=14;L(x,y,x-l*Math.cos(g-a),y-l*Math.sin(g-a),e);L(x,y,x-l*Math.cos(g+a),y-l*Math.sin(g+a),e)}
+function A(x1,y1,x2,y2,b,e){L(x1,y1,x2,y2,e);const g=Math.atan2(y2-y1,x2-x1),w=e&&{strokeWidth:e.strokeWidth};hd(x2,y2,g,w);if(b)hd(x1,y1,g+Math.PI,w)}
+function N(x,y,n){C(x,y,28,{strokeWidth:1.2,roughness:.7,fill:BG,fillStyle:"solid"});T(x,y+5,n,14,"mono")}
+function grp(s){const g=document.createElementNS(NS,"g");g.setAttribute("data-s",s);S.appendChild(g);tgt=g;return g}
+function lock(x,y,open){P(open?`M${x-10} ${y-4} L${x-10} ${y-14} Q${x-10} ${y-26} ${x} ${y-26} Q${x+10} ${y-26} ${x+10} ${y-18}`:`M${x-10} ${y-4} L${x-10} ${y-14} Q${x-10} ${y-26} ${x} ${y-26} Q${x+10} ${y-26} ${x+10} ${y-14} L${x+10} ${y-4}`);R(x-16,y-4,32,26);C(x,y+7,6,SOLID)}
+function key(x,y){C(x-10,y,14,{strokeWidth:1.2});L(x-3,y,x+14,y,{strokeWidth:1.2});L(x+10,y,x+10,y+6,{strokeWidth:1.2});L(x+14,y,x+14,y+4,{strokeWidth:1.2})}
+function eye(x,y,cross){P(`M${x-22} ${y} Q${x} ${y-17} ${x+22} ${y} Q${x} ${y+17} ${x-22} ${y} Z`,{strokeWidth:1.2,roughness:.8});C(x,y,12,{strokeWidth:1.1});C(x,y,4,SOLID);if(cross){L(x-24,y-14,x+24,y+14,{strokeWidth:2});L(x-24,y+14,x+24,y-14,{strokeWidth:2})}}
+function cloudI(cx,cy){P(`M${cx-38} ${cy+22} C${cx-58} ${cy+22} ${cx-58} ${cy-4} ${cx-38} ${cy-6} C${cx-40} ${cy-30} ${cx-8} ${cy-36} ${cx} ${cy-20} C${cx+8} ${cy-42} ${cx+44} ${cy-36} ${cx+40} ${cy-12} C${cx+60} ${cy-12} ${cx+60} ${cy+22} ${cx+40} ${cy+22} Z`)}
+function shield(cx,cy){P(`M${cx} ${cy-47} L${cx+39} ${cy-33} L${cx+35} ${cy+8} Q${cx+27} ${cy+38} ${cx} ${cy+51} Q${cx-27} ${cy+38} ${cx-35} ${cy+8} L${cx-39} ${cy-33} Z`);const w={strokeWidth:1};L(cx-32,cy-14,cx+32,cy-14,w);L(cx-29,cy+10,cx+29,cy+10,w);L(cx-22,cy+30,cx+22,cy+30,w);L(cx,cy-34,cx,cy-14,w);L(cx-18,cy-14,cx-18,cy+10,w);L(cx+18,cy-14,cx+18,cy+10,w);L(cx,cy+10,cx,cy+30,w)}
+function lbI(cx,cy){C(cx,cy,70);L(cx-30,cy,cx-7,cy);A(cx-7,cy,cx+24,cy-20);A(cx-7,cy,cx+28,cy);A(cx-7,cy,cx+24,cy+20)}
+function apiI(cx,cy){R(cx-70,cy-42,140,84,{strokeWidth:1.8});const p=[];for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;p.push([cx+24*Math.cos(a),cy-4+24*Math.sin(a)])}G(p);T(cx,cy+2,"API",14,"mono")}
+function phone(cx,cy,e){R(cx-26,cy-44,52,88,e);R(cx-18,cy-33,36,58,e);C(cx,cy+35,9,e)}
+const DOT={strokeLineDash:[3,7],roughness:.5,strokeWidth:1};
+const isP=()=>mode==="pqc";
+function cyl(cx,cy){P(`M${cx-40} ${cy-30} A40 12 0 0 1 ${cx+40} ${cy-30} A40 12 0 0 1 ${cx-40} ${cy-30}`);L(cx-40,cy-30,cx-40,cy+34);L(cx+40,cy-30,cx+40,cy+34);P(`M${cx-40} ${cy+34} A40 12 0 0 0 ${cx+40} ${cy+34}`);P(`M${cx-40} ${cy+2} A40 12 0 0 0 ${cx+40} ${cy+2}`,{strokeWidth:1})}
+function hex(cx,cy,r){const p=[];for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;p.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}G(p,{strokeWidth:1.1})}
+function pod(cx,cy,name,stack){if(stack)R(cx-39,cy-29,120,70,{strokeWidth:1,stroke:DIM});R(cx-45,cy-35,120,70,{strokeWidth:1.6,fill:BG,fillStyle:"solid"});R(cx-77,cy-35,32,70,{strokeWidth:1.3,fill:BG,fillStyle:"solid"});T(cx-61,cy+6,"P",14,"mono");T(cx+15,cy-2,name,15);T(cx+15,cy+16,"varias copias",11,"dim")}
+function gw(cy,n,act){R(310,cy-30,150,60,{strokeWidth:act?2.2:1.2,fill:BG,fillStyle:"solid"});hex(338,cy,14);T(400,cy-2,"gateway "+n,15,"","middle");T(400,cy+16,act?"elegido":"disponible",11,"mono dim")}
+function lab(x,y,t1,t2,anchor){T(x,y,t1,13,"mono",anchor||"middle");if(t2)T(x,y+17,t2,12,"dim",anchor||"middle")}
+const alg=(core)=>isP()?(core?"ML-KEM si el core lo soporta":"X25519MLKEM768"):"clásico · X25519";
+function cap(x,y,core){eye(x,y,isP()&&!core)}
+const PATHS={1:[[166,420],[306,420]],2:[[464,420],[620,420]],3:[[850,198],[850,232],[640,232],[640,380]],4:[[776,420],[903,310],[776,420],[903,430],[776,420],[903,550]],5:[[700,456],[700,760],[928,760],[1090,760],[1206,760]],6:[[166,420],[306,420],[464,420],[620,420],[776,420],[903,430],[776,420],[700,456],[700,760],[928,760],[1206,760]]};
+
+function draw(){
+S.innerHTML="";sd=41;
+grp(0);
+R(20,20,1360,1240,{roughness:.5,strokeWidth:2});R(40,40,1320,1200,{roughness:.4,strokeWidth:1.2});
+for(let i=0;i<6;i++){T(150+220*i,35,String(i+1),12,"mono dim");if(i)L(40+220*i,20,40+220*i,40,{roughness:.3})}
+"ABCDEF".split("").forEach((l,i)=>{T(30,40+100+200*i+4,l,12,"mono dim");if(i)L(20,40+200*i,40,40+200*i,{roughness:.3})});
+T(70,92,"LÁMINA 3 · BALANCEADOR → API CONNECT → MICROSERVICIOS → CORE",26,"","start");T(1330,90,"ZONA INTERNA",15,"mono","end");
+L(40,115,1360,115,{roughness:.6});
+lbI(130,420);T(130,490,"BALANCEADOR",17);T(130,508,"ver lámina 2",12,"dim");
+R(290,250,190,360,DASH);T(385,238,"API CONNECT",18);T(385,628,"gateways DataPower",12,"mono dim");
+gw(320,1,false);gw(520,3,false);gw(420,2,true);
+R(580,230,520,410,DASH);T(596,256,"SERVICE MESH · microservicios",13,"mono dim","start");
+pod(980,310,"Saldos",true);pod(980,430,"Límites",true);pod(980,550,"Fraude",true);
+pod(700,420,"Transferencias",true);
+R(930,720,160,80,{strokeWidth:1.4});T(1010,754,"integración",15);T(1010,772,"colas / adaptador",11,"dim");T(1010,820,"si existe",11,"mono dim");
+cyl(1250,760);T(1250,830,"CORE BANCARIO",17);T(1250,848,"cuentas y saldos",12,"dim");
+
+grp(1);
+N(200,370,"1");
+A(166,420,304,420,true,{strokeWidth:isP()?2.4:1.6});
+L(166,410,304,326,{strokeLineDash:[6,6],roughness:.6,strokeWidth:1});L(166,430,304,514,{strokeLineDash:[6,6],roughness:.6,strokeWidth:1});
+cap(235,392);lab(235,462,"mTLS",alg());
+
+grp(2);
+N(540,370,"2");
+A(466,420,618,420,true,{strokeWidth:isP()?2.4:1.6});
+cap(542,396);lab(542,448,"mTLS + JWT",alg());T(542,483,isP()?"firma JWT: ML-DSA a futuro":"firma JWT: RSA / ECDSA",11,"dim");
+
+grp(3);
+R(760,142,180,56,{strokeWidth:1.6,fill:BG,fillStyle:"solid"});T(850,166,"CA DEL MESH",14,"mono");T(850,184,"certificados de 24 h",12,"dim");
+[[640,380],[915,270],[915,390],[915,510]].forEach(p=>L(850,198,p[0],p[1],DOT));
+N(735,170,"3");
+
+grp(4);
+N(840,350,"4");
+[[310,"saldo?"],[430,"límite?"],[550,"fraude?"]].forEach(r=>{A(778,420,901,r[0],true,{strokeWidth:isP()?2.2:1.4});});
+cap(850,470);lab(845,505,"3 × mTLS",alg());
+T(843,368,"saldo?",11,"dim");T(855,415,"límite?",11,"dim");
+
+grp(5);
+N(670,600,"5");
+L(700,457,700,760,{strokeWidth:isP()?2.4:1.6});A(700,760,926,760,false,{strokeWidth:isP()?2.4:1.6});
+A(1092,760,1206,760,true,{strokeWidth:1.6});
+cap(812,734);lab(812,790,"mTLS",alg());
+cap(1149,730,true);lab(1149,688,"protocolo del core",isP()?"ML-KEM si lo soporta":"a veces TLS 1.2 o sin TLS");
+if(isP()){tri(1130,636,"1");TL(1156,628,["Δ1 TRAMO REZAGADO","depende del proveedor del core"],11,"mono","start",15)}
+
+grp(6);
+N(70,895,"6");T(94,875,"resumen",11,"mono dim","start");T(94,900,"La escala de una transferencia",18,"","start");
+const rows=[["balanceador → gateway","1"],["gateway → Transferencias","1"],["Transferencias → Saldos, Límites, Fraude","3"],["Transferencias → integración","1"],["integración → core","1"]];
+rows.forEach((r,i)=>{const y=934+i*22;T(94,y,r[0],14,"","start");T(520,y,r[1],14,"mono","end")});
+L(94,1044,520,1044,{strokeWidth:1,roughness:.4});T(94,1064,"conexiones cifradas en esta lámina",14,"","start");T(520,1064,"7",15,"mono","end");
+T(94,1086,"+ 4 de la lámina 2",13,"dim","start");T(520,1086,"= 11",15,"mono","end");
+R(590,880,330,190,{strokeWidth:1.2});T(605,904,"EJEMPLO DE CERTIFICADOS",11,"mono dim","start");
+TL(605,930,["3 gateways → 3 certificados","50 servicios × 3 copias →","150 certificados del mesh,","renovados cada día","+ integración y core"],14,"","start",22);
+R(950,880,380,190,{strokeWidth:1.2});T(965,904,isP()?"CON PQC, QUIÉN LO MIGRA":"HOY, TODO CLÁSICO",11,"mono dim","start");
+TL(965,930,isP()?["gateway → versión de DataPower (IBM)","mesh → versión del mesh y su CA","integración → producto de colas","core → proveedor del core","          el más lento de migrar"]:["cada conexión: intercambio clásico","cada certificado: RSA / ECDSA","cualquier tramo grabado sirve","al adversario en el futuro"],14,"","start",22);
+
+grp(0);
+L(40,1110,1360,1110,{roughness:.6});
+T(70,1136,"SÍMBOLOS",13,"mono","start");
+R(70,1150,16,30,{strokeWidth:1.2});T(78,1170,"P",11,"mono");T(98,1170,"proxy del mesh (sidecar)",13,"dim","start");
+R(70,1196,40,22,{strokeWidth:1,stroke:DIM});R(64,1190,40,22,{strokeWidth:1.3,fill:BG,fillStyle:"solid"});T(124,1208,"varias copias",13,"dim","start");
+A(330,1160,380,1160,true,{strokeWidth:1.2});T(395,1165,"mTLS",13,"dim","start");
+L(330,1186,380,1186,DOT);T(395,1191,"entrega de certificados",13,"dim","start");
+L(330,1212,380,1212,{strokeLineDash:[6,6],roughness:.6,strokeWidth:1});T(395,1217,"ruta alternativa",13,"dim","start");
+eye(620,1160,false);T(655,1165,"se puede grabar",13,"dim","start");
+eye(620,1200,true);T(655,1205,"captura inútil",13,"dim","start");
+R(1030,1122,320,108,{roughness:.5,strokeWidth:1.4});
+[1158,1194].forEach(y=>L(1030,y,1350,y,{roughness:.4,strokeWidth:1}));L(1200,1158,1200,1230,{roughness:.4,strokeWidth:1});
+[[1040,1134,"PROYECTO","PQC · flujo bancario"],[1040,1170,"LÁMINA","3 / 7 · interna"],[1210,1170,"ESTADO",isP()?"con PQC":"hoy"],[1040,1206,"DIBUJÓ","J. Laguna"],[1210,1206,"FECHA","2026-10-26"]].forEach(r=>{T(r[0],r[1],r[2],10,"mono dim","start");T(r[0],r[1]+18,r[3],15,"","start")});
+
+if(first){let k=0;S.querySelectorAll("path").forEach(p=>{if(p.getAttribute("stroke-dasharray"))return;p.setAttribute("pathLength","1");p.classList.add("ink");p.style.animationDelay=Math.min(k++*4,2400)+"ms"});first=false}
+apply();
+}
+function tri(x,y,n){P(`M${x} ${y-16} L${x+16} ${y+12} L${x-16} ${y+12} Z`,{roughness:.6});T(x,y+8,n,12,"mono")}
+
+const D=[
+{s:1,k:"mTLS · viene de lámina 2",t:"El balanceador elige una copia",n:{hoy:"API Connect no es un solo servidor: hay varias copias idénticas del gateway, que es la pieza que recibe las peticiones. El balanceador elige una, normalmente la menos ocupada. Si una copia se cae, las otras siguen atendiendo."},l:[["BALANCEADOR",{hoy:"El gateway 1 está ocupado y el 3 en mantención. Te la mando a ti, gateway 2."}],["GATEWAY 2",{hoy:"Recibida. Te muestro mi credencial y verifico la tuya. Conexión mTLS lista."}],["ADVERSARIO",{hoy:"Tramo interno. Si logro entrar a la red, lo grabo.",pqc:"Con ML-KEM, grabar este tramo no me sirve."},"a"],["NOTA",{hoy:"Las tres copias deben tener exactamente la misma configuración. Si una queda con el método antiguo, se convierte en el punto débil."}]]},
+{s:2,k:"mTLS + JWT",t:"El gateway valida y decide el destino",n:{hoy:"El gateway revisa que quien llama tenga permiso, con el token de Entra ID que veremos en otra lámina, y decide a qué microservicio enviar la petición. Le agrega un pase interno, el JWT, que dice quién es el cliente y qué puede hacer. Ese pase va firmado por el gateway."},l:[["GATEWAY 2",{hoy:"(piensa) El token es válido. La ruta /transferencias corresponde al servicio Transferencias."},"t"],["GATEWAY 2",{hoy:"Transferencias, aquí va la petición con un JWT firmado: cliente 4471, puede transferir hasta su límite."}],["TRANSFERENCIAS",{hoy:"Verifico la firma del JWT con la llave pública del gateway. Es auténtico, confío en lo que dice."}],["ADVERSARIO",{hoy:"Si grabo este tramo, lo leo en el futuro. Y si algún día falsifico la firma del JWT, puedo fabricar pases con los permisos que quiera.",pqc:"El canal ya no lo puedo leer. Pero la firma del JWT sigue siendo clásica: es un punto a migrar a ML-DSA."},"a"]]},
+{s:3,k:"service mesh",t:"El mesh pone las credenciales",n:{hoy:"Dentro del banco hay decenas o cientos de microservicios, cada uno con varias copias. Configurar mTLS a mano en cada uno sería imposible. Por eso se usa un service mesh: junto a cada servicio corre un proxy, marcado como P, que hace todo el trabajo del mTLS. Una CA propia del mesh le entrega a cada proxy un certificado que dura horas o un día y se renueva solo."},l:[["CA DEL MESH",{hoy:"Proxy de Transferencias, aquí va tu certificado nuevo. Vence mañana; antes de eso te entrego otro."}],["PROXY",{hoy:"Recibido. El servicio Transferencias ni se entera: yo cifro, descifro y verifico por él."}],["NOTA",{hoy:"Para migrar a PQC basta con actualizar el mesh y su CA. No hay que tocar el código de cada servicio. Por eso, si el banco usa un mesh, esta es una de las partes más fáciles de migrar."}]]},
+{s:4,k:"3 × mTLS",t:"Transferencias consulta a otros servicios",n:{hoy:"Para aprobar la transferencia, el servicio Transferencias pregunta a otros tres: si hay saldo, si está dentro del límite y si parece fraude. Cada consulta es una conexión mTLS distinta, hecha por los proxies."},l:[["TRANSFERENCIAS",{hoy:"Saldos: ¿el cliente 4471 tiene 500.000? Límites: ¿puede transferir eso hoy? Fraude: ¿la cuenta destino es sospechosa?"}],["SALDOS",{hoy:"Tiene saldo."}],["LÍMITES",{hoy:"Está dentro del límite."}],["FRAUDE",{hoy:"Riesgo bajo, adelante."}],["ADVERSARIO",{hoy:"Tres conexiones más con datos del cliente. Más tráfico para grabar.",pqc:"Tres conexiones más, todas con ML-KEM. Nada que hacer aquí."},"a"]]},
+{s:5,k:"integración → core",t:"Transferencias escribe en el core",n:{hoy:"Aprobada la transferencia, hay que registrarla en el core bancario, el sistema central donde viven las cuentas. Muchas veces el core es un sistema antiguo, por ejemplo un mainframe, y se conecta a través de una capa de integración, como colas de mensajes o adaptadores."},l:[["TRANSFERENCIAS",{hoy:"Integración: registra el débito de 500.000 en la cuenta 4471 y el abono en la 12-345."}],["INTEGRACIÓN",{hoy:"Lo traduzco al formato que entiende el core y se lo envío."}],["CORE",{hoy:"Registrado. Saldos actualizados."}],["ADVERSARIO",{hoy:"El core suele ser lo más antiguo. A veces ni siquiera tiene TLS 1.3.",pqc:"Si el core no soporta ML-KEM, este es el tramo que queda atrás. Es mi mejor oportunidad."},"a"]]},
+{s:6,k:"resumen",t:"La escala de una transferencia",n:{hoy:"Una sola transferencia abre al menos siete conexiones cifradas en esta lámina, más las cuatro de la lámina 2. Cada una tiene su intercambio de llaves y cada pieza tiene su certificado. Hoy todas usan el método clásico.",pqc:"Con PQC, el gateway y el mesh se migran por configuración y actualización de versión. El core es el que más probablemente quede atrás, así que hay que planificarlo aparte, con su proveedor."},l:[["NOTA",{hoy:"Por qué incluir el core: es el destino final del dato y suele ser la pieza más difícil de migrar. Sin él, el panorama queda incompleto."}],["ADVERSARIO",{hoy:"Once conexiones donde grabar. Me basta con una.",pqc:"Si todo migra menos el core, voy directo al core."},"a"]]}
+];
+const dlg=document.getElementById("dlg");
+const pk=v=>v[mode]??v.hoy;
+function renderD(){dlg.innerHTML=`<h2>Diálogo del recorrido interno</h2><p class="sub">Estás viendo: ${isP()?"cómo funciona con PQC":"cómo funciona hoy"}</p>`+D.map(st=>`<div class="step" data-s="${st.s}" tabindex="0"><h3>Paso ${st.s} · ${st.k}</h3><p class="tt">${st.t}</p><p class="nar">${pk(st.n)}</p>${st.l.map(l=>`<div class="line${l[2]==="t"?" th":""}${l[2]==="a"?" adv":""}"><b>${l[0]}</b><span>${pk(l[1])}</span></div>`).join("")}</div>`).join("");
+dlg.querySelectorAll(".step").forEach(el=>{const go=()=>{stop();show(+el.dataset.s)};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});apply()}
+function apply(){S.classList.toggle("focus",cur>0);dlg.classList.toggle("focus",cur>0);S.querySelectorAll("[data-s]").forEach(g=>g.classList.toggle("on",+g.dataset.s===cur));dlg.querySelectorAll(".step").forEach(g=>g.classList.toggle("on",+g.dataset.s===cur));
+S.querySelectorAll(".pk").forEach(n=>n.remove());const pts=PATHS[cur||6];const d="M"+pts.map(p=>p.join(" ")).join(" L");let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+for(let j=0;j<2;j++){const c=document.createElementNS(NS,"circle");c.setAttribute("r","6");c.setAttribute("class","pk");const m=document.createElementNS(NS,"animateMotion");const dur=Math.max(2,len/170);m.setAttribute("dur",dur.toFixed(2)+"s");m.setAttribute("repeatCount","indefinite");m.setAttribute("begin",(j*dur/2).toFixed(2)+"s");m.setAttribute("path",d);c.appendChild(m);S.appendChild(c)}}
+function show(n){cur=n;apply()}
+function stop(){if(timer){clearTimeout(timer);timer=null;document.getElementById("bPlay").textContent="REPRODUCIR"}}
+function play(){if(timer){stop();return}document.getElementById("bPlay").textContent="PAUSA";const run=n=>{if(n>6){stop();show(0);return}show(n);timer=setTimeout(()=>run(n+1),(D[n-1].l.length+1)*3000)};run(cur&&cur<6?cur:1)}
+function setMode(m){mode=m;document.getElementById("mHoy").setAttribute("aria-pressed",m==="hoy");document.getElementById("mPqc").setAttribute("aria-pressed",m==="pqc");draw();renderD()}
+document.getElementById("mHoy").onclick=()=>setMode("hoy");
+document.getElementById("mPqc").onclick=()=>setMode("pqc");
+document.getElementById("bPlay").onclick=play;
+document.getElementById("bPrev").onclick=()=>{stop();show(cur<=1?6:cur-1)};
+document.getElementById("bNext").onclick=()=>{stop();show(cur>=6?1:cur+1)};
+document.getElementById("bAll").onclick=()=>{stop();show(0)};
+draw();renderD();
+</script>
+
+</body></html>

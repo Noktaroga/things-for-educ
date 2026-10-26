@@ -1,0 +1,222 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Mapa de Migración PQC</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#133d70;--ink:#eef5ff;--dim:#b4cbea;--g1:rgba(214,232,255,.06);--g2:rgba(214,232,255,.13);--hand:"Architects Daughter","Comic Sans MS",cursive;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--hand);background-image:linear-gradient(var(--g2) 1px,transparent 1px),linear-gradient(90deg,var(--g2) 1px,transparent 1px),linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
+.wrap{max-width:1560px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.grp{display:flex;flex-wrap:wrap;border:2px solid var(--ink)}
+.grp button{background:transparent;color:var(--ink);border:0;border-right:1px solid var(--ink);padding:9px 14px;font-family:var(--mono);font-size:13px;letter-spacing:.06em;cursor:pointer}
+.grp button:last-child{border-right:0}
+.grp button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+button:focus-visible,.step:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+.hint{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.05em}
+.main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
+.sheet{overflow-x:auto;min-width:0}
+svg{display:block;width:100%;min-width:900px;height:auto}
+svg text{fill:var(--ink);font-family:var(--hand)}
+svg text.dim{fill:var(--dim)}
+svg text.mono{font-family:var(--mono);letter-spacing:.05em}
+svg [data-s]{transition:opacity .35s}
+svg.focus [data-s]:not([data-s="0"]):not(.on){opacity:.2}
+.ink{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .7s ease-out forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.pk{fill:var(--ink)}
+.dlg{border:2px solid var(--ink);outline:1px solid var(--ink);outline-offset:4px;padding:18px;background:rgba(10,40,80,.35);display:grid;gap:18px;min-width:0}
+.dlg h2{margin:0;font-weight:400;font-size:24px;letter-spacing:.04em}
+.dlg .sub{margin:-12px 0 0;color:var(--dim);font-size:15px}
+.step{display:grid;gap:8px;padding:10px 12px;border:1px dashed transparent;transition:opacity .35s,border-color .35s;cursor:pointer}
+.step h3{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.1em;font-weight:600;color:var(--dim);text-transform:uppercase}
+.tt{margin:0;font-size:20px;letter-spacing:.02em}
+.nar{margin:0 0 4px;font-size:15px;line-height:1.5;color:var(--dim);border-left:2px solid var(--ink);padding-left:10px}
+.line{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;font-size:16px;line-height:1.45}
+.line b{font-family:var(--mono);font-size:11px;letter-spacing:.08em;font-weight:600;padding-top:4px}
+.line.th span{color:var(--dim);font-style:italic}
+.line.adv b,.line.adv span{color:var(--dim)}
+.dlg.focus .step:not(.on){opacity:.3}
+.step.on{border-color:var(--ink)}
+@media (max-width:1180px){.main{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.ink{animation:none;stroke-dashoffset:0}.pk{display:none}}
+</style>
+<div class="wrap">
+<div class="bar">
+<div class="grp" role="group" aria-label="Vista"><button id="mHoy" aria-pressed="true">QUÉ SE USA HOY</button><button id="mPqc" aria-pressed="false">HACIA DÓNDE APUNTAR</button></div>
+<div class="grp" role="group" aria-label="Recorrido"><button id="bPrev">‹ ANTERIOR</button><button id="bPlay">REPRODUCIR</button><button id="bNext">SIGUIENTE ›</button><button id="bAll">VER TODO</button></div>
+<span class="hint">clic en un paso del diálogo para verlo en el plano</span>
+</div>
+<div class="main">
+<div class="sheet"><svg id="s" viewBox="0 0 1400 1900" role="img" aria-label="Lámina 6: mapa de migración PQC por componente"></svg></div>
+<div class="dlg" id="dlg"></div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+<script>
+const S=document.getElementById("s"),NS="http://www.w3.org/2000/svg",INK="#eef5ff",DIM="#b4cbea",BG="#133d70",rc=rough.svg(S);
+let sd,tgt,mode="hoy",cur=0,first=true,timer=null;
+const o=(x={})=>Object.assign({stroke:INK,strokeWidth:1.5,roughness:1.2,bowing:1.1,seed:sd++},x);
+const put=n=>(tgt.appendChild(n),n);
+const R=(x,y,w,h,e)=>put(rc.rectangle(x,y,w,h,o(e)));
+const L=(a,b,c,d,e)=>put(rc.line(a,b,c,d,o(e)));
+const C=(x,y,d,e)=>put(rc.circle(x,y,d,o(e)));
+const P=(p,e)=>put(rc.path(p,o(e)));
+const G=(p,e)=>put(rc.polygon(p,o(e)));
+const DASH={strokeLineDash:[9,7],roughness:.8};
+const SOLID={fill:INK,fillStyle:"solid"};
+function T(x,y,s,z=16,c="",a="middle"){const t=document.createElementNS(NS,"text");t.setAttribute("x",x);t.setAttribute("y",y);t.setAttribute("font-size",z);t.setAttribute("text-anchor",a);if(c)t.setAttribute("class",c);t.textContent=s;tgt.appendChild(t);return t}
+function TL(x,y,arr,z,c,a,lh){arr.forEach((s,i)=>T(x,y+i*(lh||z+5),s,z,c,a))}
+function hd(x,y,g,e){const a=.42,l=14;L(x,y,x-l*Math.cos(g-a),y-l*Math.sin(g-a),e);L(x,y,x-l*Math.cos(g+a),y-l*Math.sin(g+a),e)}
+function A(x1,y1,x2,y2,b,e){L(x1,y1,x2,y2,e);const g=Math.atan2(y2-y1,x2-x1),w=e&&{strokeWidth:e.strokeWidth};hd(x2,y2,g,w);if(b)hd(x1,y1,g+Math.PI,w)}
+function N(x,y,n){C(x,y,28,{strokeWidth:1.2,roughness:.7,fill:BG,fillStyle:"solid"});T(x,y+5,n,14,"mono")}
+function grp(s,dy){const g=document.createElementNS(NS,"g");g.setAttribute("data-s",s);if(dy)g.setAttribute("transform","translate(0,"+dy+")");S.appendChild(g);tgt=g;return g}
+function lock(x,y,open){P(open?`M${x-10} ${y-4} L${x-10} ${y-14} Q${x-10} ${y-26} ${x} ${y-26} Q${x+10} ${y-26} ${x+10} ${y-18}`:`M${x-10} ${y-4} L${x-10} ${y-14} Q${x-10} ${y-26} ${x} ${y-26} Q${x+10} ${y-26} ${x+10} ${y-14} L${x+10} ${y-4}`);R(x-16,y-4,32,26);C(x,y+7,6,SOLID)}
+function key(x,y){C(x-10,y,14,{strokeWidth:1.2});L(x-3,y,x+14,y,{strokeWidth:1.2});L(x+10,y,x+10,y+6,{strokeWidth:1.2});L(x+14,y,x+14,y+4,{strokeWidth:1.2})}
+function eye(x,y,cross){P(`M${x-22} ${y} Q${x} ${y-17} ${x+22} ${y} Q${x} ${y+17} ${x-22} ${y} Z`,{strokeWidth:1.2,roughness:.8});C(x,y,12,{strokeWidth:1.1});C(x,y,4,SOLID);if(cross){L(x-24,y-14,x+24,y+14,{strokeWidth:2});L(x-24,y+14,x+24,y-14,{strokeWidth:2})}}
+function cloudI(cx,cy){P(`M${cx-38} ${cy+22} C${cx-58} ${cy+22} ${cx-58} ${cy-4} ${cx-38} ${cy-6} C${cx-40} ${cy-30} ${cx-8} ${cy-36} ${cx} ${cy-20} C${cx+8} ${cy-42} ${cx+44} ${cy-36} ${cx+40} ${cy-12} C${cx+60} ${cy-12} ${cx+60} ${cy+22} ${cx+40} ${cy+22} Z`)}
+function shield(cx,cy){P(`M${cx} ${cy-47} L${cx+39} ${cy-33} L${cx+35} ${cy+8} Q${cx+27} ${cy+38} ${cx} ${cy+51} Q${cx-27} ${cy+38} ${cx-35} ${cy+8} L${cx-39} ${cy-33} Z`);const w={strokeWidth:1};L(cx-32,cy-14,cx+32,cy-14,w);L(cx-29,cy+10,cx+29,cy+10,w);L(cx-22,cy+30,cx+22,cy+30,w);L(cx,cy-34,cx,cy-14,w);L(cx-18,cy-14,cx-18,cy+10,w);L(cx+18,cy-14,cx+18,cy+10,w);L(cx,cy+10,cx,cy+30,w)}
+function lbI(cx,cy){C(cx,cy,70);L(cx-30,cy,cx-7,cy);A(cx-7,cy,cx+24,cy-20);A(cx-7,cy,cx+28,cy);A(cx-7,cy,cx+24,cy+20)}
+function apiI(cx,cy){R(cx-70,cy-42,140,84,{strokeWidth:1.8});const p=[];for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;p.push([cx+24*Math.cos(a),cy-4+24*Math.sin(a)])}G(p);T(cx,cy+2,"API",14,"mono")}
+function phone(cx,cy,e){R(cx-26,cy-44,52,88,e);R(cx-18,cy-33,36,58,e);C(cx,cy+35,9,e)}
+const DOT={strokeLineDash:[3,7],roughness:.5,strokeWidth:1};
+const isM=()=>mode==="meta";
+const W1={strokeWidth:1.1};
+function cyl(cx,cy,w,h){w=w||14;h=h||12;P(`M${cx-w} ${cy-h} A${w} 5 0 0 1 ${cx+w} ${cy-h} A${w} 5 0 0 1 ${cx-w} ${cy-h}`,W1);L(cx-w,cy-h,cx-w,cy+h,W1);L(cx+w,cy-h,cx+w,cy+h,W1);P(`M${cx-w} ${cy+h} A${w} 5 0 0 0 ${cx+w} ${cy+h}`,W1)}
+function lk(x,y){P(`M${x-6} ${y-2} L${x-6} ${y-8} Q${x-6} ${y-15} ${x} ${y-15} Q${x+6} ${y-15} ${x+6} ${y-8} L${x+6} ${y-2}`,W1);R(x-10,y-2,20,16,W1)}
+function ico(t,x,y){
+if(t==="lock")lk(x,y);
+else if(t==="locks"){lk(x-9,y-2);lk(x+9,y+4)}
+else if(t==="gears"){C(x-6,y-4,16,W1);C(x+8,y+6,12,W1);C(x-6,y-4,5,W1);C(x+8,y+6,4,W1)}
+else if(t==="tunnel"){P(`M${x-18} ${y+12} L${x-18} ${y} Q${x-18} ${y-16} ${x} ${y-16} Q${x+18} ${y-16} ${x+18} ${y} L${x+18} ${y+12}`,W1);P(`M${x-9} ${y+12} L${x-9} ${y} Q${x-9} ${y-7} ${x} ${y-7} Q${x+9} ${y-7} ${x+9} ${y} L${x+9} ${y+12}`,W1)}
+else if(t==="term"){R(x-18,y-14,36,28,W1);T(x-12,y+4,">_",11,"mono","start")}
+else if(t==="backup"){cyl(x,y);C(x+12,y+10,9,{fill:INK,fillStyle:"solid"})}
+else if(t==="cert"){R(x-18,y-14,32,26,W1);L(x-13,y-6,x+4,y-6,{strokeWidth:.8});L(x-13,y,x,y,{strokeWidth:.8});C(x+10,y+8,12,W1)}
+else if(t==="safe"){R(x-17,y-16,34,32,W1);C(x,y,16,W1);C(x,y,4,{fill:INK,fillStyle:"solid"})}
+else if(t==="key"){C(x-9,y,14,W1);L(x-2,y,x+16,y,W1);L(x+11,y,x+11,y+6,W1);L(x+16,y,x+16,y+5,W1)}
+else if(t==="seal"){P(`M${x-14} ${y+14} L${x+8} ${y-10} L${x+14} ${y-4} L${x-8} ${y+18} Z`,W1);L(x-18,y+18,x+16,y+18,W1)}
+else if(t==="cloud"){P(`M${x-14} ${y+9} C${x-24} ${y+9} ${x-24} ${y-3} ${x-14} ${y-4} C${x-15} ${y-14} ${x-2} ${y-17} ${x+1} ${y-9} C${x+5} ${y-19} ${x+19} ${y-15} ${x+17} ${y-5} C${x+26} ${y-5} ${x+26} ${y+9} ${x+17} ${y+9} Z`,W1)}
+else if(t==="shield"){P(`M${x} ${y-18} L${x+15} ${y-12} L${x+13} ${y+3} Q${x+10} ${y+14} ${x} ${y+19} Q${x-10} ${y+14} ${x-13} ${y+3} L${x-15} ${y-12} Z`,W1);L(x-12,y-3,x+12,y-3,{strokeWidth:.8});L(x,y-14,x,y-3,{strokeWidth:.8})}
+else if(t==="lb"){C(x,y,32,W1);L(x-12,y,x-2,y,W1);L(x-2,y,x+10,y-8,W1);L(x-2,y,x+11,y,W1);L(x-2,y,x+10,y+8,W1)}
+else if(t==="hex"){const p=[];for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;p.push([x+17*Math.cos(a),y+17*Math.sin(a)])}G(p,W1);T(x,y+4,"API",8,"mono")}
+else if(t==="id"){C(x-6,y-8,12,W1);P(`M${x-17} ${y+14} C${x-17} ${y+1} ${x+5} ${y+1} ${x+5} ${y+14}`,W1);C(x+11,y+2,8,W1);L(x+15,y+2,x+20,y+2,W1)}
+else if(t==="web"){R(x-18,y-14,32,26,W1);C(x+10,y+8,14,W1);L(x+3,y+8,x+17,y+8,{strokeWidth:.7})}
+else if(t==="core"){cyl(x,y,15,13)}
+else if(t==="cards"){R(x-18,y-12,28,18,W1);R(x-10,y-4,28,18,W1);L(x-10,y+1,x+18,y+1,{strokeWidth:.8})}
+else if(t==="phone"){R(x-10,y-17,20,34,W1);C(x,y+11,4,W1)}
+else if(t==="db"){cyl(x,y,13,11)}
+else if(t==="atm"){R(x-15,y-18,30,36,W1);R(x-10,y-12,20,12,W1);L(x-8,y+8,x+8,y+8,{strokeWidth:1.6})}
+else if(t==="box"){R(x-18,y-12,36,24,W1);for(let i=1;i<4;i++)L(x-18+9*i,y-9,x-18+9*i,y+9,{strokeWidth:.7})}
+}
+function st(x,y,s){C(x,y,16,{strokeWidth:1.2,roughness:.6});if(s==="d")C(x,y,16,{fill:INK,fillStyle:"solid",strokeWidth:1});else if(s==="p")P(`M${x} ${y-8} A8 8 0 0 1 ${x} ${y+8} Z`,{fill:INK,fillStyle:"solid",strokeWidth:1})}
+function card(x,y,c){R(x,y,200,150,{strokeWidth:1.4,fill:BG,fillStyle:"solid"});ico(c[1],x+28,y+32);T(x+54,y+28,c[0],13,"","start");T(x+54,y+45,c[5],10,"dim","start");st(x+184,y+18,c[4]);
+L(x+12,y+60,x+188,y+60,{strokeWidth:.7,roughness:.5});
+T(x+14,y+78,"HOY",9,"mono dim","start");T(x+14,y+95,c[2],12,isM()?"mono dim":"mono","start");
+T(x+14,y+118,"META",9,"mono dim","start");T(x+14,y+135,c[3],12,isM()?"mono":"mono dim","start");
+if(isM())L(x+14,y+139,x+14+Math.min(172,c[3].length*7.2),y+139,{strokeWidth:1,roughness:.8});else L(x+14,y+99,x+14+Math.min(172,c[2].length*7.2),y+99,{strokeWidth:1,roughness:.8})}
+const B1=[["TLS público","lock","ECDHE + cert RSA","X25519MLKEM768","d","CDN / ALB + banco"],["mTLS interno","locks","ECDHE · RSA/ECDSA","ML-KEM híbrido","p","banco"],["Service mesh","gears","ECDHE · cert 24 h","ML-KEM · CA del mesh","p","banco"],["VPN / IPsec","tunnel","IKEv2 · DH / ECDH","IKEv2 + ML-KEM","p","fabricante"],["SSH","term","curve25519","mlkem768x25519","d","banco · OpenSSH 10"],["Backups","backup","llave envuelta RSA","ML-KEM · AES-256","p","banco"]];
+const B2=[["PKI / CA interna","cert","RSA-4096 / ECDSA","ML-DSA · raíz SLH-DSA","d","AD CS 2025 · AWS PCA"],["HSM","safe","llaves RSA / ECC","firmware PQC 140-3","p","fabricante"],["KMS","key","envoltura RSA-OAEP","ML-KEM · ML-DSA","d","nube · AWS KMS"],["Firma de código","seal","RSA / ECDSA","ML-DSA · LMS / XMSS","p","banco"]];
+const B3=[["CDN","cloud","ECDHE · cert RSA","ML-KEM híbrido","d","proveedor"],["WAF","shield","ECDHE · cert RSA","ML-KEM híbrido","p","proveedor"],["Balanceador","lb","ECDHE","política TLS con PQC","d","AWS + banco"],["API Connect","hex","mTLS RSA · JWT RS256","ML-KEM · JWT ML-DSA","p","IBM · DataPower"],["Entra ID","id","SAML / OIDC RS256","ML-DSA · 2029-2033","e","Microsoft"],["Certif. públicos","web","RSA-2048 / ECDSA","MTC · desde 2027","e","CA + navegadores"],["Core bancario","core","TLS 1.2 · RSA","ML-KEM si lo soporta","e","proveedor del core"],["Redes de pago","cards","RSA · 3DES","AES-256 · lo define la red","e","externo"],["App móvil","phone","TLS + pinning","ML-KEM · ChaCha20 ok","p","banco"],["Base de datos","db","TLS clásico","ML-KEM según motor","p","proveedor"],["Librerías","box","OpenSSL 1.1 / 3.0","OpenSSL 3.5 · Java 24","d","banco · imágenes"],["Cajeros y tarjetas","atm","3DES · RSA","AES-256 · Ascon","e","red + fabricante"]];
+const YX=y=>100+(y-2024)*(1200/11);
+
+function draw(){
+S.innerHTML="";sd=71;
+grp(0);
+R(20,20,1360,1860,{roughness:.5,strokeWidth:2});R(40,40,1320,1820,{roughness:.4,strokeWidth:1.2});
+for(let i=0;i<6;i++){T(150+220*i,35,String(i+1),12,"mono dim");if(i)L(40+220*i,20,40+220*i,40,{roughness:.3})}
+"ABCDEFGHI".split("").forEach((l,i)=>{T(30,40+100+200*i+4,l,12,"mono dim");if(i)L(20,40+200*i,40,40+200*i,{roughness:.3})});
+T(70,92,"LÁMINA 6 · MAPA DE MIGRACIÓN PQC",28,"","start");T(1330,90,isM()?"VISTA: HACIA DÓNDE APUNTAR":"VISTA: QUÉ SE USA HOY",15,"mono","end");
+L(40,115,1360,115,{roughness:.6});
+
+grp(1);
+T(60,150,"ESTÁNDARES · NIST",14,"mono","start");
+[[110,"FIPS 203","ML-KEM","acordar llaves"],[290,"FIPS 204","ML-DSA","firmas"],[470,"FIPS 205","SLH-DSA","firmas larga vida"]].forEach(r=>{const x=r[0],y=212;P(`M${x-26} ${y-34} L${x+14} ${y-34} L${x+26} ${y-22} L${x+26} ${y+34} L${x-26} ${y+34} Z`,{strokeWidth:1.4});[-18,-8,2,12].forEach(d=>L(x-16,y+d,x+16,y+d,{strokeWidth:.7,roughness:.8}));T(x+44,y-10,r[1],14,"mono","start");T(x+44,y+10,r[2],15,"","start");T(x+44,y+28,r[3],11,"dim","start")});
+TL(60,278,["IR 8547 (borrador): RSA-2048 y P-256 deprecados en 2030;","todo algoritmo vulnerable prohibido en 2035","también: CNSA 2.0 (NSA) · hoja de ruta UE"],13,"","start",19);
+T(60,334,"",1);
+
+grp(2);
+R(690,135,650,205,{strokeWidth:1.4});T(706,160,"EQUIVALENCIAS · DE → A",14,"mono","start");
+[["intercambio de llaves","ECDHE · X25519 · RSA","ML-KEM (híbrido)"],["firmas generales","RSA · ECDSA","ML-DSA-65"],["firmas de larga vida","RSA-4096","SLH-DSA · ML-DSA-87"],["cifrado de datos","AES-128 · 3DES","AES-256-GCM · ChaCha20"],["hash","MD5 · SHA-1","SHA-256/384 · SHA-3"]].forEach((r,i)=>{const y=192+i*30;T(706,y,r[0],14,"","start");T(890,y,r[1],12,isM()?"mono dim":"mono","start");A(1062,y-4,1092,y-4,false,{strokeWidth:1.2});T(1102,y,r[2],12,isM()?"mono":"mono dim","start");if(i<4)L(706,y+11,1324,y+11,{strokeWidth:.5,roughness:.4})});
+
+grp(3);
+R(60,360,1280,240,{strokeWidth:1.4});T(76,386,"ALTERNATIVAS Y USOS ESPECÍFICOS",14,"mono","start");T(1324,386,"* estándar en preparación   ° no aprobado por FIPS",11,"dim","end");
+[[200,"ámbito"],[390,"por defecto"],[620,"también aceptado"],[1010,"cuándo usarlo"]].forEach(c=>T(c[0]-120,412,c[1],10,"mono dim","start"));
+const AL=[["intercambio de llaves","ML-KEM híbrido","HQC* · FrodoKEM · Classic McEliece","respaldo · datos muy sensibles"],["","","SecP256r1MLKEM768","entornos FIPS, en vez de X25519°"],["firmas","ML-DSA","FN-DSA* · SLH-DSA · LMS / XMSS","firma compacta · raíces · firmware"],["cifrado","AES-256-GCM","ChaCha20-Poly1305° · Ascon · AES-256-XTS","móviles · tarjetas y cajeros · discos"],["hash y MAC","SHA-256 / 384","SHA-3 · SHAKE · HMAC · BLAKE2/3°","otra estructura · integridad rápida"],["contraseñas y claves","HKDF","Argon2id · scrypt · PBKDF2","guardar contraseñas (PBKDF2 si FIPS)"],["retirar","—","3DES · DES · RC4 · MD5 · SHA-1 · ECB","prohibidos o inseguros"]];
+AL.forEach((r,i)=>{const y=436+i*23;T(80,y,r[0],14,"","start");T(270,y,r[1],12,isM()?"mono":"mono dim","start");T(500,y,r[2],12,isM()?"mono":"mono dim","start");T(890,y,r[3],13,"dim","start");if(i<6)L(80,y+8,1320,y+8,{strokeWidth:.4,roughness:.4})});
+grp(0,260);
+T(60,374,"COMPONENTES",14,"mono","start");
+const lg=[["d","disponible"],["p","parcial / depende de versión"],["e","esperando proveedor o estándar"]];lg.forEach((r,i)=>{const x=[690,850,1100][i];st(x,369,r[0]);T(x+14,374,r[1],12,"dim","start")});
+
+grp(4,260);
+T(60,402,"1 · CANALES",15,"","start");T(170,402,"urgente: lo que se graba hoy se puede leer mañana",12,"dim","start");
+B1.forEach((c,i)=>card(60+i*212,412,c));
+
+grp(5,260);
+T(60,594,"2 · BASE DE CONFIANZA",15,"","start");T(262,594,"empezar ya: es lo que más tarda y todo depende de esto",12,"dim","start");
+B2.forEach((c,i)=>card(60+i*212,604,c));
+R(908,604,412,150,{strokeLineDash:[5,5],roughness:.5,strokeWidth:1});TL(926,636,["La PKI interna y el HSM van primero","en ejecución: sin ellos no hay","certificados ML-DSA para nadie.","El HSM puede requerir cambio de","hardware: plazos de compra."],13,"","start",21);
+
+grp(6,260);
+T(60,786,"3 · DEPENDE DE PROVEEDOR",15,"","start");T(290,786,"el proveedor fija el ritmo: exigir fechas por contrato, probar y activar",12,"dim","start");
+B3.forEach((c,i)=>card(60+(i%6)*212,796+Math.floor(i/6)*162,c));
+
+grp(7,260);
+T(60,1148,"CALENDARIO",14,"mono","start");
+L(100,1236,1300,1236,{strokeWidth:2});for(let y=2024;y<=2035;y++){const x=YX(y);L(x,1229,x,1243,{strokeWidth:1.2});T(x,1262,"",1)}
+for(let y=2024;y<=2035;y++){T(YX(y),1258,String(y),11,"mono dim")}
+const ev=[[2024,1,["FIPS 203 · 204 · 205"],"start"],[2025,0,["OpenSSL 3.5 · Java 24","AWS KMS con ML-DSA"]],[2026,1,["UE: inventarios","AD CS con ML-DSA"]],[2027,0,["CNSA: sistemas nuevos","certificados MTC"]],[2029,1,["Microsoft: adopción temprana"]],[2030,0,["NIST depreca RSA-2048 / P-256","UE: alto riesgo, incluye finanzas"]],[2033,1,["Microsoft: PQC por defecto","CNSA: SO, apps y nube"]],[2035,0,["prohibido lo vulnerable"],"end"]];
+ev.forEach(e=>{const x=YX(e[0]),up=e[1];L(x,up?1229:1268,x,up?1206:1282,{strokeWidth:1,roughness:.5});e[2].forEach((t,i)=>T(x,up?1176+i*16-(e[2].length-1)*16+16:1298+i*16,t,12,i?"dim":"",e[3]||"middle"))});
+const hx=YX(2026.82);P(`M${hx-8} ${1214} L${hx+8} ${1214} L${hx} ${1228} Z`,{fill:INK,fillStyle:"solid",strokeWidth:1});T(hx,1208,"HOY",11,"mono");
+
+grp(8,260);
+T(60,1372,"GOBIERNO INTERNO",14,"mono","start");
+[["5 · hoja de ruta con fechas",220],["4 · PQC exigido en compras",270],["3 · priorizar con CARAF",320],["2 · inventario criptográfico (CBOM)",370],["1 · política criptográfica",420]].forEach((r,i)=>{const y=1386+i*40;R(280-r[1]/2,y,r[1],34,{strokeWidth:1.3,fill:BG,fillStyle:"solid"});T(280,y+22,r[0],14,"")});
+T(280,1600-14,"",1);
+
+grp(9,260);
+T(540,1372,"CONSIDERACIONES",14,"mono","start");
+["híbrido primero, PQC puro después","crypto-agilidad: cambiar algoritmo por configuración","la cadena vale lo que su tramo más débil","priorizar por vida del dato (x + y > z)","el proveedor fija el ritmo: exigir fechas","RSA-4096 no es PQC: no gastar esfuerzo ahí","sistemas FIPS: AES-256, SHA-2 y P-256, sin ChaCha20"].forEach((t,i)=>{const y=1402+i*28;R(542,y-13,14,14,{strokeWidth:1,roughness:.6});T(566,y,t,15,"","start")});
+
+grp(0,260);
+R(1030,1380,310,150,{roughness:.5,strokeWidth:1.4});
+[1420,1460,1495].forEach(y=>L(1030,y,1340,y,{roughness:.4,strokeWidth:1}));L(1190,1420,1190,1530,{roughness:.4,strokeWidth:1});
+[[1040,1394,"PROYECTO","PQC · flujo bancario"],[1040,1434,"LÁMINA","6 · mapa de migración"],[1200,1434,"VISTA",isM()?"meta":"hoy"],[1040,1474,"DIBUJÓ","J. Laguna"],[1200,1474,"FECHA","2026-10-26"],[1040,1509,"REFERENCIAS","NIST · NSA · UE · proveedores"]].forEach(r=>{T(r[0],r[1],r[2],10,"mono dim","start");T(r[0],r[1]+18,r[3],r[2]==="REFERENCIAS"?12:15,"","start")});
+T(1040,1552,"subrayado = vista activa",12,"dim","start");
+
+if(first){let k=0;S.querySelectorAll("path").forEach(p=>{if(p.getAttribute("stroke-dasharray"))return;p.setAttribute("pathLength","1");p.classList.add("ink");p.style.animationDelay=Math.min(k++*2,2400)+"ms"});first=false}
+apply();
+}
+
+const D=[
+{s:1,k:"NIST · FIPS 203 / 204 / 205",t:"Los estándares",n:{hoy:"En agosto de 2024, NIST publicó los tres estándares post-cuánticos. Son la referencia que siguen gobiernos, reguladores y proveedores de todo el mundo. El documento IR 8547, todavía en borrador, fija el calendario de retiro de RSA y curvas elípticas."},l:[["FIPS 203",{hoy:"Soy ML-KEM. Sirvo para que dos partes acuerden una clave secreta. Reemplazo a ECDHE y RSA en el intercambio de llaves."}],["FIPS 204",{hoy:"Soy ML-DSA. Sirvo para firmar. Reemplazo a RSA y ECDSA en certificados, tokens y firmas en general."}],["FIPS 205",{hoy:"Soy SLH-DSA. También firmo, pero soy más lento y me baso solo en funciones hash. Me prefieren para lo que debe durar décadas, como una CA raíz."}],["IR 8547",{hoy:"Propongo que RSA-2048 y P-256 queden deprecados en 2030 y que todo algoritmo vulnerable quede prohibido en 2035."}]]},
+{s:2,k:"de → a",t:"Hacia qué algoritmo",n:{hoy:"Cada uso criptográfico tiene su reemplazo. La regla general es usar primero el modo híbrido, clásico más post-cuántico juntos, y después pasar a PQC puro.",meta:"En la vista META, la columna derecha subrayada es hacia donde debe apuntar el banco en cada uso."},l:[["LLAVES",{hoy:"Intercambio de llaves: de ECDHE, X25519 o RSA a ML-KEM, en modo híbrido X25519MLKEM768."}],["FIRMAS",{hoy:"Firmas generales: de RSA o ECDSA a ML-DSA-65. Para lo de larga vida, SLH-DSA o ML-DSA-87."}],["CIFRADO",{hoy:"AES-256 ya resiste al cómputo cuántico. Solo hay que retirar AES-128 en usos críticos y eliminar 3DES."}],["HASH",{hoy:"SHA-256 o superior. SHA-1 ya está prohibido."}]]},
+{s:3,k:"alternativas",t:"Alternativas y usos específicos",n:{hoy:"Además de la opción por defecto, hay algoritmos aceptados para casos puntuales: respaldo por si se descubre una falla, dispositivos con pocos recursos, firmware o sistemas que exigen certificación FIPS. La tabla bajo las equivalencias los ordena por ámbito."},l:[["LLAVES",{hoy:"HQC fue elegido por NIST en 2025 como respaldo de ML-KEM, con otra matemática. FrodoKEM y Classic McEliece son más conservadores y pesados. En entornos FIPS se prefiere el híbrido con P-256 en vez de X25519."}],["FIRMAS",{hoy:"FN-DSA da firmas más compactas y su estándar está en preparación. SLH-DSA para raíces y LMS o XMSS para firmware."}],["CIFRADO",{hoy:"ChaCha20 es tan seguro como AES-256 y más rápido en celulares sin aceleración, pero no está aprobado por FIPS. Ascon es el estándar de NIST para tarjetas, cajeros y dispositivos pequeños."}],["HASH Y CONTRASEÑAS",{hoy:"SHA-3 como alternativa a SHA-2. BLAKE2 y BLAKE3 son rápidos pero sin FIPS. Para contraseñas, Argon2id."}],["RETIRAR",{hoy:"3DES, DES, RC4, MD5, SHA-1 y el modo ECB. Aprovechar el inventario PQC para encontrarlos."}],["FIPS",{hoy:"Si un sistema exige FIPS 140-3, como el HSM, solo valen AES-256, SHA-2 y curvas P-256 o P-384. ChaCha20 y BLAKE quedan fuera aunque sean seguros."}]]},
+{s:4,k:"prioridad 1",t:"Canales: lo urgente",n:{hoy:"Todo lo que cifra información en tránsito o de larga vida está expuesto a que lo graben hoy y lo lean mañana. Por eso es lo primero.",meta:"La buena noticia: casi todo en este grupo se resuelve con ML-KEM, que ya está disponible en las librerías y proveedores principales."},l:[["TLS PÚBLICO",{hoy:"Se resuelve en el CDN y el balanceador. Disponible hoy."}],["MTLS Y MESH",{hoy:"Depende de la versión del mesh y de las librerías internas."}],["VPN Y SSH",{hoy:"SSH ya trae ML-KEM por defecto en OpenSSH 10. Las VPN dependen del fabricante."}],["BACKUPS",{hoy:"Son datos que deben durar años. La llave que los protege debe envolverse con ML-KEM."}]]},
+{s:5,k:"prioridad en ejecución",t:"Base de confianza",n:{hoy:"PKI, HSM, KMS y firma de código no están expuestos a internet, pero todo lo demás depende de ellos y son lo que más tarda. Hay que empezar ya, aunque el resultado se use después."},l:[["PKI INTERNA",{hoy:"Se puede montar hoy una CA ML-DSA en paralelo, con AD CS en Windows Server 2025 o AWS Private CA. No se puede convertir la CA actual."}],["HSM",{hoy:"Hay que confirmar con el fabricante el firmware con ML-KEM, ML-DSA y SLH-DSA, y su certificación FIPS 140-3. Si el modelo no lo soporta, hay que cambiar hardware."}],["KMS",{hoy:"AWS KMS ya ofrece ML-DSA desde junio de 2025."}],["FIRMA DE CÓDIGO",{hoy:"Lo que se firma hoy debe poder verificarse por años: firmware, imágenes y artefactos de los pipelines."}]]},
+{s:6,k:"exigir fechas",t:"Lo que depende de proveedores",n:{hoy:"En este grupo, el banco no decide cuándo: depende de que el proveedor lo soporte. Lo que sí controla el banco es exigir fechas por contrato, probar apenas esté disponible y activarlo."},l:[["CDN Y BALANCEADOR",{hoy:"Disponible en los principales. Es configuración."}],["API CONNECT",{hoy:"DataPower ya incorporó ML-KEM y firmas ML-DSA. Hay que confirmar con IBM el soporte completo en TLS y certificados."}],["ENTRA ID",{hoy:"Microsoft planea adopción temprana en 2029 y PQC por defecto en 2033."}],["CERTIFICADOS PÚBLICOS",{hoy:"Ninguna CA pública los emite aún. El camino son los Merkle Tree Certificates, desde 2027."}],["CORE Y REDES DE PAGO",{hoy:"Los más lentos. El core depende de su proveedor y las redes de pago fijan sus propias reglas."}]]},
+{s:7,k:"2024 → 2035",t:"El calendario",n:{hoy:"Las fechas que importan vienen de NIST, de la NSA, de la Unión Europea y de los propios proveedores. En Chile no hay todavía una norma PQC específica, así que el banco se guía por estas referencias."},l:[["2026",{hoy:"La UE pide inventarios y estrategias. Es donde estamos hoy."}],["2027",{hoy:"La NSA exige PQC en sistemas nuevos. Se esperan los primeros certificados públicos MTC."}],["2030",{hoy:"NIST depreca RSA-2048 y P-256. La UE espera que los casos de alto riesgo, finanzas incluidas, ya estén migrados."}],["2035",{hoy:"Todo algoritmo vulnerable queda prohibido."}]]},
+{s:8,k:"cómo se gobierna",t:"Gobierno interno",n:{hoy:"La migración no es un proyecto técnico aislado. Se gobierna con cinco piezas, de la base hacia arriba. Tu trabajo con CARAF está en la tercera."},l:[["1 · POLÍTICA",{hoy:"Define qué algoritmos están permitidos, deprecados o prohibidos, y desde cuándo."}],["2 · INVENTARIO",{hoy:"El CBOM: qué algoritmo, llave y certificado usa cada sistema, quién es el dueño y quién lo controla."}],["3 · PRIORIZAR",{hoy:"CARAF puntúa el riesgo de cada activo para decidir el orden."}],["4 · COMPRAS",{hoy:"Todo contrato nuevo exige crypto-agilidad y una fecha de soporte PQC."}],["5 · HOJA DE RUTA",{hoy:"Fechas por componente: canales primero, base de confianza en paralelo, firmas públicas cuando estén disponibles."}]]},
+{s:9,k:"principios",t:"Consideraciones clave",n:{hoy:"Seis principios para no equivocarse en el camino."},l:[["HÍBRIDO",{hoy:"Clásico y post-cuántico juntos durante la transición. Si uno falla, el otro protege."}],["CRYPTO-AGILIDAD",{hoy:"Que el algoritmo se cambie por configuración, no reescribiendo código. Así el próximo cambio no es otro proyecto."}],["TRAMO MÁS DÉBIL",{hoy:"Migrar un tramo no protege la cadena. El adversario graba donde quede algo clásico."}],["VIDA DEL DATO",{hoy:"Si los años que el dato debe seguir secreto, más los años que toma migrar, superan la llegada del cuántico, ya se va tarde."}],["RSA-4096",{hoy:"Agrandar la llave RSA no protege del cuántico. Es esfuerzo que no reduce el riesgo."}]]}
+];
+const dlg=document.getElementById("dlg");
+const NS_=D.length;
+const pk=v=>v[mode]??v.hoy;
+function renderD(){dlg.innerHTML=`<h2>Diálogo del mapa</h2><p class="sub">Vista: ${isM()?"hacia dónde apuntar":"qué se usa hoy"}</p>`+D.map(st=>`<div class="step" data-s="${st.s}" tabindex="0"><h3>Paso ${st.s} · ${st.k}</h3><p class="tt">${st.t}</p><p class="nar">${pk(st.n)}</p>${st.l.map(l=>`<div class="line${l[2]==="a"?" adv":""}"><b>${l[0]}</b><span>${pk(l[1])}</span></div>`).join("")}</div>`).join("");
+dlg.querySelectorAll(".step").forEach(el=>{const go=()=>{stop();show(+el.dataset.s)};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});apply()}
+function apply(){S.classList.toggle("focus",cur>0);dlg.classList.toggle("focus",cur>0);S.querySelectorAll("[data-s]").forEach(g=>g.classList.toggle("on",+g.dataset.s===cur));dlg.querySelectorAll(".step").forEach(g=>g.classList.toggle("on",+g.dataset.s===cur))}
+function show(n){cur=n;apply()}
+function stop(){if(timer){clearTimeout(timer);timer=null;document.getElementById("bPlay").textContent="REPRODUCIR"}}
+function play(){if(timer){stop();return}document.getElementById("bPlay").textContent="PAUSA";const run=n=>{if(n>NS_){stop();show(0);return}show(n);timer=setTimeout(()=>run(n+1),(D[n-1].l.length+1)*3000)};run(cur&&cur<NS_?cur:1)}
+function setMode(m){mode=m;document.getElementById("mHoy").setAttribute("aria-pressed",m==="hoy");document.getElementById("mPqc").setAttribute("aria-pressed",m==="meta");draw();renderD()}
+document.getElementById("mHoy").onclick=()=>setMode("hoy");
+document.getElementById("mPqc").onclick=()=>setMode("meta");
+document.getElementById("bPlay").onclick=play;
+document.getElementById("bPrev").onclick=()=>{stop();show(cur<=1?NS_:cur-1)};
+document.getElementById("bNext").onclick=()=>{stop();show(cur>=NS_?1:cur+1)};
+document.getElementById("bAll").onclick=()=>{stop();show(0)};
+draw();renderD();
+</script>
+
+</body></html>

@@ -1,0 +1,197 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lámina 1 TLS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#133d70;--bg2:#0f3462;--ink:#eef5ff;--dim:#b4cbea;--g1:rgba(214,232,255,.06);--g2:rgba(214,232,255,.13);--hand:"Architects Daughter","Comic Sans MS",cursive;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--hand);background-image:linear-gradient(var(--g2) 1px,transparent 1px),linear-gradient(90deg,var(--g2) 1px,transparent 1px),linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
+.wrap{max-width:1560px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.grp{display:flex;border:2px solid var(--ink)}
+.grp button{background:transparent;color:var(--ink);border:0;border-right:1px solid var(--ink);padding:9px 14px;font-family:var(--mono);font-size:13px;letter-spacing:.06em;cursor:pointer}
+.grp button:last-child{border-right:0}
+.grp button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+button:focus-visible,.line:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+.hint{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.05em}
+.main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
+.sheet{overflow-x:auto;min-width:0}
+svg{display:block;width:100%;min-width:900px;height:auto}
+svg text{fill:var(--ink);font-family:var(--hand)}
+svg text.dim{fill:var(--dim)}
+svg text.mono{font-family:var(--mono);letter-spacing:.05em}
+svg [data-s]{transition:opacity .35s}
+svg.focus [data-s]:not([data-s="0"]):not(.on){opacity:.2}
+.ink{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .7s ease-out forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.pk{fill:var(--ink)}
+.dlg{border:2px solid var(--ink);outline:1px solid var(--ink);outline-offset:4px;padding:18px;background:rgba(10,40,80,.35);display:grid;gap:18px;min-width:0;max-height:none}
+.dlg h2{margin:0;font-weight:400;font-size:24px;letter-spacing:.04em}
+.dlg .sub{margin:-12px 0 0;color:var(--dim);font-size:15px}
+.step{display:grid;gap:8px;padding:10px 12px;border:1px dashed transparent;transition:opacity .35s,border-color .35s;cursor:pointer}
+.tt{margin:0;font-size:20px;letter-spacing:.02em}
+.nar{margin:0 0 4px;font-size:15px;line-height:1.5;color:var(--dim);border-left:2px solid var(--ink);padding-left:10px}
+.step h3{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.1em;font-weight:600;color:var(--dim);text-transform:uppercase}
+.line{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;font-size:16px;line-height:1.45}
+.line b{font-family:var(--mono);font-size:11px;letter-spacing:.08em;font-weight:600;padding-top:4px}
+.line.th span{color:var(--dim);font-style:italic}
+.line.adv b,.line.adv span{color:var(--dim)}
+.dlg.focus .step:not(.on){opacity:.3}
+.step.on{border-color:var(--ink)}
+@media (max-width:1180px){.main{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.ink{animation:none;stroke-dashoffset:0}.pk{display:none}}
+</style>
+<div class="wrap">
+<div class="bar">
+<div class="grp" role="group" aria-label="Estado"><button id="mHoy" aria-pressed="true">HOY</button><button id="mPqc" aria-pressed="false">CON PQC</button></div>
+<div class="grp" role="group" aria-label="Recorrido"><button id="bPrev">‹ ANTERIOR</button><button id="bPlay">REPRODUCIR</button><button id="bNext">SIGUIENTE ›</button><button id="bAll">VER TODO</button></div>
+<span class="hint">clic en un paso del diálogo para verlo en el plano</span>
+</div>
+<div class="main">
+<div class="sheet"><svg id="s" viewBox="0 0 1400 1330" role="img" aria-label="Lámina 1: saludo TLS 1.3 entre cliente y CDN"></svg></div>
+<div class="dlg" id="dlg"></div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+<script>
+const S=document.getElementById("s"),NS="http://www.w3.org/2000/svg",INK="#eef5ff",DIM="#b4cbea",rc=rough.svg(S);
+let sd,tgt,mode="hoy",cur=0,first=true,timer=null;
+const o=(x={})=>Object.assign({stroke:INK,strokeWidth:1.5,roughness:1.2,bowing:1.1,seed:sd++},x);
+const put=n=>(tgt.appendChild(n),n);
+const R=(x,y,w,h,e)=>put(rc.rectangle(x,y,w,h,o(e)));
+const L=(a,b,c,d,e)=>put(rc.line(a,b,c,d,o(e)));
+const C=(x,y,d,e)=>put(rc.circle(x,y,d,o(e)));
+const P=(p,e)=>put(rc.path(p,o(e)));
+const DASH={strokeLineDash:[9,7],roughness:.8};
+function T(x,y,s,z=16,c="",a="middle"){const t=document.createElementNS(NS,"text");t.setAttribute("x",x);t.setAttribute("y",y);t.setAttribute("font-size",z);t.setAttribute("text-anchor",a);if(c)t.setAttribute("class",c);t.textContent=s;tgt.appendChild(t);return t}
+function TL(x,y,arr,z,c,a,lh){arr.forEach((s,i)=>T(x,y+i*(lh||z+5),s,z,c,a))}
+function hd(x,y,g,e){const a=.42,l=14;L(x,y,x-l*Math.cos(g-a),y-l*Math.sin(g-a),e);L(x,y,x-l*Math.cos(g+a),y-l*Math.sin(g+a),e)}
+function A(x1,y1,x2,y2,b,e){L(x1,y1,x2,y2,e);const g=Math.atan2(y2-y1,x2-x1);hd(x2,y2,g,e&&{strokeWidth:e.strokeWidth});if(b)hd(x1,y1,g+Math.PI,e&&{strokeWidth:e.strokeWidth})}
+function N(x,y,n){C(x,y,28,{strokeWidth:1.2,roughness:.7,fill:"#133d70",fillStyle:"solid"});T(x,y+5,n,14,"mono")}
+function key(x,y){C(x-12,y,18);C(x-12,y,6,{strokeWidth:1});L(x-3,y,x+18,y);L(x+12,y,x+12,y+7);L(x+17,y,x+17,y+5)}
+function lock(x,y){P(`M${x-10} ${y-4} L${x-10} ${y-14} Q${x-10} ${y-26} ${x} ${y-26} Q${x+10} ${y-26} ${x+10} ${y-14} L${x+10} ${y-4}`);R(x-16,y-4,32,26);C(x,y+7,6,{fill:INK,fillStyle:"solid"})}
+function grp(s){const g=document.createElementNS(NS,"g");g.setAttribute("data-s",s);S.appendChild(g);tgt=g;return g}
+function cloud(x,y,w,h){let d=`M${x} ${y}`;const r=22;const seg=(x1,y1,x2,y2)=>{const n=Math.max(2,Math.round(Math.hypot(x2-x1,y2-y1)/(r*1.6)));for(let i=1;i<=n;i++){const px=x1+(x2-x1)*i/n,py=y1+(y2-y1)*i/n;d+=` A${r} ${r} 0 0 1 ${px.toFixed(1)} ${py.toFixed(1)}`}};seg(x,y,x+w,y);seg(x+w,y,x+w,y+h);seg(x+w,y+h,x,y+h);seg(x,y+h,x,y);P(d,{roughness:.9,strokeWidth:1.3})}
+function tri(x,y,n){P(`M${x} ${y-16} L${x+16} ${y+12} L${x-16} ${y+12} Z`,{roughness:.6});T(x,y+8,n,12,"mono")}
+
+const H=mode==="hoy";
+const ARW={1:[290,400,1110,400],2:[1110,520,290,520],3:[1110,730,290,730],4:[1110,850,290,850],5:[290,960,1110,960,290,960],6:[290,1070,1110,1070,290,1070]};
+
+function draw(){
+S.innerHTML="";sd=21;const h=mode==="hoy";
+grp(0);
+R(20,20,1360,1290,{roughness:.5,strokeWidth:2});R(40,40,1320,1250,{roughness:.4,strokeWidth:1.2});
+for(let i=0;i<6;i++){const x=150+220*i;T(x,35,String(i+1),12,"mono dim");if(i)L(40+220*i,20,40+220*i,40,{roughness:.3})}
+"ABCDEF".split("").forEach((l,i)=>{const y=40+104+208*i;T(30,y+4,l,12,"mono dim");if(i)L(20,40+208*i,40,40+208*i,{roughness:.3})});
+T(70,92,"LÁMINA 1 · TLS CLIENTE → CDN",30,"","start");T(1330,90,"SALUDO TLS 1.3 · TRAMO (1) DE LÁMINA 0",15,"mono","end");
+L(40,115,1360,115,{roughness:.6});
+R(254,186,52,88);R(262,197,36,58);C(280,265,9);
+T(280,300,"CLIENTE",20);T(280,320,"app · web",14,"dim");
+P("M1082 252 C1062 252 1062 226 1082 224 C1080 200 1112 194 1120 210 C1128 188 1164 194 1160 218 C1180 218 1180 252 1160 252 Z");
+T(1120,300,"CDN",20);T(1120,320,"recibe y termina el TLS",14,"dim");
+P("M660 210 Q700 180 740 210 Q700 240 660 210 Z");C(700,210,24);C(700,210,8,{fill:INK,fillStyle:"solid"});
+T(700,268,"ADVERSARIO",17);T(700,287,"graba todo lo que cruza",13,"dim");
+L(280,335,280,1110,DASH);L(1120,335,1120,1110,DASH);L(700,300,700,1110,{strokeLineDash:[3,9],roughness:.5,strokeWidth:1});
+T(700,1128,"línea de captura",12,"mono dim");
+
+grp(1);
+A(290,400,1110,400,false,h?{strokeWidth:1.6}:{strokeWidth:2.2});C(700,400,9,{fill:INK,fillStyle:"solid"});N(245,400,"1");
+T(490,366,"ClientHello",11,"mono dim");T(490,386,"El cliente saluda",19);
+T(490,424,h?"propone crear la clave con X25519":"propone X25519MLKEM768 (resiste cuántico)",14,"mono");
+T(490,444,"y envía su mitad pública de la clave",14,"dim");
+TL(60,380,["abre la conexión","y propone cómo","crear una clave","secreta"],13,"dim","start");
+
+grp(2);
+A(1110,520,290,520,false,h?{strokeWidth:1.6}:{strokeWidth:2.2});C(700,520,9,{fill:INK,fillStyle:"solid"});N(245,520,"2");
+T(490,486,"ServerHello",11,"mono dim");T(490,506,"El CDN responde",19);
+T(490,544,h?"acepta X25519":"acepta X25519MLKEM768",14,"mono");
+T(490,564,"y envía su propia mitad pública",14,"dim");
+TL(1145,500,["acepta el método","y manda su mitad"],13,"dim","start");
+key(282,602);key(1122,602);
+TL(60,592,["arma la clave","con las 2 mitades"],13,"","start");TL(1145,592,["arma la misma","clave por su lado"],13,"","start");
+T(700,606,"la clave completa nunca pasa por internet",14,"dim");
+if(h){cloud(330,348,740,229);tri(1086,340,"1");TL(1145,368,["Δ1 PUNTO DÉBIL","un cuántico podría","rearmar la clave","con lo que se grabó"],12,"mono","start",16)}
+else{tri(1086,340,"1");TL(1145,368,["Δ1 RESUELTO","con ML-KEM ni un","cuántico la rearma"],12,"mono","start",16)}
+
+grp(0);
+L(290,648,1110,648,{strokeLineDash:[14,6],roughness:.5,strokeWidth:1.2});
+T(700,672,"desde aquí todo viaja cifrado: desde afuera no se puede leer",13,"mono dim");
+
+grp(3);
+A(1110,730,290,730);C(700,730,9,{fill:INK,fillStyle:"solid"});N(245,730,"3");
+T(490,696,"Certificate",11,"mono dim");T(490,716,"El CDN muestra su credencial",19);
+T(490,754,"banco.crt: “soy banco.cl”",14,"mono");
+T(490,774,h?"avalado por una CA, firma RSA / ECDSA":"avalado por una CA, a futuro con ML-DSA",14,"dim");
+R(860,686,84,60,{strokeWidth:1.2});L(870,700,920,700,{strokeWidth:1});L(870,712,912,712,{strokeWidth:1});L(870,724,904,724,{strokeWidth:1});C(926,730,18,{strokeWidth:1});
+TL(960,694,["banco.cl · vigencia","CA · llave pública"],12,"dim","start",15);
+TL(60,712,["revisa que la CA","que la avala esté","en su lista de","confianza"],13,"dim","start");
+
+grp(4);
+A(1110,850,290,850);C(700,850,9,{fill:INK,fillStyle:"solid"});N(245,850,"4");
+T(490,816,"CertificateVerify",11,"mono dim");T(490,836,"El CDN prueba que es el dueño",19);
+T(490,874,"firma con su llave privada banco.key",14,"mono");
+T(490,894,"solo el dueño real puede hacer esa firma",14,"dim");
+lock(1240,848);T(1240,893,"banco.key",14,"mono");TL(1240,912,["nunca sale","del CDN"],12,"dim","middle",15);
+TL(60,832,["comprueba la firma","con la credencial:","es el banco real"],13,"dim","start");
+
+grp(5);
+A(290,960,1110,960,true);C(700,960,9,{fill:INK,fillStyle:"solid"});N(245,960,"5");
+T(490,926,"Finished",11,"mono dim");T(490,946,"Ambos confirman",19);
+T(490,984,"comparan un resumen de lo conversado",14,"mono");
+T(490,1004,"si alguien alteró algo, no coincide",14,"dim");
+
+grp(6);
+A(290,1070,1110,1070,true,{strokeWidth:2.6});C(700,1070,9,{fill:INK,fillStyle:"solid"});N(245,1070,"6");
+T(490,1036,"Application Data",11,"mono dim");T(490,1056,"Ya hablan seguro",19);
+T(490,1094,"la transferencia viaja cifrada (AES-256)",14,"mono");
+T(490,1114,"credenciales · transferencias · saldos",14,"dim");
+lock(910,1066);
+
+grp(0);
+L(40,1150,1360,1150,{roughness:.6});
+T(70,1178,"SI EL ADVERSARIO GRABÓ TODO Y MAÑANA TIENE UN CUÁNTICO:",13,"mono","start");
+(h?["rearma la clave con lo grabado en los pasos 1 y 2","con esa clave abre todo lo demás","lee la transferencia, aunque hayan pasado años"]:["no puede rearmar la clave de los pasos 1 y 2","todo lo demás sigue cerrado","lo que grabó no le sirve"]).forEach((t,i)=>T(70,1208+i*24,t,16,"","start"));
+T(640,1178,"SÍMBOLOS",13,"mono","start");
+A(640,1200,700,1200,false,{strokeWidth:1.2});T(715,1205,"mensaje",14,"dim","start");
+A(640,1226,700,1226,true,{strokeWidth:1.2});T(715,1231,"ambos lados",14,"dim","start");
+tri(660,1256,"1");T(715,1261,"nota de revisión",14,"dim","start");
+C(660,1284,9,{fill:INK,fillStyle:"solid"});T(715,1289,"punto de captura",14,"dim","start");
+R(1030,1162,320,126,{roughness:.5,strokeWidth:1.4});
+[1204,1246].forEach(y=>L(1030,y,1350,y,{roughness:.4,strokeWidth:1}));L(1200,1204,1200,1288,{roughness:.4,strokeWidth:1});
+[[1040,1176,"PROYECTO","PQC · flujo bancario"],[1040,1218,"LÁMINA","1 / 7 · TLS"],[1210,1218,"ESTADO",h?"hoy":"con PQC"],[1040,1260,"DIBUJÓ","J. Laguna"],[1210,1260,"FECHA","2026-10-25"]].forEach(r=>{T(r[0],r[1],r[2],10,"mono dim","start");T(r[0],r[1]+20,r[3],16,"","start")});
+
+if(first){let k=0;S.querySelectorAll("path").forEach(p=>{if(p.getAttribute("stroke-dasharray"))return;p.setAttribute("pathLength","1");p.classList.add("ink");p.style.animationDelay=Math.min(k++*5,2400)+"ms"});first=false}
+apply();
+}
+
+const D=[
+{s:1,t:"El cliente saluda",k:"ClientHello",n:["El celular se conecta al banco. Antes de enviar algo importante, necesita ponerse de acuerdo con el CDN en una clave secreta que solo ellos dos conozcan.",null],l:[["CLIENTE","Hola, quiero conectarme a banco.cl."],["CLIENTE","Te propongo armar nuestra clave secreta con el método X25519. Aquí va mi mitad pública.","Te propongo armar nuestra clave secreta con X25519MLKEM768, un método que resiste computadores cuánticos. Aquí va mi mitad pública."],["ADVERSARIO","Esa mitad es pública, sola no me sirve. Igual la grabo.",null,"a"]]},
+{s:2,t:"El CDN responde",k:"ServerHello",n:["El CDN acepta el método y envía su propia mitad. Con las dos mitades, cada uno arma la misma clave por su cuenta. La clave completa nunca pasa por internet.",null],l:[["CDN","Dale, usemos X25519. Esta es mi mitad pública.","Dale, usemos X25519MLKEM768. Esta es mi mitad pública."],["CLIENTE","(piensa) Junto tu mitad con mi parte secreta y ya tengo la clave.",null,"t"],["CDN","(piensa) Yo hago lo mismo con tu mitad. Llegamos a la misma clave sin enviarla.",null,"t"],["ADVERSARIO","Tengo las dos mitades. Hoy no puedo armar la clave con ellas, pero un computador cuántico sí podrá. Lo guardo y espero.","Tengo las dos mitades, pero con este método ni un computador cuántico me deja armar la clave.","a"]]},
+{s:3,t:"El CDN muestra su credencial",k:"Certificate",n:["Ya tienen clave, pero falta algo: el celular todavía no sabe si habla con el banco real o con un impostor. El CDN le muestra su certificado, que funciona como una credencial.",null],l:[["CDN","Esta es mi credencial, banco.crt. Dice que soy banco.cl y la avala una CA, una entidad que todos los dispositivos reconocen."],["CLIENTE","Mi celular trae de fábrica la lista de CA confiables. La tuya está en la lista y la credencial es auténtica."],["CLIENTE","Pero esa credencial es pública. Cualquiera podría copiarla y mostrármela. Pruébame que es tuya."]]},
+{s:4,t:"El CDN prueba que es el dueño",k:"CertificateVerify",n:["Para probar que la credencial es suya, el CDN firma la conversación con su llave privada, banco.key. Solo el dueño real tiene esa llave, y nunca sale del CDN.",null],l:[["CDN","Aquí tienes todo lo que hablamos, firmado con mi llave privada."],["CLIENTE","Compruebo la firma con la llave pública que venía en tu credencial. Coincide. Eres el banco de verdad."],["ADVERSARIO","Si algún día puedo falsificar firmas, podría hacerme pasar por el banco en conexiones nuevas. Pero eso no me sirve para leer lo que ya grabé.","Mientras esta firma siga siendo RSA o ECDSA, algún día podría falsificarla. Por eso este paso también cambiará a ML-DSA cuando esté disponible.","a"]]},
+{s:5,t:"Ambos confirman",k:"Finished",n:["Antes de enviar datos reales, los dos revisan que nadie haya modificado nada durante el saludo.",null],l:[["CDN","Te mando un resumen de todo lo que hablamos."],["CLIENTE","Y yo el mío. Coinciden: nadie metió mano en el camino."]]},
+{s:6,t:"Ya hablan seguro",k:"Application Data",n:["Listo. Desde ahora todo viaja cifrado con la clave del paso 2. Esto es lo que el cliente realmente quería hacer.",null],l:[["CLIENTE","Transfiere 500.000 a la cuenta 12-345."],["CDN","Recibido. Lo paso hacia adentro del banco."],["ADVERSARIO","Hoy no puedo leerlo, pero lo guardo. El día que tenga un computador cuántico, armo la clave del paso 2 y leo esta transferencia, aunque hayan pasado años.","Lo guardo, pero sin la clave del paso 2 nunca podré leerlo.","a"]]}
+];
+const dlg=document.getElementById("dlg");
+const pick=(h,a,b)=>h||b==null?a:b;
+function renderD(){const h=mode==="hoy";dlg.innerHTML=`<h2>Diálogo del saludo</h2><p class="sub">${h?"Estás viendo: cómo funciona hoy":"Estás viendo: cómo funciona con PQC"}</p>`+D.map(st=>`<div class="step" data-s="${st.s}" tabindex="0"><h3>Paso ${st.s} · ${st.k}</h3><p class="tt">${st.t}</p><p class="nar">${pick(h,st.n[0],st.n[1])}</p>${st.l.map(l=>`<div class="line${l[3]==="t"?" th":""}${l[3]==="a"?" adv":""}"><b>${l[0]}</b><span>${pick(h,l[1],l[2])}</span></div>`).join("")}</div>`).join("");
+dlg.querySelectorAll(".step").forEach(el=>{const go=()=>{stop();show(+el.dataset.s)};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});apply()}
+function apply(){S.classList.toggle("focus",cur>0);dlg.classList.toggle("focus",cur>0);S.querySelectorAll("[data-s]").forEach(g=>g.classList.toggle("on",+g.dataset.s===cur));dlg.querySelectorAll(".step").forEach(g=>g.classList.toggle("on",+g.dataset.s===cur));
+S.querySelectorAll(".pk").forEach(n=>n.remove());const ids=cur?[cur]:[6];ids.forEach(i=>{const a=ARW[i];const d=a.length>4?`M${a[0]} ${a[1]} L${a[2]} ${a[3]} L${a[4]} ${a[5]}`:`M${a[0]} ${a[1]} L${a[2]} ${a[3]}`;for(let j=0;j<(cur?1:2);j++){const c=document.createElementNS(NS,"circle");c.setAttribute("r","6");c.setAttribute("class","pk");const m=document.createElementNS(NS,"animateMotion");m.setAttribute("dur",a.length>4?"3.6s":"2s");m.setAttribute("repeatCount","indefinite");m.setAttribute("begin",(j*1.8)+"s");m.setAttribute("path",d);c.appendChild(m);S.appendChild(c)}});
+try{S.querySelectorAll(".pk animateMotion").forEach(m=>m.beginElement&&0)}catch(e){}}
+function show(n){cur=n;apply()}
+function stop(){if(timer){clearTimeout(timer);timer=null;document.getElementById("bPlay").textContent="REPRODUCIR"}}
+function play(){if(timer){stop();return}document.getElementById("bPlay").textContent="PAUSA";const run=n=>{if(n>6){stop();show(0);return}show(n);timer=setTimeout(()=>run(n+1),(D[n-1].l.length+1)*3000)};run(cur&&cur<6?cur:1)}
+function setMode(m){mode=m;document.getElementById("mHoy").setAttribute("aria-pressed",m==="hoy");document.getElementById("mPqc").setAttribute("aria-pressed",m==="pqc");draw();renderD()}
+document.getElementById("mHoy").onclick=()=>setMode("hoy");
+document.getElementById("mPqc").onclick=()=>setMode("pqc");
+document.getElementById("bPlay").onclick=play;
+document.getElementById("bPrev").onclick=()=>{stop();show(cur<=1?6:cur-1)};
+document.getElementById("bNext").onclick=()=>{stop();show(cur>=6?1:cur+1)};
+document.getElementById("bAll").onclick=()=>{stop();show(0)};
+draw();renderD();
+</script>
+
+</body></html>

@@ -1,0 +1,188 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lámina 2 Borde</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#133d70;--ink:#eef5ff;--dim:#b4cbea;--g1:rgba(214,232,255,.06);--g2:rgba(214,232,255,.13);--hand:"Architects Daughter","Comic Sans MS",cursive;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--hand);background-image:linear-gradient(var(--g2) 1px,transparent 1px),linear-gradient(90deg,var(--g2) 1px,transparent 1px),linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
+.wrap{max-width:1560px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.grp{display:flex;flex-wrap:wrap;border:2px solid var(--ink)}
+.grp button{background:transparent;color:var(--ink);border:0;border-right:1px solid var(--ink);padding:9px 14px;font-family:var(--mono);font-size:13px;letter-spacing:.06em;cursor:pointer}
+.grp button:last-child{border-right:0}
+.grp button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+button:focus-visible,.step:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+.hint{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.05em}
+.main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
+.sheet{overflow-x:auto;min-width:0}
+svg{display:block;width:100%;min-width:900px;height:auto}
+svg text{fill:var(--ink);font-family:var(--hand)}
+svg text.dim{fill:var(--dim)}
+svg text.mono{font-family:var(--mono);letter-spacing:.05em}
+svg [data-s]{transition:opacity .35s}
+svg.focus [data-s]:not([data-s="0"]):not(.on){opacity:.2}
+.ink{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .7s ease-out forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.pk{fill:var(--ink)}
+.dlg{border:2px solid var(--ink);outline:1px solid var(--ink);outline-offset:4px;padding:18px;background:rgba(10,40,80,.35);display:grid;gap:18px;min-width:0}
+.dlg h2{margin:0;font-weight:400;font-size:24px;letter-spacing:.04em}
+.dlg .sub{margin:-12px 0 0;color:var(--dim);font-size:15px}
+.step{display:grid;gap:8px;padding:10px 12px;border:1px dashed transparent;transition:opacity .35s,border-color .35s;cursor:pointer}
+.step h3{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.1em;font-weight:600;color:var(--dim);text-transform:uppercase}
+.tt{margin:0;font-size:20px;letter-spacing:.02em}
+.nar{margin:0 0 4px;font-size:15px;line-height:1.5;color:var(--dim);border-left:2px solid var(--ink);padding-left:10px}
+.line{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;font-size:16px;line-height:1.45}
+.line b{font-family:var(--mono);font-size:11px;letter-spacing:.08em;font-weight:600;padding-top:4px}
+.line.th span{color:var(--dim);font-style:italic}
+.line.adv b,.line.adv span{color:var(--dim)}
+.dlg.focus .step:not(.on){opacity:.3}
+.step.on{border-color:var(--ink)}
+@media (max-width:1180px){.main{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.ink{animation:none;stroke-dashoffset:0}.pk{display:none}}
+</style>
+<div class="wrap">
+<div class="bar">
+<div class="grp" role="group" aria-label="Estado"><button id="mHoy" aria-pressed="true">HOY</button><button id="mSolo" aria-pressed="false">SOLO CDN CON PQC</button><button id="mFull" aria-pressed="false">CADENA COMPLETA PQC</button></div>
+<div class="grp" role="group" aria-label="Recorrido"><button id="bPrev">‹ ANTERIOR</button><button id="bPlay">REPRODUCIR</button><button id="bNext">SIGUIENTE ›</button><button id="bAll">VER TODO</button></div>
+<span class="hint">clic en un paso del diálogo para verlo en el plano</span>
+</div>
+<div class="main">
+<div class="sheet"><svg id="s" viewBox="0 0 1400 1330" role="img" aria-label="Lámina 2: recorrido de la petición por CDN, WAF y balanceador hasta API Connect"></svg></div>
+<div class="dlg" id="dlg"></div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+<script>
+const S=document.getElementById("s"),NS="http://www.w3.org/2000/svg",INK="#eef5ff",DIM="#b4cbea",BG="#133d70",rc=rough.svg(S);
+let sd,tgt,mode="hoy",cur=0,first=true,timer=null;
+const o=(x={})=>Object.assign({stroke:INK,strokeWidth:1.5,roughness:1.2,bowing:1.1,seed:sd++},x);
+const put=n=>(tgt.appendChild(n),n);
+const R=(x,y,w,h,e)=>put(rc.rectangle(x,y,w,h,o(e)));
+const L=(a,b,c,d,e)=>put(rc.line(a,b,c,d,o(e)));
+const C=(x,y,d,e)=>put(rc.circle(x,y,d,o(e)));
+const P=(p,e)=>put(rc.path(p,o(e)));
+const G=(p,e)=>put(rc.polygon(p,o(e)));
+const DASH={strokeLineDash:[9,7],roughness:.8};
+const SOLID={fill:INK,fillStyle:"solid"};
+function T(x,y,s,z=16,c="",a="middle"){const t=document.createElementNS(NS,"text");t.setAttribute("x",x);t.setAttribute("y",y);t.setAttribute("font-size",z);t.setAttribute("text-anchor",a);if(c)t.setAttribute("class",c);t.textContent=s;tgt.appendChild(t);return t}
+function TL(x,y,arr,z,c,a,lh){arr.forEach((s,i)=>T(x,y+i*(lh||z+5),s,z,c,a))}
+function hd(x,y,g,e){const a=.42,l=14;L(x,y,x-l*Math.cos(g-a),y-l*Math.sin(g-a),e);L(x,y,x-l*Math.cos(g+a),y-l*Math.sin(g+a),e)}
+function A(x1,y1,x2,y2,b,e){L(x1,y1,x2,y2,e);const g=Math.atan2(y2-y1,x2-x1),w=e&&{strokeWidth:e.strokeWidth};hd(x2,y2,g,w);if(b)hd(x1,y1,g+Math.PI,w)}
+function N(x,y,n){C(x,y,28,{strokeWidth:1.2,roughness:.7,fill:BG,fillStyle:"solid"});T(x,y+5,n,14,"mono")}
+function grp(s){const g=document.createElementNS(NS,"g");g.setAttribute("data-s",s);S.appendChild(g);tgt=g;return g}
+function lock(x,y,open){P(open?`M${x-10} ${y-4} L${x-10} ${y-14} Q${x-10} ${y-26} ${x} ${y-26} Q${x+10} ${y-26} ${x+10} ${y-18}`:`M${x-10} ${y-4} L${x-10} ${y-14} Q${x-10} ${y-26} ${x} ${y-26} Q${x+10} ${y-26} ${x+10} ${y-14} L${x+10} ${y-4}`);R(x-16,y-4,32,26);C(x,y+7,6,SOLID)}
+function key(x,y){C(x-10,y,14,{strokeWidth:1.2});L(x-3,y,x+14,y,{strokeWidth:1.2});L(x+10,y,x+10,y+6,{strokeWidth:1.2});L(x+14,y,x+14,y+4,{strokeWidth:1.2})}
+function eye(x,y,cross){P(`M${x-22} ${y} Q${x} ${y-17} ${x+22} ${y} Q${x} ${y+17} ${x-22} ${y} Z`,{strokeWidth:1.2,roughness:.8});C(x,y,12,{strokeWidth:1.1});C(x,y,4,SOLID);if(cross){L(x-24,y-14,x+24,y+14,{strokeWidth:2});L(x-24,y+14,x+24,y-14,{strokeWidth:2})}}
+function cloudI(cx,cy){P(`M${cx-38} ${cy+22} C${cx-58} ${cy+22} ${cx-58} ${cy-4} ${cx-38} ${cy-6} C${cx-40} ${cy-30} ${cx-8} ${cy-36} ${cx} ${cy-20} C${cx+8} ${cy-42} ${cx+44} ${cy-36} ${cx+40} ${cy-12} C${cx+60} ${cy-12} ${cx+60} ${cy+22} ${cx+40} ${cy+22} Z`)}
+function shield(cx,cy){P(`M${cx} ${cy-47} L${cx+39} ${cy-33} L${cx+35} ${cy+8} Q${cx+27} ${cy+38} ${cx} ${cy+51} Q${cx-27} ${cy+38} ${cx-35} ${cy+8} L${cx-39} ${cy-33} Z`);const w={strokeWidth:1};L(cx-32,cy-14,cx+32,cy-14,w);L(cx-29,cy+10,cx+29,cy+10,w);L(cx-22,cy+30,cx+22,cy+30,w);L(cx,cy-34,cx,cy-14,w);L(cx-18,cy-14,cx-18,cy+10,w);L(cx+18,cy-14,cx+18,cy+10,w);L(cx,cy+10,cx,cy+30,w)}
+function lbI(cx,cy){C(cx,cy,70);L(cx-30,cy,cx-7,cy);A(cx-7,cy,cx+24,cy-20);A(cx-7,cy,cx+28,cy);A(cx-7,cy,cx+24,cy+20)}
+function apiI(cx,cy){R(cx-70,cy-42,140,84,{strokeWidth:1.8});const p=[];for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;p.push([cx+24*Math.cos(a),cy-4+24*Math.sin(a)])}G(p);T(cx,cy+2,"API",14,"mono")}
+function phone(cx,cy,e){R(cx-26,cy-44,52,88,e);R(cx-18,cy-33,36,58,e);C(cx,cy+35,9,e)}
+
+const X={cli:150,cdn:420,waf:690,lb:960,api:1230};
+const TR={1:[X.cli,X.cdn,400],2:[X.cdn,X.waf,540],3:[X.waf,X.lb,680],4:[X.lb,X.api,820]};
+const vul=i=>mode==="hoy"||(mode==="solo"&&i>1);
+const alg=i=>vul(i)?"clásico · X25519":"X25519MLKEM768";
+const PATHS={1:[[160,400],[410,400]],2:[[420,400],[420,540],[680,540]],3:[[690,540],[690,680],[950,680]],4:[[960,680],[960,820],[1220,820],[960,820]],5:[[160,400],[420,400],[420,540],[690,540],[690,680],[960,680],[960,820],[1230,820],[1230,890]],6:[[160,400],[420,400],[420,540],[690,540],[690,680],[960,680],[960,820],[1230,820]]};
+
+function tramo(i,mtls){const [a,b,y]=TR[i];const v=vul(i);A(a+10,y,b-10,y,!!mtls,{strokeWidth:v?1.6:2.4});const m=(a+b)/2;eye(m,y-26,!v);T(m,y+24,(mtls?"mTLS ":"TLS ")+i+" · "+alg(i),13,"mono");T(m,y+42,v?"se puede grabar y leer después":"lo grabado queda ilegible",12,"dim")}
+function proc(x,y,l1,l2){R(x-82,y-24,164,48,{strokeWidth:1.2,fill:BG,fillStyle:"solid"});T(x,y-4,l1,13,"mono");T(x,y+14,l2,12,"dim");lock(x+108,y+2,true)}
+function ttl(y,n,k,t,d){N(70,y-6,n);T(94,y-26,k,11,"mono dim","start");T(94,y-2,t,18,"","start");TL(94,y+20,d,13,"dim","start")}
+
+function draw(){
+S.innerHTML="";sd=31;
+grp(0);
+R(20,20,1360,1290,{roughness:.5,strokeWidth:2});R(40,40,1320,1250,{roughness:.4,strokeWidth:1.2});
+for(let i=0;i<6;i++){T(150+220*i,35,String(i+1),12,"mono dim");if(i)L(40+220*i,20,40+220*i,40,{roughness:.3})}
+"ABCDEF".split("").forEach((l,i)=>{T(30,40+104+208*i+4,l,12,"mono dim");if(i)L(20,40+208*i,40,40+208*i,{roughness:.3})});
+T(70,92,"LÁMINA 2 · CDN → WAF → BALANCEADOR",30,"","start");T(1330,90,"TRAMOS (1) Y (2) DE LÁMINA 0",15,"mono","end");
+L(40,115,1360,115,{roughness:.6});
+phone(X.cli,230,{stroke:DIM});T(X.cli,300,"CLIENTE",18,"dim");T(X.cli,320,"ver lámina 1",13,"dim");
+cloudI(X.cdn,230);T(X.cdn,300,"CDN",20);
+shield(X.waf,226);T(X.waf,300,"WAF",20);
+lbI(X.lb,230);T(X.lb,300,"BALANCEADOR",20);
+apiI(X.api,230);T(X.api,300,"API CONNECT",20);
+[X.cdn,X.waf,X.lb,X.api].forEach(x=>{key(x-28,322);T(x-8,326,"llave + cert propios",12,"dim","start")});
+L(X.cli,340,X.cli,430,DASH);[X.cdn,X.waf,X.lb,X.api].forEach(x=>L(x,340,x,940,DASH));
+
+grp(1);
+N(118,400,"1");
+T(285,340,"El cliente llega al CDN",17);
+tramo(1);
+
+grp(2);
+proc(X.cdn,470,"descifra → revisa caché","→ cifra de nuevo");
+tramo(2);
+ttl(560,"2","TLS 2","El CDN pasa al WAF",["conexión nueva, con","otra clave y otro","certificado"]);
+
+grp(3);
+proc(X.waf,610,"descifra → busca ataques","→ cifra de nuevo");
+tramo(3);
+ttl(700,"3","TLS 3","El WAF revisa",["necesita ver el dato","para detectar ataques"]);
+
+grp(4);
+proc(X.lb,750,"descifra → elige servidor","→ cifra de nuevo");
+tramo(4,true);
+ttl(840,"4","mTLS 4","El balanceador reparte",["adentro, ambos lados","muestran credencial"]);
+
+grp(5);
+R(X.api-82,866,164,48,{strokeWidth:1.6,fill:BG,fillStyle:"solid"});T(X.api,886,"descifra → recibe",13,"mono");T(X.api,904,"la transferencia",12,"dim");lock(X.api-108,892,true);
+ttl(950,"5","destino","API Connect recibe",["el dato se descifró","y cifró 4 veces"]);
+
+grp(6);
+ttl(1050,"6","resumen","La cadena completa",["tan fuerte como","su tramo más débil"]);
+const lbl=["cliente → CDN","CDN → WAF","WAF → balanceador","balanceador → API"];
+for(let i=1;i<=4;i++){const x=340+(i-1)*240,v=vul(i);R(x,985,220,80,v?{fill:INK,fillStyle:"hachure",hachureGap:9,fillWeight:.6,hachureAngle:-45,strokeWidth:1.6}:{strokeWidth:2.2});R(x+20,995,180,58,{fill:BG,fillStyle:"solid",stroke:"none"});T(x+110,1015,(i===4?"mTLS ":"TLS ")+i,15,"mono");T(x+110,1034,lbl[i-1],13,"");T(x+110,1050,v?"VULNERABLE":"PROTEGIDO",11,"mono")}
+for(let i=1;i<4;i++){const x=340+i*240-20;L(x,1025,x+20,1025,{strokeWidth:1.4})}
+
+grp(0);
+L(40,1150,1360,1150,{roughness:.6});
+T(70,1178,"SI EL ADVERSARIO GRABA ALGÚN TRAMO Y MAÑANA TIENE UN CUÁNTICO:",13,"mono","start");
+({hoy:["cualquier tramo le sirve","obtiene la transferencia completa","basta un solo tramo débil"],solo:["graba el tramo 2, 3 o 4 en vez del 1","obtiene la misma transferencia","proteger un tramo no protege la cadena"],full:["ningún tramo le sirve","todo lo grabado queda ilegible","solo le queda atacar las piezas, no el canal"]})[mode].forEach((t,i)=>T(70,1208+i*24,t,16,"","start"));
+T(620,1178,"SÍMBOLOS",13,"mono","start");
+A(620,1196,670,1196,false,{strokeWidth:1.2});T(685,1201,"tramo TLS",13,"dim","start");
+A(620,1220,670,1220,true,{strokeWidth:1.2});T(685,1225,"mTLS: ambos lados",13,"dim","start");
+R(620,1236,50,16,{fill:INK,fillStyle:"hachure",hachureGap:6,fillWeight:.6,strokeWidth:1});T(685,1250,"achurado: vulnerable",13,"dim","start");
+lock(830,1205,true);T(855,1210,"dato visible",13,"dim","start");T(855,1226,"dentro de la pieza",13,"dim","start");
+eye(840,1270,true);T(875,1275,"captura inútil",13,"dim","start");
+R(1030,1162,320,126,{roughness:.5,strokeWidth:1.4});
+[1204,1246].forEach(y=>L(1030,y,1350,y,{roughness:.4,strokeWidth:1}));L(1200,1204,1200,1288,{roughness:.4,strokeWidth:1});
+[[1040,1176,"PROYECTO","PQC · flujo bancario"],[1040,1218,"LÁMINA","2 / 7 · borde"],[1210,1218,"ESTADO",{hoy:"hoy",solo:"solo CDN",full:"cadena PQC"}[mode]],[1040,1260,"DIBUJÓ","J. Laguna"],[1210,1260,"FECHA","2026-10-26"]].forEach(r=>{T(r[0],r[1],r[2],10,"mono dim","start");T(r[0],r[1]+20,r[3],16,"","start")});
+
+if(first){let k=0;S.querySelectorAll("path").forEach(p=>{if(p.getAttribute("stroke-dasharray"))return;p.setAttribute("pathLength","1");p.classList.add("ink");p.style.animationDelay=Math.min(k++*4,2400)+"ms"});first=false}
+apply();
+}
+
+const D=[
+{s:1,k:"TLS 1 · ver lámina 1",t:"El cliente llega al CDN",n:{hoy:"Esto ya lo vimos en la lámina 1: el celular y el CDN arman una clave secreta y conversan cifrado. Pero el CDN no es el destino final. La petición todavía tiene que pasar por tres piezas más antes de llegar a API Connect."},l:[["CLIENTE",{hoy:"Transfiere 500.000 a la cuenta 12-345."}],["CDN",{hoy:"Recibido. Pero yo no proceso transferencias, solo soy la puerta de entrada. Tengo que pasarla hacia adentro."}],["ADVERSARIO",{hoy:"Este tramo lo grabo, como en la lámina 1.",solo:"Este tramo ya usa ML-KEM. Lo que grabe aquí no me sirve. Veamos los siguientes.",full:"Este tramo ya usa ML-KEM. Lo que grabe aquí no me sirve."},"a"]]},
+{s:2,k:"TLS 2",t:"El CDN pasa la petición al WAF",n:{hoy:"Para leer la petición, el CDN tuvo que descifrarla. Ahora abre una conexión TLS nueva hacia el WAF, con otra clave secreta y otro certificado. Es un saludo completo, igual al de la lámina 1, pero entre el CDN y el WAF."},l:[["CDN",{hoy:"(piensa) Descifro la petición y reviso si tengo la respuesta guardada. No la tengo, hay que enviarla."},null,"t"],["CDN",{hoy:"WAF, abramos una conexión segura. Te propongo armar la clave con X25519.",full:"WAF, abramos una conexión segura. Te propongo armar la clave con X25519MLKEM768."}],["WAF",{hoy:"Aceptado. Esta es mi credencial, y te pruebo que es mía con mi propia llave privada."}],["ADVERSARIO",{hoy:"Este tramo muchas veces cruza internet o la red de otro proveedor. Lo grabo también.",solo:"El tramo 1 está protegido, pero este sigue con el método antiguo. Grabo aquí y obtengo exactamente la misma transferencia.",full:"Este tramo también usa ML-KEM. Tampoco me sirve."},"a"]]},
+{s:3,k:"TLS 3",t:"El WAF revisa la petición",n:{hoy:"El WAF es el guardia de seguridad web. Para revisar si la petición trae un ataque, necesita verla descifrada. Después la vuelve a cifrar en otra conexión TLS hacia el balanceador."},l:[["WAF",{hoy:"(piensa) Descifro y reviso: no trae código malicioso, no parece un bot y no supera los límites. Está limpia."},null,"t"],["WAF",{hoy:"Balanceador, conexión segura nueva. Te propongo X25519.",full:"Balanceador, conexión segura nueva. Te propongo X25519MLKEM768."}],["BALANCEADOR",{hoy:"Aceptado. Esta es mi credencial."}],["ADVERSARIO",{hoy:"Si este tramo pasa entre redes o nubes, también lo grabo.",solo:"Otro tramo con el método antiguo. Otra oportunidad para mí.",full:"Protegido también."},"a"]]},
+{s:4,k:"mTLS 4",t:"El balanceador reparte la carga",n:{hoy:"El balanceador decide a cuál de los servidores de API Connect enviar la petición, para que ninguno se sature. Este último tramo usa mTLS: ahora los dos lados muestran credencial, porque adentro del banco nadie confía en nadie por defecto."},l:[["BALANCEADOR",{hoy:"(piensa) Descifro, veo que va a transferencias y elijo el servidor menos ocupado."},null,"t"],["BALANCEADOR",{hoy:"API Connect, esta es mi credencial. Muéstrame la tuya."}],["API CONNECT",{hoy:"Aquí va la mía. Los dos estamos verificados. Armemos la clave con X25519.",full:"Aquí va la mía. Los dos estamos verificados. Armemos la clave con X25519MLKEM768."}],["ADVERSARIO",{hoy:"Tramo interno. Si logro entrar a la red del banco, también lo grabo.",solo:"Tramo interno, todavía con el método antiguo.",full:"Con ML-KEM y credenciales en ambos lados, aquí tampoco saco nada."},"a"]]},
+{s:5,k:"destino de esta lámina",t:"API Connect recibe",n:{hoy:"La petición llegó. En el camino se descifró y se volvió a cifrar varias veces. Cada pieza tuvo el dato a la vista por un instante, y cada una guarda su propia llave privada."},l:[["API CONNECT",{hoy:"Recibí: transferir 500.000 a la cuenta 12-345. Ahora tengo que validar quién la pide. Eso es la siguiente lámina."}],["ADVERSARIO",{hoy:"Aunque no pueda grabar en ningún tramo, me queda atacar las piezas: robar una llave privada o entrar a una de ellas. Eso no lo resuelve PQC, se resuelve protegiendo cada pieza."},"a"]]},
+{s:6,k:"resumen",t:"La cadena completa",n:{hoy:"Hoy los cuatro tramos usan el método clásico. Cualquiera que el adversario logre grabar le sirve en el futuro.",solo:"Solo el primer tramo está protegido. El adversario simplemente graba en otro tramo y obtiene la misma información. Proteger un tramo no protege la cadena.",full:"Los cuatro tramos usan ML-KEM. No queda ningún punto de la cadena donde grabar le sirva al adversario."},l:[["NOTA",{hoy:"En muchos proveedores el WAF viene dentro del CDN. En ese caso hay un tramo menos, pero la regla es la misma: cada conexión TLS que exista se migra por separado."}],["ADVERSARIO",{hoy:"Me basta con un solo tramo débil.",solo:"Me basta con un solo tramo débil. Todavía quedan tres.",full:"La cadena entera está cerrada para mí."},"a"]]}
+];
+const dlg=document.getElementById("dlg");
+const pk=v=>v[mode]??(mode==="full"?v.solo??v.hoy:v.hoy);
+function renderD(){dlg.innerHTML=`<h2>Diálogo del recorrido</h2><p class="sub">Estás viendo: ${{hoy:"cómo funciona hoy",solo:"solo el CDN migrado a PQC",full:"toda la cadena migrada a PQC"}[mode]}</p>`+D.map(st=>`<div class="step" data-s="${st.s}" tabindex="0"><h3>Paso ${st.s} · ${st.k}</h3><p class="tt">${st.t}</p><p class="nar">${pk(st.n)}</p>${st.l.map(l=>`<div class="line${l[3]==="t"?" th":""}${l[3]==="a"?" adv":""}"><b>${l[0]}</b><span>${pk(l[1])}</span></div>`).join("")}</div>`).join("");
+dlg.querySelectorAll(".step").forEach(el=>{const go=()=>{stop();show(+el.dataset.s)};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});apply()}
+function apply(){S.classList.toggle("focus",cur>0);dlg.classList.toggle("focus",cur>0);S.querySelectorAll("[data-s]").forEach(g=>g.classList.toggle("on",+g.dataset.s===cur));dlg.querySelectorAll(".step").forEach(g=>g.classList.toggle("on",+g.dataset.s===cur));
+S.querySelectorAll(".pk").forEach(n=>n.remove());const pts=PATHS[cur||6];const d="M"+pts.map(p=>p.join(" ")).join(" L");let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+for(let j=0;j<2;j++){const c=document.createElementNS(NS,"circle");c.setAttribute("r","6");c.setAttribute("class","pk");const m=document.createElementNS(NS,"animateMotion");const dur=Math.max(2,len/160);m.setAttribute("dur",dur.toFixed(2)+"s");m.setAttribute("repeatCount","indefinite");m.setAttribute("begin",(j*dur/2).toFixed(2)+"s");m.setAttribute("path",d);c.appendChild(m);S.appendChild(c)}}
+function show(n){cur=n;apply()}
+function stop(){if(timer){clearTimeout(timer);timer=null;document.getElementById("bPlay").textContent="REPRODUCIR"}}
+function play(){if(timer){stop();return}document.getElementById("bPlay").textContent="PAUSA";const run=n=>{if(n>6){stop();show(0);return}show(n);timer=setTimeout(()=>run(n+1),(D[n-1].l.length+1)*3000)};run(cur&&cur<6?cur:1)}
+function setMode(m){mode=m;["Hoy","Solo","Full"].forEach(k=>document.getElementById("m"+k).setAttribute("aria-pressed",k.toLowerCase()===m));draw();renderD()}
+document.getElementById("mHoy").onclick=()=>setMode("hoy");
+document.getElementById("mSolo").onclick=()=>setMode("solo");
+document.getElementById("mFull").onclick=()=>setMode("full");
+document.getElementById("bPlay").onclick=play;
+document.getElementById("bPrev").onclick=()=>{stop();show(cur<=1?6:cur-1)};
+document.getElementById("bNext").onclick=()=>{stop();show(cur>=6?1:cur+1)};
+document.getElementById("bAll").onclick=()=>{stop();show(0)};
+draw();renderD();
+</script>
+
+</body></html>
