@@ -1,0 +1,103 @@
+name: apk
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      pyodide_version:
+        description: "Tag de Pyodide (vacio = ultima)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Tests del laboratorio
+        run: |
+          pip install cryptography kyber-py dilithium-py mcp pytest
+          python -m pytest -q tests
+
+      - name: Descargar Pyodide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYODIDE_VERSION: ${{ inputs.pyodide_version }}
+        run: |
+          TAG="${PYODIDE_VERSION:-$(gh release view --repo pyodide/pyodide --json tagName -q .tagName)}"
+          ASSET=$(gh release view "$TAG" --repo pyodide/pyodide --json assets -q '.assets[].name' | grep -E '^pyodide-[0-9][^/]*\.tar\.bz2$' | head -1)
+          echo "Pyodide $TAG -> $ASSET"
+          gh release download "$TAG" --repo pyodide/pyodide -p "$ASSET" -D /tmp
+          mkdir -p /tmp/pyfull
+          tar -xjf "/tmp/$ASSET" -C /tmp/pyfull
+          echo "PYODIDE_DIR=$(dirname "$(find /tmp/pyfull -name pyodide-lock.json | head -1)")" >> "$GITHUB_ENV"
+          echo "PYODIDE_TAG=$TAG" >> "$GITHUB_ENV"
+
+      - name: Armar web offline
+        run: |
+          pip install kyber-py dilithium-py --target /tmp/purepy
+          python mobile/build_web.py --pyodide "$PYODIDE_DIR" --purepy /tmp/purepy --out android/app/src/main/assets/www
+
+      - name: Smoke test en Pyodide
+        run: node mobile/smoke.cjs android/app/src/main/assets/www
+
+      - name: Keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.PQCLAB_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > /tmp/pqclab.jks
+            echo "PQCLAB_KEYSTORE=/tmp/pqclab.jks" >> "$GITHUB_ENV"
+          fi
+
+      - name: Compilar APK
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 0.2.${{ github.run_number }}
+          PQCLAB_KEYSTORE_PASSWORD: ${{ secrets.PQCLAB_KEYSTORE_PASSWORD }}
+          PQCLAB_KEY_ALIAS: ${{ secrets.PQCLAB_KEY_ALIAS }}
+          PQCLAB_KEY_PASSWORD: ${{ secrets.PQCLAB_KEY_PASSWORD }}
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Renombrar
+        run: cp android/app/build/outputs/apk/release/app-release.apk "PQCLab-0.2.${{ github.run_number }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PQCLab-apk
+          path: PQCLab-*.apk
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('apk-{0}', github.run_number) }}
+          name: PQCLab APK 0.2.${{ github.run_number }}
+          make_latest: true
+          body: |
+            APK del laboratorio PQCLab (sin IA, sin MCP).
+            Incluye: Handshake, Ataques, Comparador. Funciona offline.
+            Pyodide ${{ env.PYODIDE_TAG }}.
+            Instalar: descargar el .apk en el telefono y permitir "instalar apps desconocidas".
+          files: PQCLab-*.apk

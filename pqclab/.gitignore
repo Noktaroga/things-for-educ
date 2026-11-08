@@ -1,0 +1,6 @@
+pqclab_data/
+__pycache__/
+.pytest_tmp/
+.pytest_cache/
+*.egg-info/
+.venv/

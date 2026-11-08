@@ -1,0 +1,48 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.noktaroga.pqclab"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.noktaroga.pqclab"
+        minSdk 26
+        targetSdk 35
+        versionCode((System.getenv("VERSION_CODE") ?: "1").toInteger())
+        versionName(System.getenv("VERSION_NAME") ?: "0.1.0")
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv("PQCLAB_KEYSTORE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("PQCLAB_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("PQCLAB_KEY_ALIAS")
+                keyPassword System.getenv("PQCLAB_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv("PQCLAB_KEYSTORE") ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    androidResources {
+        noCompress "wasm", "zip", "whl", "tar"
+    }
+}
+
+dependencies {
+    implementation "androidx.webkit:webkit:1.12.1"
+}

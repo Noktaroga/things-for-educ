@@ -1,0 +1,51 @@
+:root {
+  --paper: #05060a;
+  --paper-raised: #0e1118;
+  --panel: #181c25;
+  --steel: #3a4150;
+  --chrome-hi: #2a303c;
+  --ink: #d5dae2;
+  --muted: #858d9b;
+  --cobalt: #1f33d1;
+  --on-cobalt: #ffffff;
+  --hyperlink: #7d92ff;
+  --visited: #b38cff;
+  --marker: #e8b800;
+  --on-marker: #05060a;
+  --signal: #e04a00;
+  --grid: #121725;
+  --horizon: #2a3cff;
+  --glow: #1f33d14d;
+  --scanline: #00000066;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-40: 40px;
+  --space-64: 64px;
+  --radius-0: 0;
+  --radius-chip: 2px;
+  --radius-led: 50%;
+  --shadow-hard: 4px 4px 0 0 #1f33d1;
+  --shadow-press: 1px 1px 0 0 #1f33d1;
+  --bevel-out: inset -2px -2px 0 0 #05060a, inset 2px 2px 0 0 #2a303c;
+  --bevel-in: inset 2px 2px 0 0 #05060a, inset -2px -2px 0 0 #2a303c;
+  --dur-snap: 80ms;
+  --dur-step: 240ms;
+  --dur-wipe: 480ms;
+  --dur-type: 28ms;
+  --dur-blink: 1060ms;
+  --dur-ticker: 18s;
+  --dur-floor: 6s;
+  --ease-snap: steps(4, end);
+  --ease-wipe: steps(8, end);
+  --ease-mech: cubic-bezier(0.7, 0, 0.3, 1);
+  --ease-linear: linear;
+  --font-display: "Michroma", "Arial Black", sans-serif;
+  --font-sans: "IBM Plex Sans", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", "Courier New", monospace;
+  --font-pixel: "VT323", "Courier New", monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; margin: 0; }
+body { background: var(--paper); color: var(--ink); }

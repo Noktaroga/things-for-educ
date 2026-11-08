@@ -1,0 +1,92 @@
+/* Capa didáctica de PQCLab: lecciones, fichas de ataque, viaje del secreto, glosario, bitácora. */
+.pq-gl { text-decoration: underline dotted var(--hyperlink); text-underline-offset: 3px; cursor: help; }
+.pq-gl:focus { outline: 2px solid var(--marker); }
+.pq-tip { position: fixed; z-index: 30; max-width: 320px; background: var(--paper-raised); border: 2px solid var(--hyperlink); box-shadow: var(--shadow-hard); padding: var(--space-8) var(--space-16); font-size: 13px; line-height: 18px; color: var(--ink); pointer-events: none; }
+.pq-tip b { color: var(--marker); font-family: var(--font-mono); margin-right: var(--space-4); }
+
+/* lecciones */
+.pq-prog { height: 10px; border: 2px solid var(--steel); background: var(--paper); margin-bottom: var(--space-16); }
+.pq-prog i { display: block; height: 100%; background: var(--hyperlink); transition: width var(--dur-wipe) var(--ease-wipe); }
+.pq-learn { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: var(--space-24); align-items: start; }
+.pq-list { display: grid; gap: var(--space-8); }
+.pq-lesson { display: grid; grid-template-columns: 32px 1fr 20px; gap: var(--space-8); align-items: center; text-align: left; padding: var(--space-8); background: var(--paper); color: var(--ink); border: 2px solid var(--steel); box-shadow: var(--bevel-out); cursor: pointer; border-radius: var(--radius-0); font: 400 13px/18px var(--font-sans); }
+.pq-lesson b { font: 400 18px var(--font-pixel); color: var(--hyperlink); }
+.pq-lesson.is-on { border-color: var(--marker); background: var(--panel); }
+.pq-lesson.is-done { border-color: var(--hyperlink); }
+.pq-lesson.is-done i { color: var(--hyperlink); font-style: normal; }
+.pq-lesson i { font-style: normal; color: var(--marker); }
+.pq-h { margin: var(--space-4) 0 var(--space-8); font: 400 20px/26px var(--font-display); }
+.pq-lbody { display: grid; gap: var(--space-16); align-content: start; }
+.pq-todo { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-8); }
+.pq-todo li { display: grid; grid-template-columns: 22px 1fr auto; gap: var(--space-8); align-items: center; padding: var(--space-8); border: 2px solid var(--steel); background: var(--paper); font-size: 14px; line-height: 20px; }
+.pq-todo li.is-done { border-color: var(--hyperlink); }
+.pq-todo li i { font-style: normal; color: var(--marker); }
+.pq-todo li.is-done i { color: var(--hyperlink); }
+.pq-quiz { border: 2px dashed var(--steel); padding: var(--space-16); display: grid; gap: var(--space-8); }
+.pq-quiz.is-locked { opacity: 0.6; }
+.pq-opts { display: grid; gap: var(--space-8); }
+.pq-opts .nc-btn { text-align: left; white-space: normal; }
+.pq-opts .is-right { border-color: var(--hyperlink); background: var(--chrome-hi); }
+.pq-opts .is-wrong { border-color: var(--signal); }
+.pq-ok { color: var(--hyperlink); margin: 0; font-size: 13px; line-height: 18px; }
+.pq-no { color: var(--signal); margin: 0; font-size: 13px; line-height: 18px; }
+.pq-verdict { border: 2px solid var(--marker); padding: var(--space-8); display: grid; gap: var(--space-4); }
+.pq-verdict p { margin: 0; }
+.pq-q { display: grid; gap: var(--space-4); }
+.pq-maprow { display: grid; gap: var(--space-4); margin-top: var(--space-8); }
+.pq-maprow > div { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.pq-cell { font: 400 11px/16px var(--font-mono); padding: 1px var(--space-8); border: 1px solid var(--steel); color: var(--muted); }
+.pq-cell.is-on { background: var(--cobalt); color: var(--on-cobalt); border-color: var(--hyperlink); }
+
+/* fichas de ataque */
+.pq-atk { border: 2px solid var(--steel); background: var(--paper); margin-top: var(--space-8); }
+.pq-atk.is-bad { border-left: 6px solid var(--signal); }
+.pq-atk.is-ok { border-left: 6px solid var(--hyperlink); }
+.pq-atk > summary { cursor: pointer; padding: var(--space-8) var(--space-16); display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; }
+.pq-atk-body { padding: var(--space-8) var(--space-16) var(--space-16); display: grid; gap: var(--space-8); }
+.pq-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+.pq-steps li { display: grid; grid-template-columns: 24px 1fr; gap: var(--space-8); font-size: 13px; line-height: 18px; padding: var(--space-4) var(--space-8); border: 1px solid var(--steel); opacity: 0; animation: pq-in 480ms var(--ease-snap) forwards; animation-delay: calc(var(--i) * 900ms); }
+.pq-steps li b { font: 400 18px/18px var(--font-pixel); color: var(--marker); }
+@keyframes pq-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+.pq-ev { display: grid; grid-template-columns: max-content 1fr; gap: 2px var(--space-8); margin: 0; font: 400 12px/16px var(--font-mono); }
+.pq-ev dt { color: var(--muted); }
+.pq-ev dd { margin: 0; word-break: break-word; }
+
+/* viaje del secreto */
+.pq-legend { margin-left: auto; font: 400 12px var(--font-mono); color: var(--muted); }
+.pq-z { display: inline-block; width: 10px; height: 10px; margin: 0 var(--space-4) 0 var(--space-8); border: 1px solid var(--ink); vertical-align: middle; }
+.pq-z.is-claro { background: var(--marker); }
+.pq-z.is-cifrado { background: var(--cobalt); }
+.pq-z.is-local { background: var(--signal); }
+.pq-secret { list-style: none; margin: var(--space-16) 0; padding: 0; display: grid; gap: var(--space-8); }
+.pq-secret li { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 2px var(--space-16); padding: var(--space-8) var(--space-16); border: 2px solid var(--steel); background: var(--paper); font-size: 13px; line-height: 18px; opacity: 0; animation: pq-in 480ms var(--ease-snap) forwards; animation-delay: calc(var(--i) * 700ms); }
+.pq-secret li > b { grid-column: 2; font: 600 13px/18px var(--font-mono); }
+.pq-secret li > span:last-child { grid-column: 2; color: var(--muted); }
+.pq-z-tag { grid-column: 1; grid-row: 1 / span 2; align-self: center; font: 600 10px/14px var(--font-mono); letter-spacing: 0.08em; padding: 2px var(--space-8); text-align: center; border: 2px solid var(--ink); }
+.pq-secret li.is-claro { border-left: 6px solid var(--marker); margin-right: 0; }
+.pq-secret li.is-claro .pq-z-tag { background: var(--marker); color: var(--on-marker); }
+.pq-secret li.is-cifrado { border-left: 6px solid var(--cobalt); margin-left: var(--space-24); }
+.pq-secret li.is-cifrado .pq-z-tag { background: var(--cobalt); color: var(--on-cobalt); }
+.pq-secret li.is-local { border-left: 6px solid var(--signal); margin-left: var(--space-48, 48px); border-style: dashed; border-left-style: solid; }
+.pq-secret li.is-local .pq-z-tag { background: var(--signal); color: var(--on-marker); }
+
+/* A vs B */
+.pq-vs { display: grid; gap: var(--space-8); margin: var(--space-16) 0; }
+.pq-vrow { display: grid; grid-template-columns: 170px minmax(0, 1fr); grid-template-rows: auto auto; gap: 2px var(--space-8); font: 400 12px/14px var(--font-mono); }
+.pq-vrow > span:first-child { grid-row: 1 / span 2; align-self: center; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pq-vbar { display: flex; align-items: center; gap: var(--space-8); height: 14px; }
+.pq-vbar i { display: block; height: 10px; border: 1px solid var(--ink); transform-origin: left; animation: app-grow var(--dur-wipe) var(--ease-wipe) both; }
+.pq-vbar i.is-a, .pq-key.is-a { background: var(--cobalt); }
+.pq-vbar i.is-b, .pq-key.is-b { background: var(--marker); }
+.pq-vbar em { font-style: normal; color: var(--ink); }
+.pq-key { display: inline-block; width: 12px; height: 10px; border: 1px solid var(--ink); vertical-align: middle; }
+
+/* dónde se configura / bitácora */
+.pq-where { border-top: 1px solid var(--steel); padding-top: var(--space-4); }
+.pq-where pre, .pq-entry pre { margin: 2px 0 var(--space-8); padding: var(--space-4) var(--space-8); background: var(--paper); border: 1px solid var(--steel); font: 400 11px/16px var(--font-mono); white-space: pre-wrap; word-break: break-word; }
+.pq-entry { border-bottom: 1px solid var(--steel); padding: var(--space-4) 0; }
+.pq-entry > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; font-size: 13px; }
+.pq-entry-body { padding: var(--space-8) var(--space-16); display: grid; gap: var(--space-8); font-size: 13px; line-height: 18px; }
+
+@media (max-width: 900px) { .pq-learn { grid-template-columns: 1fr; } .pq-secret li { grid-template-columns: 1fr; margin-left: 0 !important; } .pq-secret li > b, .pq-secret li > span:last-child { grid-column: 1; } .pq-z-tag { grid-row: auto; justify-self: start; } .pq-vrow { grid-template-columns: 90px minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .pq-steps li, .pq-secret li, .pq-vbar i { animation: none; opacity: 1; } }

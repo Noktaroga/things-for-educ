@@ -1,0 +1,18 @@
+[project]
+name = "pqclab"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["cryptography>=44", "kyber-py>=1.0", "dilithium-py>=1.0", "mcp>=1.2"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+pqclab = "pqclab.__main__:main"
+pqclab-mcp = "pqclab.mcp_server:main"
+
+[tool.setuptools]
+packages = ["pqclab"]
+
+[tool.setuptools.package-data]
+pqclab = ["ui/*", "ui/nc/*"]
