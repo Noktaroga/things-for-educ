@@ -1,0 +1,6 @@
+{
+  "appId": "cl.noktaroga.protocolab",
+  "appName": "Protocolab",
+  "webDir": "www",
+  "android": { "backgroundColor": "#FFFFFF" }
+}

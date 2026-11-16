@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Protocolab · Cadena de confianza</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--b:#1E5EFF;--b2:#1648C9;--b3:#1E4FCC;--ink:#0B2A5B;--mut:#4A6294;--line:#E3EBFB;--soft:#F2F6FD;--pale:#EAF0FF;--o:#C2410C;--o2:#E8590C;--opale:#FFF1E8;--obrd:#FFD9C2}
+*{box-sizing:border-box}
+body{margin:0;background:#E9EEF8;font-family:Inter,sans-serif;color:var(--ink);display:flex;justify-content:center;min-height:100vh}
+#app{position:relative;width:100%;max-width:430px;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);min-height:100vh;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;cursor:pointer;color:inherit}
+.mono{font-family:'JetBrains Mono',monospace}
+.top{display:flex;align-items:center;gap:10px;padding:16px 16px 6px}
+.ibtn{width:44px;height:44px;flex:none;border-radius:22px;border:1.5px solid #D6E2FA;background:#fff;display:flex;align-items:center;justify-content:center}
+.bar{flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--b);border-radius:7px;transition:width .5s}
+.stat{display:flex;align-items:center;gap:4px;font-weight:800;color:var(--b3);font-size:15px}
+.stat.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.35)}}
+.lvl{padding:2px 16px 0;display:flex;justify-content:space-between;align-items:baseline}
+.lvl b{font-size:11px;letter-spacing:.08em;color:var(--b3)}
+.lvl span{font-size:12px;color:var(--mut);font-weight:700}
+.prompt{margin:8px 16px 0;padding:10px 14px;border-radius:14px;background:var(--soft);font-size:14px;font-weight:600;line-height:1.4}
+.prompt .mono{color:var(--b2);font-weight:700}
+.scene{position:relative;width:350px;height:292px;margin:0 auto;flex:none}
+.scene svg{position:absolute;left:0;top:0}
+.slab polygon{stroke:var(--b);stroke-width:1.6;stroke-linejoin:round;transition:fill .3s}
+.slab{cursor:default}
+.slab.s-fill{cursor:pointer}
+.tag{cursor:pointer}
+.link{position:absolute;left:8px;display:flex;align-items:center;gap:4px;padding:3px 7px;border-radius:8px;background:#fff;border:1.5px dashed #C7D6F5;font-size:9px;font-weight:800;color:var(--b3)}
+.grp{display:block;margin:12px 0 2px;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--mut)}
+.fd .sh{font-size:11px;color:var(--mut);font-weight:500}
+.mk{align-self:flex-start;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px}
+.mk.dn{background:var(--b);color:#fff}.mk.up{background:var(--ink);color:#fff}
+.cmp{margin-top:14px;padding:12px;border-radius:14px;background:#fff;border:1.5px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.cmp b{font-size:11px;letter-spacing:.06em;color:var(--b3)}
+.cx{margin:0!important;font-size:12px!important;color:var(--mut);line-height:1.45}
+.pair{display:grid;grid-template-columns:1fr 26px 1fr;align-items:center;gap:6px}
+.pair div{padding:7px 9px;border-radius:10px;background:var(--pale);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;overflow-wrap:anywhere}
+.pair i{display:block;font-family:Inter,sans-serif;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.04em;color:var(--mut);margin-bottom:2px}
+.pair .eq{width:26px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;background:var(--b)}
+.pair.no div{background:var(--opale)}.pair.no .eq{background:var(--o)}
+.mini{margin-top:12px;padding:12px;border-radius:14px;background:#fff;border:1.5px solid var(--line);display:flex;flex-direction:column;gap:6px;animation:ckin .4s both}
+.mr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700}
+.mr i{font-family:Inter,sans-serif;font-style:normal;font-size:11px;font-weight:700;color:var(--mut)}
+.ml{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--b3)}
+.chip{padding:3px 8px;border-radius:8px;color:#fff;animation:glow 2.4s ease-in-out infinite}
+.chip.a{background:var(--b)}.chip.b{background:var(--ink)}.chip.c{background:#3F63C9}.chip.d{background:#2C3E66}
+.chip.b{animation-delay:.6s}.chip.c{animation-delay:1.2s}.chip.d{animation-delay:1.8s}
+@keyframes glow{0%,70%,100%{box-shadow:0 0 0 0 rgba(30,94,255,0)}35%{box-shadow:0 0 0 5px rgba(30,94,255,.25)}}
+.chain .mini{margin-top:0}.chain{margin-top:12px;display:flex;flex-direction:column;gap:4px}
+.arr{text-align:center;font-size:11px;font-weight:800;color:var(--b3)}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:14px}.dots i{width:8px;height:8px;border-radius:4px;background:#C7D6F5}.dots i.on{width:22px;background:var(--b)}
+.s-empty polygon{fill:rgba(234,240,255,.55);stroke-dasharray:5 4}
+.s-empty.next polygon{animation:guia 1.3s ease-in-out infinite}
+@keyframes guia{50%{fill:rgba(191,209,255,.8)}}
+.s-fill .ft{fill:#fff}.s-fill .fl{fill:#DCE6FF}.s-fill .fr{fill:var(--b)}
+.s-ok .ft{fill:var(--pale)}.s-ok .fl{fill:#DCE6FF}.s-ok .fr{fill:var(--b)}
+.s-check .ft{animation:chk .6s ease-in-out infinite}
+@keyframes chk{50%{fill:#BFD1FF}}
+.s-fail polygon{stroke:var(--o)}.s-fail .ft{fill:var(--opale)}.s-fail .fl{fill:var(--obrd)}.s-fail .fr{fill:var(--o2)}
+.s-fail{animation:fall .9s cubic-bezier(.5,0,.7,.4) forwards;transform-box:fill-box;transform-origin:center}
+@keyframes fall{0%{transform:none}15%{transform:translateX(-5px)}30%{transform:translateX(5px)}45%{transform:none}100%{transform:translate(34px,46px) rotate(16deg)}}
+.drop{animation:drop .45s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes drop{0%{transform:translateY(-46px);opacity:0}100%{transform:none;opacity:1}}
+.seal{fill:var(--b)}
+.s-fail .seal{fill:var(--o)}
+.tag{position:absolute;left:262px;display:flex;flex-direction:column;gap:1px;padding:5px 8px;border-radius:9px;background:#fff;border:1.5px solid var(--b);max-width:86px}
+.tag b{font-size:9px;letter-spacing:.06em;color:var(--b3);display:flex;align-items:center;gap:3px}
+.tag span{font-size:10px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag.empty{border-style:dashed;background:var(--pale)}
+.tag.fail{border-color:var(--o);background:var(--opale)}.tag.fail b{color:var(--o)}
+.hostpill{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:var(--ink);color:#fff;font-size:11px;font-weight:700}
+.tray{padding:0 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.card{position:relative;text-align:left;padding:9px;border-radius:14px;background:#fff;border:2px solid #D6E2FA;box-shadow:0 3px 0 #D6E2FA;display:flex;flex-direction:column;gap:4px;min-width:0;transition:transform .15s}
+.card:active{transform:translateY(2px);box-shadow:0 1px 0 #D6E2FA}
+.card .cn{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;overflow-wrap:anywhere;line-height:1.25}
+.card .r{font-size:10px;color:var(--mut);overflow-wrap:anywhere;line-height:1.25}
+.card .hl{font-size:10px;font-weight:800;color:var(--b2);background:var(--pale);border-radius:6px;padding:3px 5px;overflow-wrap:anywhere}
+.card .seen{position:absolute;right:6px;top:6px;font-size:9px;font-weight:800;color:var(--o)}
+.card.wrong{border-color:var(--obrd);box-shadow:0 3px 0 var(--obrd)}
+.actions{margin-top:auto;padding:14px 16px 22px;display:flex;gap:10px}
+.btn{height:52px;border-radius:16px;border:none;background:var(--b);color:#fff;font-weight:800;font-size:15px;letter-spacing:.06em;box-shadow:0 4px 0 var(--b2);flex:1}
+.btn:disabled{background:#C7D6F5;box-shadow:0 4px 0 #B3C6EE;cursor:default}
+.btn.ghost{background:#fff;color:var(--b3);border:2px solid #D6E2FA;box-shadow:0 4px 0 #D6E2FA;flex:none;padding:0 16px}
+.btn.orange{background:var(--o);box-shadow:0 4px 0 #9A3412}
+.toast{position:absolute;left:16px;right:16px;top:86px;z-index:20;padding:12px 14px;border-radius:14px;background:var(--ink);color:#fff;font-size:13px;line-height:1.4;transform:translateY(-20px);opacity:0;pointer-events:none;transition:all .3s}
+.toast.on{transform:none;opacity:1}
+.veil{position:absolute;inset:0;background:rgba(11,42,91,.35);z-index:30;opacity:0;pointer-events:none;transition:opacity .25s}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:40;background:#fff;border-radius:24px 24px 0 0;padding:20px 18px 24px;max-height:88%;overflow:auto;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.3,1.05)}
+.sheet.on{transform:none}
+.sheet.good{background:var(--pale)}
+.sheet.bad{background:var(--opale)}
+.sheet h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:21px}
+.sheet p{margin:8px 0 0;font-size:14px;line-height:1.5}
+.badge{width:44px;height:44px;flex:none;border-radius:22px;display:flex;align-items:center;justify-content:center;background:var(--b)}
+.bad .badge{background:var(--o)}
+.hrow{display:flex;align-items:center;gap:12px}
+.code{display:inline-block;margin-top:8px;padding:4px 8px;border-radius:8px;background:#fff;border:1.5px solid var(--obrd);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--o)}
+.checks{margin:14px 0 0;display:flex;flex-direction:column;gap:6px}
+.ck{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#fff;font-size:13px;font-weight:600;animation:ckin .3s both}
+@keyframes ckin{from{opacity:0;transform:translateX(-10px)}}
+.ck .who{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--mut);width:70px;flex:none}
+.ck .ic{width:22px;height:22px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--b)}
+.ck.x .ic{background:var(--o)}
+.ck.x{border:1.5px solid var(--obrd)}
+.learn{margin-top:14px;padding:12px 14px;border-radius:14px;background:#fff;border:1.5px solid var(--line);font-size:13px;line-height:1.5}
+.learn b{display:block;font-size:11px;letter-spacing:.06em;color:var(--b3);margin-bottom:4px}
+.fields{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.fd{width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:4px}
+.fd .k{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--mut)}
+.fd .v{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;overflow-wrap:anywhere}
+.fd .x{display:none;font-size:12px;line-height:1.45;color:var(--b3);font-weight:600;border-top:1px solid var(--line);padding-top:6px}
+.fd.open .x{display:block}
+.fd.hint{border-color:var(--b);background:var(--pale)}
+.fd .v.bad{color:var(--o)}
+.place{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.big{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:10px 0 4px}
+.big h2{font-size:24px}
+.opts{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:14px;border-radius:14px;border:2px solid #D6E2FA;background:#fff;font-weight:700;font-size:14px;box-shadow:0 3px 0 #D6E2FA}
+.opt.ok{border-color:var(--b);background:var(--pale)}
+.opt.no{border-color:var(--o);background:var(--opale)}
+.stats{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st{border-radius:14px;border:2px solid var(--b);overflow:hidden;text-align:center;background:#fff}
+.st span{display:block;background:var(--b);color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em;padding:5px 0}
+.st b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;padding:10px 0}
+.stars{display:flex;gap:6px}
+.pop{animation:pop .6s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="top">
+<button class="ibtn" id="anat" aria-label="Anatomía de un certificado"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E5EFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></button>
+<button class="ibtn" id="restart" aria-label="Volver a la ruta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8EA6D6" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+<div class="bar"><i id="prog" style="width:0"></i></div>
+<span class="stat" id="xpS"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 21,7 12,12 3,7" fill="#fff" stroke="#1E5EFF" stroke-width="1.6"/><polygon points="3,7 12,12 12,22 3,17" fill="#7FA2FF" stroke="#1E5EFF" stroke-width="1.6"/><polygon points="12,12 21,7 21,17 12,22" fill="#1E5EFF" stroke="#1E5EFF" stroke-width="1.6"/></svg><span id="xp">0</span></span>
+<span class="stat" id="hpS"><svg width="20" height="20" viewBox="0 0 24 24" fill="#1E5EFF" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/></svg><span id="hp">5</span></span>
+</div>
+<div class="lvl"><b id="lvlName">NIVEL 1</b><span id="combo"></span></div>
+<div class="prompt" id="prompt"></div>
+<div class="scene" id="scene"></div>
+<div class="tray" id="tray"></div>
+<div class="actions">
+<button class="btn ghost" id="hintBtn">Pista</button>
+<button class="btn" id="checkBtn" disabled>COMPROBAR</button>
+</div>
+<div class="toast" id="toast"></div>
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet"></div>
+</div>
+<script>
+const TODAY='2026-11-15';
+const ROOT={id:'root',kind:'root',subject:'Banco Root CA',issuer:'Banco Root CA',ski:'7A:1F',aki:'7A:1F',serial:'01',sigAlg:'SHA384 con RSA',pub:'RSA 4096 bits',eku:[],nb:'2016-01-01',na:'2036-01-01',ca:true,pathLen:null,ku:['keyCertSign','cRLSign'],san:[],revoked:false};
+function inter(id,o){return Object.assign({id,kind:'inter',serial:'4F:A1:'+id.length+'9',sigAlg:'SHA384 con RSA',pub:'ECDSA P-384',eku:[],issuer:'Banco Root CA',aki:'7A:1F',nb:'2022-06-01',na:'2032-06-01',ca:true,pathLen:0,ku:['keyCertSign','cRLSign'],san:[],revoked:false},o)}
+const G2=inter('g2',{subject:'Banco Issuing G2',ski:'3C:9D'});
+const G1=inter('g1',{subject:'Banco Issuing G1',ski:'11:0B',nb:'2014-01-01',na:'2024-01-01'});
+const G2F=inter('g2f',{subject:'Banco Issuing G2',ski:'E4:52',aki:'C8:77'});
+const G3=inter('g3',{subject:'Banco Issuing G3',ski:'5D:20',ca:false,pathLen:null,ku:['digitalSignature']});
+const G4=inter('g4',{subject:'Banco Issuing G4',ski:'9B:61',revoked:true});
+let n=0;
+function leaf(o){n++;const san=o.san||[];return Object.assign({id:'l'+n,kind:'leaf',serial:'0'+n+':C3:'+(n*17%89+10),sigAlg:'ECDSA con SHA384',pub:'ECDSA P-256',eku:['serverAuth'],subject:o.cn||san[0],issuer:'Banco Issuing G2',aki:'3C:9D',ski:(40+n*7).toString(16).toUpperCase()+':'+(n*13%90+10),nb:'2026-03-01',na:'2027-03-01',ca:false,pathLen:null,ku:['digitalSignature','keyEncipherment'],san,revoked:false},o)}
+const LEVELS=[
+{name:'Emisor y sujeto',edit:['leaf'],fixed:{inter:G2},ocsp:false,
+rule:'Cada certificado dice quién lo firmó: su <b>Emisor</b>. Para encadenarlo, el Emisor de la hoja tiene que ser exactamente el <b>Sujeto</b> de la intermedia que está debajo.',
+rounds:[
+{host:'api.banco.cl',tray:[leaf({san:['api.banco.cl'],issuer:'Comercio Issuing CA',aki:'AA:01'}),leaf({san:['api.banco.cl']}),leaf({san:['api.banco.cl'],issuer:'Banco Root CA',aki:'7A:1F'})],hint:{f:'issuer',t:'Compara el Emisor de cada certificado con el Sujeto de la intermedia: Banco Issuing G2.'},why:'El Emisor de la hoja (Banco Issuing G2) es el Sujeto de la intermedia, y la intermedia la firmó la raíz. El cliente sube eslabón por eslabón hasta una raíz en la que ya confía.'},
+{host:'pagos.banco.cl',tray:[leaf({san:['pagos.banco.cl'],issuer:'Banco Issuing G1',aki:'11:0B'}),leaf({san:['pagos.banco.cl'],issuer:'Banco Issuing 2',aki:'3C:9D'}),leaf({san:['pagos.banco.cl']})],hint:{f:'issuer',t:'El nombre tiene que ser idéntico, letra por letra. "Banco Issuing 2" no es "Banco Issuing G2".'},why:'La coincidencia del Emisor es exacta: un nombre parecido no sirve. Así el cliente encuentra al firmante correcto en la cadena.'}]},
+{name:'Vigencia',edit:['leaf'],fixed:{inter:G2},ocsp:false,
+rule:'Todo certificado tiene <b>No antes de</b> y <b>No después de</b>. Fuera de ese rango, el cliente lo rechaza aunque todo lo demás esté bien. En el juego, hoy es <b>15-11-2026</b>.',
+rounds:[
+{host:'api.banco.cl',tray:[leaf({san:['api.banco.cl'],nb:'2024-01-31',na:'2025-01-31'}),leaf({san:['api.banco.cl'],nb:'2027-01-10',na:'2028-01-10'}),leaf({san:['api.banco.cl']})],hint:{f:'validity',t:'Mira las dos fechas de cada certificado y ubica el 15-11-2026 entre ellas.'},why:'Su vigencia (01-03-2026 a 01-03-2027) incluye hoy. Los otros estaban vencidos o todavía no entraban en vigor.'},
+{host:'portal.banco.cl',tray:[leaf({san:['portal.banco.cl'],nb:'2025-11-14',na:'2026-11-14'}),leaf({san:['portal.banco.cl'],issuer:'Banco Issuing G1',aki:'11:0B'}),leaf({san:['portal.banco.cl']})],hint:{f:'validity',t:'Uno venció ayer. Otro tiene bien las fechas, pero revisa quién lo firmó.'},why:'Vencido por un día ya es inválido. Y ser vigente no basta: el Emisor también tiene que encadenar.'}]},
+{name:'Nombre y SAN',edit:['leaf'],fixed:{inter:G2},ocsp:false,
+rule:'El navegador compara el dominio con la lista <b>SAN</b> (Subject Alternative Name) e ignora el CN. Un comodín <b>*.banco.cl</b> cubre un solo nivel: api.banco.cl sí, v2.api.banco.cl no.',
+rounds:[
+{host:'api.banco.cl',tray:[leaf({cn:'api.banco.cl',san:['www.banco.cl']}),leaf({cn:'api.banc0.cl',san:['api.banc0.cl']}),leaf({cn:'*.banco.cl',san:['*.banco.cl']})],hint:{f:'san',t:'Ignora el CN. Busca api.banco.cl en el SAN de cada uno, letra por letra.'},why:'*.banco.cl cubre exactamente un nivel antes de banco.cl, y api.banco.cl tiene uno: "api". El que decía api.banco.cl en el CN no lo tenía en el SAN.'},
+{host:'v2.api.banco.cl',tray:[leaf({cn:'*.banco.cl',san:['*.banco.cl']}),leaf({san:['v2.api.banco.cl.evil.io']}),leaf({cn:'*.api.banco.cl',san:['*.api.banco.cl']})],hint:{f:'san',t:'v2.api.banco.cl tiene dos niveles antes de banco.cl. ¿Qué comodín cubre "v2" justo antes de api.banco.cl?'},why:'*.api.banco.cl cubre un nivel antes de api.banco.cl: "v2". *.banco.cl no llega a dos niveles, y el que termina en evil.io es otro dominio.'}]},
+{name:'Intermedias y revocación',edit:['inter','leaf'],fixed:{},ocsp:true,
+rule:'Ahora eliges también la <b>intermedia</b>. Tiene que ser una CA (<b>CA:TRUE</b> en BasicConstraints). Además el cliente consulta <b>OCSP</b>: si alguna pieza fue revocada, la cadena cae.',
+rounds:[
+{host:'api.banco.cl',tray:[G3,leaf({san:['api.banco.cl'],issuer:'Banco Issuing G3',aki:'5D:20'}),G2,leaf({san:['api.banco.cl']})],hint:{f:'ca',t:'Primero elige una intermedia que pueda firmar (CA:TRUE). Después, una hoja firmada por ella.'},why:'Banco Issuing G2 es CA y firmó la hoja. G3 tenía CA:FALSE: aunque se llame Issuing, no puede firmar certificados.'},
+{host:'app.banco.cl',tray:[G4,leaf({san:['app.banco.cl'],revoked:true}),G2,leaf({san:['app.banco.cl'],issuer:'Banco Issuing G4',aki:'9B:61'}),leaf({san:['app.banco.cl']})],hint:{f:'ocsp',t:'Revisa el estado OCSP de cada pieza. "revoked" significa anulado antes de vencer.'},why:'Todas las piezas responden "good" en OCSP. G4 y una de las hojas fueron revocadas, por ejemplo por una clave comprometida.'}]},
+{name:'Lo que envía el servidor',edit:['inter','leaf'],fixed:{},ocsp:true,l5:true,
+rule:'Arma el mensaje <b>Certificate</b> del handshake: [0] la hoja y [1] la intermedia. La raíz no se envía, porque ya vive en el almacén del cliente. Ojo con las impostoras: el <b>AKI</b> de un certificado debe ser igual al <b>SKI</b> de su emisor.',
+rounds:[
+{host:'api.banco.cl',tray:[ROOT,G2F,leaf({san:['api.banco.cl']}),G2],hint:{f:'aki',t:'Hay dos "Banco Issuing G2". Compara el AKI de la hoja con el SKI de cada una.'},why:'El AKI de la hoja (3C:9D) es igual al SKI de la G2 real. La impostora tenía el mismo nombre, pero otra clave.'},
+{host:'www.banco.cl',tray:[G2,ROOT,leaf({san:['www.banco.cl','banco.cl']}),G1],hint:{f:'ca',t:'En [0] va un certificado con CA:FALSE y tu dominio en el SAN. La raíz no viaja.'},why:'Enviaste la hoja y la intermedia vigente, en orden. El cliente completa la cadena con la raíz de su propio almacén.'}]}
+];
+const REVIEW={
+issuer:{q:'¿Qué campo de la hoja tiene que coincidir con el Sujeto de la intermedia?',o:['El Emisor','El SAN','El número de serie'],a:0,e:'El Emisor dice quién firmó el certificado. Así el cliente encuentra el siguiente eslabón.'},
+signature:{q:'Dos intermedias se llaman igual. ¿Cómo sabe el cliente cuál firmó la hoja?',o:['Por la fecha de emisión','El AKI de la hoja es igual al SKI de la intermedia','Por el país del emisor'],a:1,e:'El AKI es la huella de la clave que firmó. Si no coincide con el SKI, la firma no verifica.'},
+validity:{q:'Un certificado venció ayer. ¿Qué hace el navegador?',o:['Lo rechaza','Lo acepta 30 días más'],a:0,e:'Fuera de su vigencia, el certificado es inválido aunque sea por un día.'},
+name:{q:'¿Dónde busca el navegador el dominio del sitio?',o:['En el CN','En el SAN'],a:1,e:'Los navegadores modernos ignoran el CN y solo miran el SAN.'},
+wildcard:{q:'¿*.banco.cl sirve para v2.api.banco.cl?',o:['Sí','No, el comodín cubre un solo nivel'],a:1,e:'*.banco.cl cubre x.banco.cl, pero no x.y.banco.cl.'},
+ca:{q:'Una intermedia tiene CA:FALSE. ¿Qué significa?',o:['Que no puede firmar otros certificados','Que es una CA de prueba'],a:0,e:'BasicConstraints CA:TRUE es lo que permite a un certificado firmar a otros.'},
+revoked:{q:'¿Cómo sabe el cliente si un certificado vigente fue anulado?',o:['Mirando la fecha de vencimiento','Consultando OCSP o la CRL del emisor'],a:1,e:'La revocación no se ve en el certificado: hay que preguntarle al emisor.'},
+rootSent:{q:'En el handshake, ¿el servidor debe enviar la raíz?',o:['Sí, siempre','No, el cliente ya la tiene en su almacén'],a:1,e:'La confianza viene del almacén del cliente. El servidor envía la hoja y las intermedias.'},
+leafRole:{q:'¿Qué va en Certificate[0]?',o:['El certificado del servidor (la hoja)','La intermedia'],a:0,e:'La hoja va primero, y después las intermedias en orden hacia la raíz.'}};
+const FIELDS=[
+{g:'QUIÉN ES',k:'subject',l:'Sujeto (CN)',v:c=>c.subject,m:'up',s:'El nombre del dueño del certificado.',x:'En una CA es su nombre oficial. El certificado que esté arriba en la torre debe nombrarlo como su Emisor.'},
+{g:'QUIÉN ES',k:'san',l:'SAN (nombres alternativos)',v:c=>c.san.join(', ')||'(vacío)',s:'Los dominios para los que vale.',x:'Es lo único que el navegador compara con la dirección del sitio. El CN se ignora. Un comodín *.dominio cubre un solo nivel.'},
+{g:'QUIÉN LO FIRMÓ',k:'issuer',l:'Emisor',v:c=>c.issuer,m:'down',s:'El nombre de quien lo firmó.',x:'Tiene que ser idéntico al Sujeto del certificado de abajo. Así el cliente encuentra el siguiente eslabón.'},
+{g:'QUIÉN LO FIRMÓ',k:'aki',l:'AKI (clave del emisor)',v:c=>c.aki,m:'down',s:'La huella de la clave que lo firmó.',x:'Tiene que ser igual al SKI del certificado de abajo. Dos CA pueden llamarse igual, pero sus claves nunca son iguales: el AKI desenmascara a las impostoras.'},
+{g:'QUIÉN LO FIRMÓ',k:'sigAlg',l:'Algoritmo de firma',v:c=>c.sigAlg,s:'Con qué matemática lo firmó el emisor.',x:'El cliente usa la clave pública del emisor y este algoritmo para verificar la firma. Si alguien cambia un solo byte del certificado, la firma deja de cuadrar.'},
+{g:'SU PROPIA CLAVE',k:'pub',l:'Clave pública',v:c=>c.pub,s:'La llave pública del dueño.',x:'Con la clave privada correspondiente, el dueño prueba que es él (en el handshake) o firma certificados (si es CA).'},
+{g:'SU PROPIA CLAVE',k:'ski',l:'SKI (huella de su clave)',v:c=>c.ski,m:'up',s:'La huella de su propia clave pública.',x:'El certificado que esté arriba debe llevar este mismo valor en su AKI.'},
+{g:'CUÁNDO VALE',k:'validity',l:'Vigencia',v:c=>fmt(c.nb)+' → '+fmt(c.na),s:'No antes de → No después de.',x:'Fuera de ese rango se rechaza, aunque sea por un día. En el juego, hoy es 15-11-2026.'},
+{g:'QUÉ PUEDE HACER',k:'ca',l:'CA (BasicConstraints)',v:c=>(c.ca?'TRUE':'FALSE')+(c.ca&&c.pathLen!==null?' · pathLen '+c.pathLen:''),s:'Si puede firmar otros certificados.',x:'La raíz y las intermedias tienen TRUE. La hoja del servidor siempre tiene FALSE. pathLen 0 significa que solo puede firmar hojas, no otras CA.'},
+{g:'QUÉ PUEDE HACER',k:'ku',l:'Uso de clave',v:c=>c.ku.join(', '),s:'Para qué se puede usar la clave.',x:'keyCertSign = firmar certificados (CA). digitalSignature = firmar el handshake TLS (servidor).'},
+{g:'QUÉ PUEDE HACER',k:'eku',l:'Uso extendido (EKU)',v:c=>c.eku.join(', ')||'(sin restricción)',s:'El propósito concreto.',x:'serverAuth = sirve para identificar un servidor web. Una hoja sin serverAuth no sirve para HTTPS.'},
+{g:'ESTADO',k:'serial',l:'Número de serie',v:c=>c.serial,s:'Identificador único dentro del emisor.',x:'Es lo que el emisor publica en OCSP o en la CRL cuando revoca un certificado.'},
+{g:'ESTADO',k:'ocsp',l:'Estado OCSP',v:c=>c.revoked?'revoked':'good',o:1,s:'Respuesta en vivo del emisor.',x:'good = vigente. revoked = anulado antes de vencer, por ejemplo por una clave robada.'}];
+const GLOSS={};FIELDS.forEach(f=>GLOSS[f.k]=f.x);
+const S={lv:0,rd:0,hp:5,xp:0,combo:0,first:true,hints:0,lost:0,firstOk:0,total:0,miss:[],slots:{},wrong:new Set(),hintOn:false,busy:false};
+const $=id=>document.getElementById(id);
+const fmt=d=>d.split('-').reverse().join('-');
+const L=()=>LEVELS[S.lv],R=()=>L().rounds[S.rd];
+const ROLES=['root','inter','leaf'];
+function roleName(r){const l5=L().l5;return r==='root'?(l5?'ALMACÉN':'RAÍZ'):r==='inter'?(l5?'CERT [1]':'INTERMEDIA'):(l5?'CERT [0]':'HOJA')}
+function toast(t,ms){const e=$('toast');e.innerHTML=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||3200)}
+function bump(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+function startRound(){S.slots={root:ROOT,inter:L().fixed.inter||null,leaf:null};S.first=true;S.hintOn=false;S.wrong=new Set();S.drop=null;render()}
+function render(){
+const done=LEVELS.slice(0,S.lv).reduce((a,l)=>a+l.rounds.length,0)+S.rd;
+$('prog').style.width=(done/LEVELS.reduce((a,l)=>a+l.rounds.length,0)*100)+'%';
+$('xp').textContent=S.xp;$('hp').textContent=S.hp;
+$('lvlName').textContent='NIVEL '+(S.lv+1)+' · '+L().name.toUpperCase();
+$('combo').textContent=S.combo>=2?'Racha x'+S.combo:'Ronda '+(S.rd+1)+' de '+L().rounds.length;
+const need=L().edit.map(r=>r==='leaf'?(L().l5?'la hoja':'el certificado hoja'):'la intermedia').join(' y ');
+$('prompt').innerHTML='Elige '+need+' para que un cliente confíe en <span class="mono">'+R().host+'</span>.'+(S.lv===0&&S.rd===0?' Toca un certificado para ver su ficha, y los bloques de la torre para comparar.':'');
+renderScene();renderTray();
+$('checkBtn').disabled=!L().edit.every(r=>S.slots[r]);
+}
+const GEO={root:{cy:206,w:80},inter:{cy:178,w:66},leaf:{cy:150,w:52}};
+function slab(r,st,extra){const g=GEO[r],cy=g.cy,w=g.w,h=28;const t=[175,cy-w/2],rr=[175+w,cy],b=[175,cy+w/2],l=[175-w,cy];const P=a=>a.map(p=>p.join(',')).join(' ');const d=p=>[p[0],p[1]+h];const seal=st==='s-empty'?'':`<ellipse class="seal" cx="175" cy="${cy}" rx="${w/4.4}" ry="${w/8.8}"/><path d="M${175-w/11} ${cy}l${w/22} ${w/36} ${w/9} -${w/14}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+return `<g class="slab ${st} ${extra||''}" data-role="${r}"><polygon class="fl" points="${P([l,b,d(b),d(l)])}"/><polygon class="fr" points="${P([b,rr,d(rr),d(b)])}"/><polygon class="ft" points="${P([t,rr,b,l])}"/>${seal}</g>`}
+function renderScene(states){
+states=states||{};
+const nextEmpty=L().edit.find(r=>!S.slots[r]);
+let svg='<svg width="350" height="292" viewBox="0 0 350 292" aria-hidden="true"><polygon points="175,160 315,230 175,300 35,230" fill="#F7F9FE" stroke="#E3EBFB" stroke-width="1.2"/>';
+let tags='';
+ROLES.forEach(r=>{const c=S.slots[r];let st=states[r]||(c?'s-fill':'s-empty');let ex=(L().edit.includes(r)?'edit ':'')+(r===nextEmpty&&!c?'next ':'')+(S.drop===r?'drop':'');svg+=slab(r,st,ex);
+const g=GEO[r];const lock=L().edit.includes(r)?'':'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#1E4FCC" stroke-width="3" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+if(r!=='root'&&c&&S.slots[r==='leaf'?'inter':'root'])tags+=`<div class="link" style="top:${g.cy+14}px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1E4FCC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Emisor·AKI ↓</div>`;
+tags+=`<div class="tag ${c?'':'empty'} ${st==='s-fail'?'fail':''}" data-role="${r}" style="top:${g.cy-12}px"><b>${lock}${roleName(r)}</b><span>${c?c.subject:'vacío'}</span></div>`});
+svg+='</svg>';
+$('scene').innerHTML=svg+tags+`<div class="hostpill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>${R().host}</div>`;
+S.drop=null;
+$('scene').querySelectorAll('.slab.s-fill').forEach(g=>g.addEventListener('click',()=>{if(S.busy)return;const r=g.dataset.role;inspect(S.slots[r],r)}));
+$('scene').querySelectorAll('.tag').forEach(t=>t.addEventListener('click',()=>{if(S.busy)return;const r=t.dataset.role;if(S.slots[r])inspect(S.slots[r],r)}));
+}
+function placed(c){return Object.values(S.slots).some(x=>x&&x.id===c.id)}
+function hlVal(c,f){if(f==='issuer')return 'Emisor: '+c.issuer;if(f==='validity')return fmt(c.nb)+' → '+fmt(c.na);if(f==='san')return 'SAN: '+(c.san.join(', ')||'(vacío)');if(f==='ca')return 'CA: '+(c.ca?'TRUE':'FALSE');if(f==='ocsp')return 'OCSP: '+(c.revoked?'revoked':'good');if(f==='aki')return 'AKI '+c.aki+' · SKI '+c.ski;return ''}
+function renderTray(){
+const t=$('tray');t.innerHTML='';
+R().tray.filter(c=>!placed(c)).forEach(c=>{const b=document.createElement('button');b.className='card'+(S.wrong.has(c.id)?' wrong':'');
+b.innerHTML=`<svg width="24" height="20" viewBox="0 0 26 22" aria-hidden="true"><polygon points="13,1 25,7 13,13 1,7" fill="#fff" stroke="#1E5EFF" stroke-width="1.3"/><polygon points="1,7 13,13 13,21 1,15" fill="#DCE6FF" stroke="#1E5EFF" stroke-width="1.3"/><polygon points="13,13 25,7 25,15 13,21" fill="#1E5EFF" stroke="#1E5EFF" stroke-width="1.3"/></svg><span class="cn">CN=${c.subject}</span><span class="r">Emisor: ${c.issuer}</span><span class="r">Vence: ${fmt(c.na)}</span>${S.hintOn?`<span class="hl">${hlVal(c,R().hint.f)}</span>`:''}${S.wrong.has(c.id)?'<span class="seen">FALLÓ</span>':''}`;
+b.addEventListener('click',()=>{if(!S.busy)inspect(c)});t.appendChild(b)});
+}
+function openSheet(html,cls){const s=$('sheet');s.className='sheet '+(cls||'');s.innerHTML=html;s.scrollTop=0;requestAnimationFrame(()=>{s.classList.add('on');$('veil').classList.add('on')})}
+function closeSheet(){$('sheet').classList.remove('on');$('veil').classList.remove('on')}
+function belowOf(role){return role==='leaf'?S.slots.inter:role==='inter'?S.slots.root:null}
+function cmpHTML(c,below,title){
+if(c.kind==='root'&&!below)return `<div class="cmp"><b>RAÍZ AUTOFIRMADA</b><p class="cx">Su Emisor es ella misma y su AKI es igual a su propio SKI. Nadie la firma: el cliente confía en ella porque viene instalada en su almacén de confianza.</p><div class="pair ok"><div><i>Emisor</i>${c.issuer}</div><span class="eq">=</span><div><i>Sujeto</i>${c.subject}</div></div><div class="pair ok"><div><i>AKI</i>${c.aki}</div><span class="eq">=</span><div><i>SKI</i>${c.ski}</div></div></div>`;
+if(!below)return `<div class="cmp"><b>${title}</b><p class="cx">Todavía no hay un certificado debajo para comparar.</p></div>`;
+const p=(a,av,b,bv)=>{const ok=av===bv;return `<div class="pair ${ok?'ok':'no'}"><div><i>${a}</i>${av}</div><span class="eq">${ok?'=':'≠'}</span><div><i>${b}</i>${bv}</div></div>`};
+const both=c.issuer===below.subject&&c.aki===below.ski;
+return `<div class="cmp"><b>${title}</b><p class="cx">Izquierda: este certificado. Derecha: <span class="mono">${below.subject}</span>, el que quedaría debajo. Estos dos pares tienen que ser idénticos.</p>${p('Emisor de este',c.issuer,'Sujeto del de abajo',below.subject)}${p('AKI de este',c.aki,'SKI del de abajo',below.ski)}<p class="cx">${both?'Los dos pares coinciden: el de abajo sí firmó a este. Falta revisar vigencia, nombre y permisos.':c.issuer===below.subject?'El nombre coincide pero la clave no: lo firmó otra CA que usa el mismo nombre.':'El Emisor no coincide: a este certificado lo firmó otra CA.'}</p></div>`}
+function inspect(c,role){
+const hf=S.hintOn?R().hint.f:null;const inTower=!!role;
+let groups='';let cur='';
+FIELDS.filter(f=>!f.o||L().ocsp).forEach(f=>{if(f.g!==cur){cur=f.g;groups+=`<span class="grp">${f.g}</span>`}
+const mk=f.m==='down'?'<span class="mk dn">↓ debe coincidir con el de abajo</span>':f.m==='up'?'<span class="mk up">↑ el de arriba apunta aquí</span>':'';
+groups+=`<button class="fd ${hf===f.k?'hint open':''}" data-k="${f.k}"><span class="k">${f.l}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8EA6D6" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="v ${f.k==='ocsp'&&c.revoked?'bad':''}">${f.v(c)}</span><span class="sh">${f.s}</span>${mk}<span class="x">${f.x}</span></button>`});
+let cmp='';
+if(inTower)cmp=cmpHTML(c,belowOf(role),'¿LO FIRMÓ EL DE ABAJO?');
+else L().edit.forEach(r=>{cmp+=cmpHTML(c,belowOf(r),'SI LO PONES COMO '+roleName(r))});
+const acts=inTower?(L().edit.includes(role)?`<button class="btn ghost" id="rm" style="flex:1">Quitar de la torre</button>`:''):L().edit.map(r=>`<button class="btn" data-r="${r}">Colocar como ${roleName(r).toLowerCase()}</button>`).join('');
+openSheet(`<div class="hrow"><svg width="44" height="40" viewBox="0 0 26 22" aria-hidden="true"><polygon points="13,1 25,7 13,13 1,7" fill="#fff" stroke="#1E5EFF" stroke-width="1.2"/><polygon points="1,7 13,13 13,21 1,15" fill="#DCE6FF" stroke="#1E5EFF" stroke-width="1.2"/><polygon points="13,13 25,7 25,15 13,21" fill="#1E5EFF" stroke="#1E5EFF" stroke-width="1.2"/></svg><div><span style="font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--b3)">${inTower?'EN LA TORRE · '+roleName(role):'CANDIDATO'}</span><h2 style="font-size:18px" class="mono">${c.subject}</h2></div></div>
+${cmp}
+<span class="grp" style="margin-top:16px">FICHA X.509 · TOCA UN CAMPO PARA SABER MÁS</span>
+<div class="fields">${groups}</div>
+<div class="place">${acts}<button class="btn ghost" id="cls" style="flex:1">Cerrar</button></div>`);
+$('sheet').querySelectorAll('.fd').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('open')));
+$('sheet').querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>{const r=b.dataset.r;S.slots[r]=c;S.drop=r;closeSheet();render();const rest=L().edit.find(x=>!S.slots[x]);toast(rest?'Colocado. Falta '+roleName(rest).toLowerCase()+'. Toca cualquier bloque de la torre para ver su certificado.':'Torre armada. Toca los bloques para comparar, o pulsa COMPROBAR.',2800)}));
+if($('rm'))$('rm').addEventListener('click',()=>{S.slots[role]=null;closeSheet();render();toast('Lo devolviste a la bandeja.',1600)});
+$('cls').addEventListener('click',closeSheet);
+}
+const ANAT=[
+{t:'Un certificado es un carnet digital',b:'Dice <b>quién es</b> su dueño (Sujeto y SAN), trae <b>su llave pública</b> y tiene <b>fecha de vencimiento</b>. Como un carnet, solo vale si lo emitió alguien en quien confías.',f:[['Sujeto','api.banco.cl',''],['SAN','api.banco.cl',''],['Clave pública','ECDSA P-256',''],['Vigencia','01-03-2026 → 01-03-2027','']]},
+{t:'Alguien de confianza lo firma',b:'El <b>Emisor</b> es quien lo firmó, y el <b>AKI</b> es la huella de la llave con que lo firmó. El cliente verifica esa firma con la llave pública del emisor: si alguien cambia un byte, la firma deja de cuadrar.',f:[['Emisor','Banco Issuing G2','a'],['AKI','3C:9D','b'],['Firma','ECDSA con SHA384','']]},
+{t:'Los certificados se encadenan',b:'Cada certificado apunta al de abajo. Lo que tiene que coincidir, siempre, son los pares del mismo color:',chain:1},
+{t:'Qué revisa el navegador',b:'Por cada eslabón, en este orden:<br>1. El Emisor y el AKI encajan con el de abajo.<br>2. La firma verifica.<br>3. Está vigente hoy.<br>4. El SAN cubre el dominio (solo la hoja).<br>5. Tiene permiso: CA:TRUE para firmar, serverAuth para la hoja.<br>6. No está revocado (OCSP).<br>Si falla uno solo, la cadena entera cae.'}];
+function chip(v,c){return `<span class="chip ${c}">${v}</span>`}
+function anatomy(i,after){
+const a=ANAT[i];let ill='';
+if(a.f)ill=`<div class="mini">${a.f.map(([k,v,c])=>`<div class="mr"><i>${k}</i>${c?chip(v,c):v}</div>`).join('')}</div>`;
+if(a.chain)ill=`<div class="chain"><div class="mini"><span class="ml">HOJA · api.banco.cl</span><div class="mr"><i>Emisor</i>${chip('Banco Issuing G2','a')}</div><div class="mr"><i>AKI</i>${chip('3C:9D','b')}</div></div><div class="arr">↓ firmada por</div><div class="mini"><span class="ml">INTERMEDIA</span><div class="mr"><i>Sujeto</i>${chip('Banco Issuing G2','a')}</div><div class="mr"><i>SKI</i>${chip('3C:9D','b')}</div><div class="mr"><i>Emisor</i>${chip('Banco Root CA','c')}</div><div class="mr"><i>AKI</i>${chip('7A:1F','d')}</div></div><div class="arr">↓ firmada por</div><div class="mini"><span class="ml">RAÍZ · EN EL ALMACÉN DEL CLIENTE</span><div class="mr"><i>Sujeto</i>${chip('Banco Root CA','c')}</div><div class="mr"><i>SKI</i>${chip('7A:1F','d')}</div></div></div>`;
+openSheet(`<span style="font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--b3)">ANATOMÍA DE UN CERTIFICADO · ${i+1} DE ${ANAT.length}</span><h2 style="margin-top:6px">${a.t}</h2><p>${a.b}</p>${ill}<div class="dots">${ANAT.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="place" style="flex-direction:row">${i>0?'<button class="btn ghost" id="ap">Atrás</button>':''}<button class="btn" id="an">${i<ANAT.length-1?'SIGUIENTE':(after?'EMPEZAR':'CERRAR')}</button></div>`,'good');
+if($('ap'))$('ap').addEventListener('click',()=>anatomy(i-1,after));
+$('an').addEventListener('click',()=>{if(i<ANAT.length-1)anatomy(i+1,after);else if(after)after();else closeSheet()});
+}
+function nameOk(host,san){return san.some(p=>{if(p.startsWith('*.')){const i=host.indexOf('.');return i>0&&host.slice(i+1)===p.slice(2)}return p===host})}
+function validity(c){return TODAY<c.nb?'notyet':TODAY>c.na?'expired':null}
+function checks(){
+const s=S.slots,lf=s.leaf,it=s.inter,rt=s.root,host=R().host,out=[];
+const add=(who,lab,ok,err,role)=>{out.push({who,lab,ok,err,role});return ok};
+if(lf.kind!=='leaf'){add(roleName('leaf'),'Es un certificado final (CA:FALSE)',false,{code:'leafRole',c:lf},'leaf');return out}
+if(it.kind==='root'){add(roleName('inter'),'Es una intermedia, no la raíz',false,{code:'rootSent',c:it},'inter');return out}
+if(it.kind==='leaf'){add(roleName('inter'),'Puede firmar certificados (CA:TRUE)',false,{code:'ca',c:it},'inter');return out}
+if(!add('HOJA','Emisor = Sujeto de la intermedia',lf.issuer===it.subject,{code:'issuer',c:lf,below:it},'leaf'))return out;
+if(!add('HOJA','Firma verificada (AKI = SKI)',lf.aki===it.ski,{code:'signature',c:lf,below:it},'leaf'))return out;
+const v=validity(lf);if(!add('HOJA','Vigente hoy',!v,{code:v,c:lf},'leaf'))return out;
+if(!nameOk(host,lf.san)){const wc=lf.san.find(p=>p.startsWith('*.')&&host.endsWith(p.slice(1)));const code=wc?'wildcard':(lf.subject===host?'cnOnly':'name');add('HOJA','El SAN cubre '+host,false,{code,c:lf,wc},'leaf');return out}
+add('HOJA','El SAN cubre '+host,true,null,'leaf');
+if(L().ocsp&&!add('HOJA','OCSP responde good',!lf.revoked,{code:'revoked',c:lf},'leaf'))return out;
+if(!add('INTERMEDIA','Firmada por la raíz de confianza',it.issuer===rt.subject&&it.aki===rt.ski,{code:it.issuer===rt.subject?'signature':'issuer',c:it,below:rt},'inter'))return out;
+const v2=validity(it);if(!add('INTERMEDIA','Vigente hoy',!v2,{code:v2,c:it},'inter'))return out;
+if(!add('INTERMEDIA','Puede firmar (CA:TRUE)',it.ca,{code:'ca',c:it},'inter'))return out;
+if(L().ocsp&&!add('INTERMEDIA','OCSP responde good',!it.revoked,{code:'revoked',c:it},'inter'))return out;
+add('RAÍZ','Está en el almacén del cliente',true,null,'root');
+return out}
+function errInfo(e){const c=e.c,host=R().host;const m={
+issuer:['Emisor no encontrado','unable to get local issuer certificate',`El Emisor de <b>${c.subject}</b> dice "${c.issuer}", pero el eslabón de abajo se llama "${e.below?e.below.subject:''}". Sin ese nombre exacto, el cliente no puede construir la cadena.`,'issuer'],
+signature:['La firma no verifica','certificate signature failure',`El AKI de <b>${c.subject}</b> (${c.aki}) dice qué clave lo firmó, y no coincide con el SKI del emisor (${e.below?e.below.ski:''}). Mismo nombre, otra clave: puede ser una CA impostora.`,'signature'],
+expired:['Certificado vencido','certificate has expired',`<b>${c.subject}</b> venció el ${fmt(c.na)}. Hoy es 15-11-2026. Vencido, aunque sea por un día, se rechaza.`,'validity'],
+notyet:['Todavía no es válido','certificate is not yet valid',`<b>${c.subject}</b> empieza a valer el ${fmt(c.nb)}. Antes de esa fecha, el cliente lo rechaza.`,'validity'],
+name:['El nombre no coincide','hostname mismatch',`Buscas <b>${host}</b>, pero el SAN solo cubre: ${c.san.join(', ')}. Revisa letras cambiadas o dominios que terminan en otra cosa.`,'name'],
+cnOnly:['El CN no cuenta','hostname mismatch',`El CN dice ${c.subject}, pero los navegadores ignoran el CN y solo miran el SAN, que cubre: ${c.san.join(', ')}.`,'name'],
+wildcard:['El comodín no alcanza','hostname mismatch',`<b>${e.wc}</b> cubre un solo nivel antes de ${e.wc?e.wc.slice(2):''}. ${host} tiene más niveles, así que no queda cubierto.`,'wildcard'],
+ca:['No es una CA','invalid CA certificate',`<b>${c.subject}</b> tiene CA:FALSE. Un certificado que no es CA no puede firmar a otros, aunque su nombre diga "Issuing".`,'ca'],
+revoked:['Certificado revocado','certificate revoked',`El OCSP responde "revoked" para <b>${c.subject}</b>. Fue anulado antes de vencer, por ejemplo porque su clave se comprometió.`,'revoked'],
+rootSent:['La raíz no se envía','self-signed certificate in chain',`Pusiste la raíz donde va la intermedia. La raíz ya vive en el almacén del cliente: el servidor envía la hoja y la intermedia, y el cliente completa el resto.`,'rootSent'],
+leafRole:['Eso no es una hoja','unsuitable certificate purpose',`<b>${c.subject}</b> es una CA (CA:TRUE). En ${roleName('leaf').toLowerCase()} va el certificado del servidor: CA:FALSE y el dominio en el SAN.`,'leafRole']}[e.code];return{title:m[0],code:m[1],text:m[2],concept:m[3]}}
+const ICOK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
+const ICX='<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+function check(){
+if(S.busy)return;S.busy=true;const res=checks();const fail=res.find(x=>!x.ok);
+openSheet('<div class="hrow"><div class="badge"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div><div><h2>El cliente valida la cadena</h2><span style="font-size:12px;color:var(--mut);font-weight:600">Igual que un navegador, paso a paso</span></div></div><div class="checks" id="cks"></div><div id="after"></div>');
+let i=0;const st={};
+const step=()=>{if(i>0){const p=res[i-1];st[p.role]=p.ok?'s-ok':'s-fail'}if(i<res.length){st[res[i].role]=st[res[i].role]==='s-fail'?'s-fail':'s-check'}renderScene(Object.assign({},st));
+if(i>0){const p=res[i-1];$('cks').insertAdjacentHTML('beforeend',`<div class="ck ${p.ok?'':'x'}"><span class="ic">${p.ok?ICOK:ICX}</span><span class="who">${p.who}</span><span>${p.lab}</span></div>`)}
+if(i<res.length){i++;setTimeout(step,520)}else finish(fail)};
+step();
+}
+function finish(fail){
+S.total+=S.first?1:0;
+if(!fail){
+let gain=10;if(S.first){S.combo++;S.firstOk++;gain+=Math.min(S.combo-1,4)*5}else S.combo=0;S.xp+=gain;bump('xpS');
+$('sheet').className='sheet on good';
+$('sheet').querySelector('h2').textContent='¡Cadena válida!';
+$('after').innerHTML=`<p style="font-weight:700;color:var(--b2)">+${gain} XP${S.combo>=2?' · racha x'+S.combo:''}</p><div class="learn"><b>POR QUÉ FUNCIONA</b>${R().why}</div><div class="place"><button class="btn" id="nx">CONTINUAR</button></div>`;
+$('nx').addEventListener('click',next);
+}else{
+const e=errInfo(fail.err);S.hp--;S.lost++;S.combo=0;S.first=false;bump('hpS');$('hp').textContent=S.hp;
+if(!S.miss.includes(e.concept))S.miss.push(e.concept);
+S.wrong.add(fail.err.c.id);
+$('sheet').className='sheet on bad';
+$('sheet').querySelector('h2').textContent=e.title;
+$('sheet').querySelector('.badge').innerHTML=ICX.replace('width="10" height="10"','width="20" height="20"');
+$('after').innerHTML=`<span class="code">${e.code}</span><p>${e.text}</p><div class="learn"><b>APRENDE</b>${REVIEW[e.concept].e}</div><p style="font-weight:700;color:var(--o)">-1 vida</p><div class="place"><button class="btn orange" id="rt">${S.hp>0?'REINTENTAR':'VER RESUMEN'}</button></div>`;
+$('rt').addEventListener('click',()=>{closeSheet();S.busy=false;if(S.hp<=0){review(0,false);return}const r=fail.role;if(L().edit.includes(r))S.slots[r]=null;else L().edit.forEach(x=>S.slots[x]=null);render();toast('Inspecciona de nuevo. El certificado que falló quedó marcado.',2600)});
+}}
+function next(){closeSheet();S.busy=false;S.rd++;if(S.rd>=L().rounds.length){S.rd=0;S.lv++;if(S.lv>=LEVELS.length){review(0,true);return}intro();return}startRound()}
+function intro(){
+startRound();
+openSheet(`<div class="big"><svg class="pop" width="110" height="100" viewBox="0 0 110 100" aria-hidden="true"><polygon points="55,58 95,78 55,98 15,78" fill="#F2F6FD" stroke="#E3EBFB"/><polygon points="25,66 55,81 55,95 25,80" fill="#DCE6FF" stroke="#1E5EFF" stroke-width="1.4"/><polygon points="55,81 85,66 85,80 55,95" fill="#1E5EFF" stroke="#1E5EFF" stroke-width="1.4"/><polygon points="55,51 85,66 55,81 25,66" fill="#fff" stroke="#1E5EFF" stroke-width="1.4"/><polygon points="32,52 55,63.5 55,77 32,65.5" fill="#DCE6FF" stroke="#1E5EFF" stroke-width="1.4"/><polygon points="55,63.5 78,52 78,65.5 55,77" fill="#1E5EFF" stroke="#1E5EFF" stroke-width="1.4"/><polygon points="55,40.5 78,52 55,63.5 32,52" fill="#fff" stroke="#1E5EFF" stroke-width="1.4"/><polygon points="38,38 55,46.5 55,60 38,51.5" fill="rgba(234,240,255,.6)" stroke="#1E5EFF" stroke-width="1.4" stroke-dasharray="4 3"/><polygon points="55,46.5 72,38 72,51.5 55,60" fill="rgba(234,240,255,.6)" stroke="#1E5EFF" stroke-width="1.4" stroke-dasharray="4 3"/><polygon points="55,29.5 72,38 55,46.5 38,38" fill="rgba(234,240,255,.6)" stroke="#1E5EFF" stroke-width="1.4" stroke-dasharray="4 3"/></svg><span style="font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--b3)">NIVEL ${S.lv+1} DE ${LEVELS.length} · REGLA NUEVA</span><h2>${L().name}</h2></div><div class="learn" style="font-size:14px">${L().rule}</div><div class="place"><button class="btn" id="go">ENTENDIDO</button></div>`,'good');
+$('go').addEventListener('click',closeSheet);
+}
+function review(i,won){
+if(i>=S.miss.length){end(won);return}
+const k=S.miss[i],q=REVIEW[k];
+openSheet(`<span style="font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--b3)">REPASO ${i+1} DE ${S.miss.length} · LO QUE FALLASTE</span><h2 style="margin-top:6px">${q.q}</h2><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}</div><div id="rv"></div>`);
+$('sheet').querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const j=+b.dataset.j;$('sheet').querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add(j===q.a?'ok':'no');if(j!==q.a)$('sheet').querySelector(`[data-j="${q.a}"]`).classList.add('ok');else{S.xp+=5;$('xp').textContent=S.xp}
+$('rv').innerHTML=`<div class="learn"><b>${j===q.a?'CORRECTO · +5 XP':'LA RESPUESTA ES OTRA'}</b>${q.e}</div><div class="place"><button class="btn" id="rn">SIGUIENTE</button></div>`;$('rn').addEventListener('click',()=>review(i+1,won))}));
+}
+function end(won){
+const acc=S.total?Math.round(S.firstOk/S.total*100):0;const stars=!won?0:(S.lost===0&&S.hints===0?3:S.lost<=2?2:1);
+const star=on=>`<svg class="pop" width="44" height="44" viewBox="0 0 24 24" fill="${on?'#1E5EFF':'#E3EBFB'}" aria-hidden="true"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>`;
+openSheet(`<div class="big"><div class="stars">${star(stars>0)}${star(stars>1)}${star(stars>2)}</div><h2>${won?'¡Dominaste la cadena de confianza!':'Te quedaste sin vidas'}</h2><p style="margin:0;color:var(--mut)">${won?'Ya sabes validar emisor, firma, vigencia, nombre, CA, revocación y qué envía el servidor.':'Repasaste lo que fallaste. Vuelve a intentarlo: cada error ya te enseñó una regla.'}</p></div><div class="stats"><div class="st"><span>XP</span><b>${S.xp}</b></div><div class="st"><span>PRECISIÓN</span><b>${acc}%</b></div><div class="st"><span>PISTAS</span><b>${S.hints}</b></div></div>${S.miss.length?`<div class="learn"><b>CONCEPTOS A REFORZAR</b>${S.miss.map(k=>REVIEW[k].e).join('<br>')}</div>`:''}<div class="place"><button class="btn" id="back">VOLVER A LA RUTA</button><button class="btn ghost" id="again" style="flex:1">Jugar de nuevo</button></div>`,won?'good':'bad');
+try{if(won)localStorage.setItem('protocolab_game',JSON.stringify({done:true,stars,xp:S.xp}))}catch(e){}
+$('back').addEventListener('click',()=>{location.href='index.html'});
+$('again').addEventListener('click',reset);
+}
+function reset(){closeSheet();Object.assign(S,{lv:0,rd:0,hp:5,xp:0,combo:0,hints:0,lost:0,firstOk:0,total:0,miss:[],busy:false});closeSheet();intro()}
+$('checkBtn').addEventListener('click',check);
+$('hintBtn').addEventListener('click',()=>{if(S.busy)return;if(!S.hintOn){S.hintOn=true;S.hints++;S.xp=Math.max(0,S.xp-5);renderTray();$('xp').textContent=S.xp}toast('<b>Pista (-5 XP):</b> '+R().hint.t,5000)});
+$('restart').addEventListener('click',()=>{location.href='index.html'});
+$('anat').addEventListener('click',()=>{if(!S.busy)anatomy(0)});
+$('veil').addEventListener('click',()=>{if(!S.busy&&!$('sheet').querySelector('#go,#nx,#rt,#rn,#again,#an,.opt'))closeSheet()});
+anatomy(0,intro);
+</script>
+</body>
+</html>

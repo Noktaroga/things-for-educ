@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Protocolab</string>
+    <string name="title_activity_main">Protocolab</string>
+    <string name="package_name">cl.noktaroga.protocolab</string>
+    <string name="custom_url_scheme">cl.noktaroga.protocolab</string>
+</resources>
