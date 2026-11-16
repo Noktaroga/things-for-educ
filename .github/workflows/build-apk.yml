@@ -1,4 +1,4 @@
-name: Protocolab APK
+﻿name: Protocolab APK
 
 on:
   push:
@@ -28,8 +28,6 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
-
       - run: npm ci
 
       - run: npx cap sync android
@@ -50,7 +48,6 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: protocolab-latest
-          name: Protocolab (última versión)
+          name: Protocolab
           prerelease: true
           files: protocolab/Protocolab.apk
-          body: APK de Protocolab compilado automáticamente desde la carpeta protocolab/.
