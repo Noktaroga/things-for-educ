@@ -1,0 +1,174 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Evidencia laboratorio TLS 1.3 + PQC</title><style>
+@page { size: A4 portrait; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 12mm; background: #1c1a18; color: #ede6d6; font-family: 'DejaVu Sans Mono', monospace; font-size: 9.4px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html { background: #1c1a18; }
+.ph { display: flex; justify-content: space-between; color: #a8a091; font-size: 8.5px; letter-spacing: .12em; border-bottom: 1px solid #3a3631; padding-bottom: 3px; }
+.ph .code { color: #ff6b1f; }
+h1 { font-family: 'DejaVu Sans Condensed','DejaVu Sans',sans-serif; font-weight: 800; font-size: 28px; margin: 8px 0 2px; }
+.sub { color: #a8a091; margin-bottom: 8px; }
+.tgs { display: grid; grid-template-columns: 1fr 1.3fr 2fr 1.3fr; gap: 6px; margin-bottom: 6px; }
+.tg { background: #262320; border: 1px solid #3a3631; padding: 5px 7px; line-height: 1.35; }
+.k { color: #ff6b1f; font-weight: 700; letter-spacing: .1em; font-size: 8.3px; text-transform: uppercase; margin-bottom: 2px; }
+.q { border-left: 3px solid #ff6b1f; background: #262320; padding: 5px 8px; margin: 6px 0 10px; }
+.pb { page-break-before: always; margin-top: 24mm !important; }
+.it { border: 1px solid #3a3631; background: #141210; margin-bottom: 8px; page-break-inside: avoid; position: relative; }
+.it::before { content: ""; position: absolute; top: -1px; left: -1px; width: 12px; height: 12px; border-top: 3px solid #ff6b1f; border-left: 3px solid #ff6b1f; }
+.ih { display: flex; align-items: baseline; gap: 10px; background: #262320; padding: 5px 9px; }
+.ih .code { color: #ff6b1f; font-size: 8px; letter-spacing: .1em; }
+.ih b { font-size: 12.5px; }
+.ih .st { margin-left: auto; color: #1c1a18; background: #ede6d6; padding: 1px 6px; font-weight: 700; font-size: 8.3px; }
+.it.warn .ih .st { background: #ff6b1f; }
+.c2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; padding: 6px 9px 2px; }
+ol, ul { margin: 0; padding-left: 15px; line-height: 1.42; }
+li::marker { color: #ff6b1f; }
+.lk { padding: 4px 9px 7px; line-height: 1.5; }
+.lk .k { display: inline; margin-right: 6px; }
+.lk a { color: #ff6b1f; display: block; word-break: break-all; }
+.muted { color: #a8a091; }
+.foot { color: #a8a091; font-size: 8px; border-top: 1px solid #3a3631; padding-top: 3px; margin-top: 4px; letter-spacing: .08em; }
+
+.env { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0 8px; }
+.env div { background: #262320; border: 1px solid #3a3631; padding: 5px 7px; line-height: 1.35; }
+.nt { padding: 5px 9px 3px; line-height: 1.4; }
+.nt .k { display: inline; margin-right: 6px; }
+.rs { padding-bottom: 7px; }
+.term { margin: 4px 9px; background: #0d0c0b; border: 1px solid #3a3631; }
+.tb { display: flex; align-items: center; gap: 4px; padding: 3px 6px; background: #262320; border-bottom: 1px solid #3a3631; color: #a8a091; font-size: 7.5px; letter-spacing: .1em; }
+.tb i { width: 6px; height: 6px; border-radius: 50%; background: #3a3631; display: inline-block; }
+.tb i:first-child { background: #ff6b1f; }
+.tb span { margin-left: 6px; }
+.cmd { color: #ff6b1f; padding: 4px 7px 0; font-size: 8.2px; word-break: break-all; }
+pre { margin: 0; padding: 2px 7px 5px; color: #ede6d6; font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6px; line-height: 1.38; white-space: pre-wrap; word-break: break-all; }
+.h { color: #1c1a18; background: #ff6b1f; padding: 0 2px; font-weight: 700; }
+table { width: 100%; border-collapse: collapse; margin: 4px 0 8px; }
+th, td { border: 1px solid #3a3631; padding: 4px 6px; text-align: left; }
+th { background: #262320; color: #ff6b1f; font-size: 8.2px; letter-spacing: .08em; }
+td.ok { color: #ff6b1f; font-weight: 700; }
+@media screen { body { max-width: 1180px; margin: 0 auto !important; zoom: 1.12; } }
+</style></head><body>
+<div class="ph"><span class="code">BADGE ID: LT-86-TLS-PQC-LAB</span><span>EVIDENCIA DE LABORATORIO · v4 · 2026-12-07</span></div>
+<h1>LABORATORIO TLS 1.3 + PQC: EVIDENCIA</h1>
+<div class="sub">Prueba de concepto fuera del banco. Las capturas son la salida real de los comandos ejecutados el 2026-12-07.</div>
+<div class="env"><div><div class="k">Dónde</div>Equipo de pruebas aislado (Linux Ubuntu 24.04). Fuera de la red y de los sistemas del banco.</div><div><div class="k">Servidores</div>nginx 1.28 local en 127.0.0.1, puertos 8441 (antes) y 8460 (después).</div><div><div class="k">Certificados</div>PKI ficticia creada para la prueba: &#x27;Banco Ficticio&#x27;, dominio demo.local.</div><div><div class="k">Herramientas</div>sslyze, openssl-3.5 / openssl-1.1.1 (mismo binario, dos versiones de librería), Java 21, .NET 8.0.34, Node.js 18 / 20 / 22 / 24.</div></div>
+<div class="q"><span class="k">ALCANCE:</span> no se probó ningún sistema del banco. El objetivo fue comprobar en un entorno controlado qué necesita un servidor para negociar PQC y si los clientes antiguos se ven afectados.</div>
+<div class="k">RESUMEN: SERVIDOR CON LA CONFIGURACIÓN OBJETIVO (PUERTO 8460)</div>
+<table><tr><th>CLIENTE</th><th>VERSIÓN</th><th>GRUPO NEGOCIADO</th><th>PQC</th></tr><tr><td>OpenSSL 3.5</td><td>TLS 1.3</td><td>X25519MLKEM768</td><td class="ok">Sí</td></tr><tr><td>OpenSSL 1.1.1</td><td>TLS 1.3</td><td>X25519</td><td class="">No, pero conecta</td></tr><tr><td>Cliente forzado a TLS 1.2</td><td>TLS 1.2</td><td>X25519 (ECDHE)</td><td class="">No, pero conecta</td></tr><tr><td>.NET 8.0.34 en Linux con OpenSSL 3.0</td><td>TLS 1.3</td><td>X25519</td><td class="">No, pero conecta</td></tr><tr><td>.NET 8.0.34 en Linux con OpenSSL 3.5</td><td>TLS 1.3</td><td>X25519MLKEM768</td><td class="ok">Sí</td></tr><tr><td>Node.js 18.20.8 / 20.20.2 (también forzados)</td><td>TLS 1.3</td><td>X25519</td><td class="">No soportado · conecta</td></tr><tr><td>Node.js 22.23.5 / 24.22.3</td><td>TLS 1.3</td><td>X25519MLKEM768</td><td class="ok">Sí</td></tr><tr><td>Java 21 (también forzado a PQC)</td><td>TLS 1.3</td><td>X25519</td><td class="">No soportado · conecta</td></tr></table>
+<div class="q"><span class="k">CONCLUSIONES:</span> 1) La condición es la versión de la librería: con OpenSSL 1.1.1 la configuración no carga. 2) Con OpenSSL 3.5 basta cambiar la configuración. 3) Los clientes sin PQC siguen conectando con intercambio clásico. 4) .NET en Linux obtiene PQC solo con actualizar OpenSSL. 5) Node trae su propio OpenSSL: 18 y 20 no soportan PQC; 22 y 24 sí. 6) Java 21 no soporta PQC ni forzándolo; requiere JDK 27. 7) El log del servidor permite medir la adopción.</div>
+<div class="it"><div class="ih"><span class="code">EV-01</span><b>VERSIONES DE LIBRERÍA Y SERVIDOR</b></div>
+<div class="nt"><span class="k">QUÉ MUESTRA</span> Dos versiones de la misma librería y del mismo servidor, para comparar.</div>
+<div class="term"><div class="tb"><i></i><i></i><i></i><span>terminal · laboratorio aislado</span></div><div class="cmd">$ openssl-3.5 version</div><pre>OpenSSL 3.5.4 30 Sep 2025 (Library: OpenSSL 3.5.4 30 Sep 2025)</pre><div class="cmd">$ openssl-1.1.1 version</div><pre>OpenSSL 1.1.1w  11 Sep 2023</pre><div class="cmd">$ nginx-pqc -V 2&gt;&amp;1 | grep -E &#x27;nginx version|built with&#x27;</div><pre>nginx version: nginx/1.28.0
+built with OpenSSL 3.5.4 30 Sep 2025</pre><div class="cmd">$ nginx-legacy -V 2&gt;&amp;1 | grep -E &#x27;nginx version|built with&#x27;</div><pre>nginx version: nginx/1.28.0
+built with OpenSSL 1.1.1w  11 Sep 2023</pre><div class="cmd">$ java -version 2&gt;&amp;1 | grep -i version</div><pre>openjdk version &quot;21.0.13.1&quot; 2026-11-17</pre></div>
+<div class="nt rs"><span class="k">RESULTADO</span> nginx 1.28 compilado una vez con OpenSSL 3.5 y otra con OpenSSL 1.1.1.</div></div><div class="it"><div class="ih"><span class="code">EV-02</span><b>CONFIGURACIÓN OBJETIVO APLICADA (E3, PUERTO 8460)</b></div>
+<div class="nt"><span class="k">QUÉ MUESTRA</span> Las líneas que se cambian en el servidor.</div>
+<div class="term"><div class="tb"><i></i><i></i><i></i><span>terminal · laboratorio aislado</span></div><div class="cmd">$ grep -E &#x27;listen|ssl_protocols|ssl_ciphers|Ciphersuites|ssl_ecdh_curve|log_format&#x27; conf/E3_objetivo.conf</div><pre>    log_format tls &#x27;$remote_addr $ssl_protocol $ssl_cipher $ssl_curve &quot;$request&quot; $status&#x27;;
+        listen 127.0.0.1:8460 ssl;
+        ssl_protocols TLSv1.2 <span class="h">TLSv1.3</span>;
+        ssl_ciphers ECDHE-RSA-AES256-GCM-SHA384:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-RSA-AES128-GCM-SHA256;
+        ssl_conf_command Ciphersuites TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256;
+        ssl_ecdh_curve <span class="h">X25519MLKEM768</span>:X25519:secp256r1;</pre></div>
+<div class="nt rs"><span class="k">RESULTADO</span> TLS 1.2 + 1.3, cipher suites solo ECDHE-GCM/ChaCha20 y el grupo híbrido X25519MLKEM768 primero.</div></div><div class="it"><div class="ih"><span class="code">EV-03</span><b>LIBRERÍA NUEVA ACEPTA LA CONFIGURACIÓN; LIBRERÍA ANTIGUA NO</b></div>
+<div class="nt"><span class="k">QUÉ MUESTRA</span> La misma configuración en las dos librerías.</div>
+<div class="term"><div class="tb"><i></i><i></i><i></i><span>terminal · laboratorio aislado</span></div><div class="cmd">$ nginx-pqc -t -p run/E3_objetivo -c $PWD/conf/E3_objetivo.conf</div><pre>nginx: the configuration file /home/claude/lab/pqc-lab/conf/E3_objetivo.conf syntax is ok
+nginx: configuration file /home/claude/lab/pqc-lab/conf/E3_objetivo.conf <span class="h">test is successful</span></pre><div class="cmd">$ nginx-legacy -t -p run/E3_falla_libreria_antigua -c $PWD/conf/E3_falla_libreria_antigua.conf</div><pre>nginx: <span class="h">[emerg] SSL_CTX_set1_curves_list(&quot;<span class="h">X25519MLKEM768</span>:X25519:secp256r1&quot;) <span class="h">failed</span></span>
+nginx: configuration file /home/claude/lab/pqc-lab/conf/E3_falla_libreria_antigua.conf test <span class="h">failed</span></pre></div>
+<div class="nt rs"><span class="k">RESULTADO</span> Con OpenSSL 3.5 la configuración es válida. Con 1.1.1 falla al cargar el grupo: primero hay que actualizar la librería.</div></div><div class="it"><div class="ih"><span class="code">EV-04</span><b>ANTES: SERVIDOR LEGADO (E1, TLS 1.2, OPENSSL 1.1.1)</b></div>
+<div class="nt"><span class="k">QUÉ MUESTRA</span> Escaneo con sslyze del servidor antes del cambio.</div>
+<div class="term"><div class="tb"><i></i><i></i><i></i><span>terminal · laboratorio aislado</span></div><div class="cmd">$ python3 -m sslyze 127.0.0.1:8441 --tlsv1_2 --tlsv1_3 --supported_groups 2&gt;&amp;1 | sed -n &#x27;/SCAN RESULTS/,$p&#x27; | grep -vE &#x27;^ *$&#x27; | sed &#x27;/SCANS COMPLETED/,$d&#x27;</div><pre> SCAN RESULTS FOR 127.0.0.1:8441 - 127.0.0.1
+ -------------------------------------------
+ * TLS 1.2 Cipher Suites:
+     Attempted to connect using 157 cipher suites.
+     The server accepted the following 12 cipher suites:
+        TLS_RSA_WITH_AES_256_GCM_SHA384                   256                      
+        TLS_RSA_WITH_AES_256_CBC_SHA256                   256                      
+        TLS_RSA_WITH_AES_256_CBC_SHA                      256                      
+        TLS_RSA_WITH_AES_128_GCM_SHA256                   128                      
+        TLS_RSA_WITH_AES_128_CBC_SHA256                   128                      
+        TLS_RSA_WITH_AES_128_CBC_SHA                      128                      
+        TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384             256       ECDH: x25519 (253 bits)
+        TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384             256       ECDH: x25519 (253 bits)
+        TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA                256       ECDH: x25519 (253 bits)
+        TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256             128       ECDH: x25519 (253 bits)
+        TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256             128       ECDH: x25519 (253 bits)
+        TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA                128       ECDH: x25519 (253 bits)
+     The group of cipher suites supported by the server has the following properties:
+       Forward Secrecy                    OK - Supported
+       Legacy RC4 Algorithm               OK - Not Supported
+ * TLS 1.3 Cipher Suites:
+     Attempted to connect using 5 cipher suites; the server rejected all cipher suites.
+ * Supported Groups:
+       Post-Quantum Key Exchange:         <span class="h">VULNERABLE</span> - TLS 1.3 is not supported but Post-Quantum/hybrid key exchange requires TLS 1.3. Server is NOT protected against &#x27;harvest now, decrypt later&#x27; attacks.
+       Elliptic Curve Key Exchange:       OK - The server supports at least one Elliptic Curve group.
+       Supported Elliptic Curve groups:   secp256r1, secp384r1, secp521r1, x25519, x448
+       Rejected Elliptic Curve groups:    brainpoolP256r1, brainpoolP384r1, brainpoolP512r1, secp160k1, secp160r1, secp160r2, secp192k1, secp192r1, secp224k1, secp224r1, secp256k1, sect163k1, sect163r1, sect163r2, sect193r1, sect193r2, sect233k1, sect233r1, sect239k1, sect283k1, sect283r1, sect409k1, sect409r1, sect571k1, sect571r1
+       Supported Finite Field DH groups:  None
+       Rejected Finite Field DH groups:   ffdhe2048, ffdhe3072, ffdhe4096, ffdhe6144, ffdhe8192</pre></div>
+<div class="nt rs"><span class="k">RESULTADO</span> Solo TLS 1.2, acepta intercambio RSA y modos CBC. sslyze lo marca VULNERABLE a &#x27;harvest now, decrypt later&#x27;.</div></div><div class="it"><div class="ih"><span class="code">EV-05</span><b>DESPUÉS: SERVIDOR OBJETIVO (E3, TLS 1.2 + 1.3 + PQC)</b></div>
+<div class="nt"><span class="k">QUÉ MUESTRA</span> Escaneo con sslyze del servidor después del cambio.</div>
+<div class="term"><div class="tb"><i></i><i></i><i></i><span>terminal · laboratorio aislado</span></div><div class="cmd">$ python3 -m sslyze 127.0.0.1:8460 --tlsv1_2 --tlsv1_3 --supported_groups 2&gt;&amp;1 | sed -n &#x27;/SCAN RESULTS/,$p&#x27; | grep -vE &#x27;^ *$&#x27; | sed &#x27;/SCANS COMPLETED/,$d&#x27;</div><pre> SCAN RESULTS FOR 127.0.0.1:8460 - 127.0.0.1
+ -------------------------------------------
+ * TLS 1.2 Cipher Suites:
+     Attempted to connect using 157 cipher suites.
+     The server accepted the following 3 cipher suites:
+        TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256       256       ECDH: x25519 (253 bits)
+        TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384             256       ECDH: x25519 (253 bits)
+        TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256             128       ECDH: x25519 (253 bits)
+     The group of cipher suites supported by the server has the following properties:
+       Forward Secrecy                    OK - Supported
+       Legacy RC4 Algorithm               OK - Not Supported
+ * TLS 1.3 Cipher Suites:
+     Attempted to connect using 5 cipher suites.
+     The server accepted the following 3 cipher suites:
+        TLS_CHACHA20_POLY1305_SHA256                      256                      
+        TLS_AES_256_GCM_SHA384                            256                      
+        TLS_AES_128_GCM_SHA256                            128                      
+ * Supported Groups:
+       Post-Quantum Key Exchange:         <span class="h">OK - Server supports at least one Post-Quantum/hybrid key exchange group. It is protected against &#x27;harvest now, decrypt later&#x27; attacks.</span>
+       Supported Post-Quantum groups:     <span class="h">X25519MLKEM768</span>
+       Rejected Post-Quantum groups:      MLKEM1024, MLKEM512, MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, curveSM2MLKEM768
+       Elliptic Curve Key Exchange:       OK - The server supports at least one Elliptic Curve group.
+       Supported Elliptic Curve groups:   secp256r1, x25519
+       Rejected Elliptic Curve groups:    brainpoolP256r1, brainpoolP256r1tls13, brainpoolP384r1, brainpoolP384r1tls13, brainpoolP512r1, brainpoolP512r1tls13, curveSM2, secp160k1, secp160r1, secp160r2, secp192k1, secp192r1, secp224k1, secp224r1, secp256k1, secp384r1, secp521r1, sect163k1, sect163r1, sect163r2, sect193r1, sect193r2, sect233k1, sect233r1, sect239k1, sect283k1, sect283r1, sect409k1, sect409r1, sect571k1, sect571r1, x448
+       Supported Finite Field DH groups:  None
+       Rejected Finite Field DH groups:   ffdhe2048, ffdhe3072, ffdhe4096, ffdhe6144, ffdhe8192</pre></div>
+<div class="nt rs"><span class="k">RESULTADO</span> TLS 1.2 con 3 suites, TLS 1.3 con 3 suites y grupo X25519MLKEM768 soportado. sslyze lo marca OK.</div></div><div class="it"><div class="ih"><span class="code">EV-06</span><b>CLIENTE MODERNO NEGOCIA EL GRUPO HÍBRIDO</b></div>
+<div class="nt"><span class="k">QUÉ MUESTRA</span> Conexión con un cliente actual.</div>
+<div class="term"><div class="tb"><i></i><i></i><i></i><span>terminal · laboratorio aislado</span></div><div class="cmd">$ openssl-3.5 s_client -connect 127.0.0.1:8460 -CAfile pki/root.crt -brief &lt;/dev/null 2&gt;&amp;1 | grep -E &#x27;Protocol|Ciphersuite|group|Verification&#x27;</div><pre>Protocol version: <span class="h">TLSv1.3</span>
+Ciphersuite: TLS_AES_256_GCM_SHA384
+<span class="h">Verification: OK</span>
+Negotiated TLS1.3 group: <span class="h">X25519MLKEM768</span></pre></div>
+<div class="nt rs"><span class="k">RESULTADO</span> Negocia TLS 1.3 con el grupo híbrido X25519MLKEM768.</div></div><div class="it"><div class="ih"><span class="code">EV-07</span><b>CLIENTES ANTIGUOS SIGUEN CONECTANDO (SIN PQC)</b></div>
+<div class="nt"><span class="k">QUÉ MUESTRA</span> Conexión con clientes que no soportan PQC.</div>
+<div class="term"><div class="tb"><i></i><i></i><i></i><span>terminal · laboratorio aislado</span></div><div class="cmd">$ openssl-1.1.1 s_client -connect 127.0.0.1:8460 -CAfile pki/root.crt -brief &lt;/dev/null 2&gt;&amp;1 | grep -E &#x27;Protocol|Ciphersuite|Server Temp Key|Verification&#x27;</div><pre>Protocol version: <span class="h">TLSv1.3</span>
+Ciphersuite: TLS_AES_256_GCM_SHA384
+<span class="h">Verification: OK</span>
+Server Temp Key: X25519, 253 bits</pre><div class="cmd">$ openssl-3.5 s_client -connect 127.0.0.1:8460 -CAfile pki/root.crt -tls1_2 -brief &lt;/dev/null 2&gt;&amp;1 | grep -E &#x27;Protocol|Ciphersuite|Server Temp Key|Verification&#x27;</div><pre>Protocol version: TLSv1.2
+Ciphersuite: ECDHE-RSA-AES256-GCM-SHA384
+<span class="h">Verification: OK</span></pre><div class="cmd">$ java -cp clients JavaClient 127.0.0.1 8460 pki/root.crt 2&gt;&amp;1 | tail -1</div><pre><span class="h">TLSv1.3</span> TLS_AES_256_GCM_SHA384</pre></div>
+<div class="nt rs"><span class="k">RESULTADO</span> OpenSSL 1.1.1, un cliente forzado a TLS 1.2 y Java 21 conectan sin error, con intercambio clásico.</div></div><div class="it"><div class="ih"><span class="code">EV-08</span><b>REGISTRO DEL SERVIDOR: GRUPO NEGOCIADO POR CONEXIÓN</b></div>
+<div class="nt"><span class="k">QUÉ MUESTRA</span> Lo que queda registrado en el servidor por cada conexión.</div>
+<div class="term"><div class="tb"><i></i><i></i><i></i><span>terminal · laboratorio aislado</span></div><div class="cmd">$ : &gt; run/E3_objetivo/logs/tls.log</div><div class="cmd">$ printf &#x27;GET /cliente-openssl-3.5 HTTP/1.0\r\n\r\n&#x27; | openssl-3.5 s_client -connect 127.0.0.1:8460 -CAfile pki/root.crt -quiet -ign_eof &gt;/dev/null 2&gt;&amp;1; echo listo</div><pre>listo</pre><div class="cmd">$ printf &#x27;GET /cliente-openssl-1.1.1 HTTP/1.0\r\n\r\n&#x27; | openssl-1.1.1 s_client -connect 127.0.0.1:8460 -CAfile pki/root.crt -quiet -ign_eof &gt;/dev/null 2&gt;&amp;1; echo listo</div><pre>listo</pre><div class="cmd">$ printf &#x27;GET /cliente-tls12 HTTP/1.0\r\n\r\n&#x27; | openssl-3.5 s_client -connect 127.0.0.1:8460 -CAfile pki/root.crt -tls1_2 -quiet -ign_eof &gt;/dev/null 2&gt;&amp;1; echo listo</div><pre>listo</pre><div class="cmd">$ cat run/E3_objetivo/logs/tls.log</div><pre>127.0.0.1 <span class="h">TLSv1.3</span> TLS_AES_256_GCM_SHA384 <span class="h">X25519MLKEM768</span> &quot;GET /cliente-openssl-3.5 HTTP/1.0&quot; 200
+127.0.0.1 <span class="h">TLSv1.3</span> TLS_AES_256_GCM_SHA384 X25519 &quot;GET /cliente-openssl-1.1.1 HTTP/1.0&quot; 200
+127.0.0.1 TLSv1.2 ECDHE-RSA-AES256-GCM-SHA384 X25519 &quot;GET /cliente-tls12 HTTP/1.0&quot; 200</pre></div>
+<div class="nt rs"><span class="k">RESULTADO</span> El log muestra el grupo negociado: sirve para medir cuántos clientes ya usan PQC.</div></div><div class="it"><div class="ih"><span class="code">EV-09</span><b>JAVA 21: INTENTO FORZADO DE PQC</b></div>
+<div class="nt"><span class="k">QUÉ MUESTRA</span> Intento de obligar a Java 21 a usar el grupo híbrido.</div>
+<div class="term"><div class="tb"><i></i><i></i><i></i><span>terminal · laboratorio aislado</span></div><div class="cmd">$ java -version 2&gt;&amp;1 | grep -i version</div><pre>openjdk version &quot;21.0.13.1&quot; 2026-11-17</pre><div class="cmd">$ java -Djdk.tls.namedGroups=X25519MLKEM768 -cp clients JavaClient 127.0.0.1 8460 pki/root.crt 2&gt;&amp;1 | grep -E &#x27;IllegalArgumentException|FALLA|TLSv&#x27;</div><pre>Caused by: java.lang.IllegalArgumentException: System property jdk.tls.namedGroups(<span class="h">X25519MLKEM768</span>) <span class="h">contains no supported named groups</span></pre><div class="cmd">$ java -Djdk.tls.namedGroups=X25519MLKEM768,x25519 -cp clients JavaClient 127.0.0.1 8460 pki/root.crt 2&gt;&amp;1 | tail -1</div><pre><span class="h">TLSv1.3</span> TLS_AES_256_GCM_SHA384</pre><div class="cmd">$ tail -n 1 run/E3_objetivo/logs/tls.log</div><pre>127.0.0.1 <span class="h">TLSv1.3</span> TLS_AES_256_GCM_SHA384 X25519 &quot;GET /java HTTP/1.0&quot; 200</pre></div>
+<div class="nt rs"><span class="k">RESULTADO</span> Con solo X25519MLKEM768, Java no arranca: no reconoce el grupo. Con X25519 de respaldo conecta, pero el servidor registra X25519. Java 21 no puede negociar PQC; llega con JDK 27 (JEP 527).</div></div><div class="it"><div class="ih"><span class="code">EV-10</span><b>.NET 8 EN LINUX: DEPENDE DEL OPENSSL DEL SISTEMA</b></div>
+<div class="nt"><span class="k">QUÉ MUESTRA</span> .NET 8 (runtime 8.0.34) en Linux contra el mismo servidor, cambiando solo la librería del sistema.</div>
+<div class="term"><div class="tb"><i></i><i></i><i></i><span>terminal · laboratorio aislado</span></div><div class="cmd">$ dotnet --list-runtimes | grep NETCore</div><pre>Microsoft.NETCore.App 8.0.34 [/usr/lib/dotnet/shared/Microsoft.NETCore.App]</pre><div class="cmd">$ openssl version</div><pre>OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)</pre><div class="cmd">$ dotnet clients/dotnet/bin/DotnetClient.dll 127.0.0.1 8460 pki/root.crt &amp;&amp; tail -n 1 run/E3_objetivo/logs/tls.log</div><pre>Tls13 TLS_AES_256_GCM_SHA384
+127.0.0.1 <span class="h">TLSv1.3</span> TLS_AES_256_GCM_SHA384 X25519 &quot;GET /dotnet HTTP/1.0&quot; 200</pre><div class="cmd">$ LD_LIBRARY_PATH=/opt/openssl-3.5/lib dotnet clients/dotnet/bin/DotnetClient.dll 127.0.0.1 8460 pki/root.crt &amp;&amp; tail -n 1 run/E3_objetivo/logs/tls.log</div><pre>Tls13 TLS_AES_256_GCM_SHA384
+127.0.0.1 <span class="h">TLSv1.3</span> TLS_AES_256_GCM_SHA384 <span class="h">X25519MLKEM768</span> &quot;GET /dotnet HTTP/1.0&quot; 200</pre></div>
+<div class="nt rs"><span class="k">RESULTADO</span> Con el OpenSSL del sistema (3.0) negocia X25519. Con OpenSSL 3.5, el mismo programa sin recompilar negocia X25519MLKEM768. En Linux, .NET hereda PQC del sistema; en Windows depende de Schannel (ver IIS).</div></div><div class="it"><div class="ih"><span class="code">EV-11</span><b>NODE.JS 18, 20, 22 Y 24: TRAEN SU PROPIO OPENSSL</b></div>
+<div class="nt"><span class="k">QUÉ MUESTRA</span> Node.js 18, 20, 22 y 24 contra el mismo servidor, y Node 18/20 forzados a usar el grupo híbrido.</div>
+<div class="term"><div class="tb"><i></i><i></i><i></i><span>terminal · laboratorio aislado</span></div><div class="cmd">$ for n in node18-lab node20-lab node22 node24; do /opt/$n/bin/node clients/node_client.js 127.0.0.1 8460 pki/root.crt; tail -n 1 run/E3_objetivo/logs/tls.log; done</div><pre>v18.20.8 openssl 3.0.16 | <span class="h">TLSv1.3</span> TLS_AES_256_GCM_SHA384 | authorized=true
+127.0.0.1 <span class="h">TLSv1.3</span> TLS_AES_256_GCM_SHA384 X25519 &quot;GET /node-v18.20.8 HTTP/1.0&quot; 200
+v20.20.2 openssl 3.0.19 | <span class="h">TLSv1.3</span> TLS_AES_256_GCM_SHA384 | authorized=true
+127.0.0.1 <span class="h">TLSv1.3</span> TLS_AES_256_GCM_SHA384 X25519 &quot;GET /node-v20.20.2 HTTP/1.0&quot; 200
+v22.23.5 openssl 3.5.9 | <span class="h">TLSv1.3</span> TLS_AES_256_GCM_SHA384 | authorized=true
+127.0.0.1 <span class="h">TLSv1.3</span> TLS_AES_256_GCM_SHA384 <span class="h">X25519MLKEM768</span> &quot;GET /node-v22.23.5 HTTP/1.0&quot; 200
+v24.22.3 openssl 3.5.9 | <span class="h">TLSv1.3</span> TLS_AES_256_GCM_SHA384 | authorized=true
+127.0.0.1 <span class="h">TLSv1.3</span> TLS_AES_256_GCM_SHA384 <span class="h">X25519MLKEM768</span> &quot;GET /node-v24.22.3 HTTP/1.0&quot; 200</pre><div class="cmd">$ GRUPOS=X25519MLKEM768 /opt/node20-lab/bin/node clients/node_client.js 127.0.0.1 8460 pki/root.crt 2&gt;&amp;1 | grep -E &#x27;^Error&#x27;</div><pre>Error: Failed to set ECDH curve</pre><div class="cmd">$ GRUPOS=X25519MLKEM768 /opt/node18-lab/bin/node clients/node_client.js 127.0.0.1 8460 pki/root.crt 2&gt;&amp;1 | grep -E &#x27;^Error&#x27;</div><pre>Error: Failed to set ECDH curve</pre></div>
+<div class="nt rs"><span class="k">RESULTADO</span> Node trae su OpenSSL dentro del binario. 18 y 20 traen OpenSSL 3.0: conectan sin PQC y, forzados, fallan al cargar el grupo. 22 (esta versión) y 24 traen OpenSSL 3.5 y negocian X25519MLKEM768 sin configurar nada.</div></div>
+<div class="foot">Entorno de laboratorio con datos ficticios. Los resultados validan el comportamiento de la librería y del servidor; cada equipo del banco debe verificarse en su propia versión.</div>
+</body></html>
