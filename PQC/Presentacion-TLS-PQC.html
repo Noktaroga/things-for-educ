@@ -1,0 +1,148 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Migración TLS a PQC</title><style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #141210; scroll-snap-type: y mandatory; }
+body { font-family: 'Consolas','DejaVu Sans Mono','Courier New',monospace; color: #ede6d6; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.s { width: 1280px; height: 720px; margin: 24px auto; background: #1c1a18; position: relative; overflow: hidden; scroll-snap-align: center; padding: 56px 72px; border: 1px solid #3a3631; page-break-after: always; break-after: page; }
+.s::before { content: ""; position: absolute; top: 18px; left: 18px; width: 22px; height: 22px; border-top: 4px solid #ff6b1f; border-left: 4px solid #ff6b1f; }
+.s::after { content: ""; position: absolute; bottom: 18px; right: 18px; width: 22px; height: 22px; border-bottom: 4px solid #ff6b1f; border-right: 4px solid #ff6b1f; }
+.hd { display: flex; justify-content: space-between; color: #a8a091; font-size: 13px; letter-spacing: .16em; border-bottom: 1px solid #3a3631; padding-bottom: 8px; margin-bottom: 30px; }
+.hd b { color: #ff6b1f; font-weight: 700; }
+h1 { font-family: 'Arial Black','Arial','DejaVu Sans',sans-serif; font-weight: 900; font-size: 46px; line-height: 1.05; letter-spacing: -.01em; margin-bottom: 26px; text-transform: uppercase; }
+h1 em { font-style: normal; color: #ff6b1f; }
+p, li { font-size: 21px; line-height: 1.45; }
+.dim { color: #a8a091; }
+.em { color: #ff6b1f; }
+.k { color: #ff6b1f; font-size: 13px; letter-spacing: .16em; font-weight: 700; text-transform: uppercase; margin-bottom: 8px; }
+.box { background: #262320; border: 1px solid #3a3631; padding: 18px 22px; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+ul { list-style: none; }
+ul li { padding-left: 22px; position: relative; margin-bottom: 6px; }
+ul li::before { content: ""; position: absolute; left: 0; top: 11px; width: 9px; height: 9px; background: #ff6b1f; }
+table { width: 100%; border-collapse: collapse; font-size: 18px; }
+td span { white-space: nowrap; }
+td, th { border-bottom: 1px solid #3a3631; padding: 9px 12px; text-align: left; }
+th { color: #ff6b1f; font-size: 13px; letter-spacing: .14em; }
+.yes { color: #1c1a18; background: #ff6b1f; font-weight: 700; padding: 2px 10px; }
+.no { color: #ede6d6; border: 1px solid #a8a091; padding: 1px 9px; }
+.big { font-family: 'Arial Black','Arial',sans-serif; font-size: 110px; line-height: .9; color: #ff6b1f; }
+.num { position: absolute; bottom: 26px; left: 72px; color: #a8a091; font-size: 12px; letter-spacing: .16em; }
+.nav { position: fixed; right: 14px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; }
+.nav a { display: block; width: 26px; height: 26px; line-height: 26px; text-align: center; background: #262320; color: #a8a091; text-decoration: none; font-size: 11px; border: 1px solid #3a3631; }
+.nav a:hover { color: #1c1a18; background: #ff6b1f; }
+@media print { .s { margin: 0; border: 0; } html { background: #1c1a18; } .nav { display: none !important; } }
+.s:last-of-type { page-break-after: auto; break-after: auto; }
+svg text { font-family: 'Consolas','DejaVu Sans Mono',monospace; }
+</style></head><body><section class="s" id="s1"><div class="hd"><span><b>LT-86 · TLS-PQC</b> · CONTEXTO</span><span>01 / 08</span></div>
+<h1>Migración de TLS<br>a criptografía <em>post-cuántica</em></h1>
+<div class="g2" style="margin-top:40px">
+<div>
+<div class="k">El riesgo</div>
+<p>El tráfico TLS que alguien graba hoy se puede guardar.</p>
+<p style="margin-top:10px">Cuando exista un computador cuántico capaz, ese tráfico se podrá descifrar.</p>
+<p class="dim" style="margin-top:16px">Se conoce como <span class="em">harvest now, decrypt later</span>.</p>
+</div>
+<svg viewBox="0 0 520 260" width="560" height="280">
+<line x1="20" y1="150" x2="500" y2="150" stroke="#3a3631" stroke-width="3"/>
+<rect x="40" y="110" width="150" height="80" fill="#262320" stroke="#ff6b1f" stroke-width="2"/>
+<text x="115" y="145" fill="#ede6d6" font-size="18" text-anchor="middle">HOY</text>
+<text x="115" y="170" fill="#a8a091" font-size="14" text-anchor="middle">se graba</text>
+<rect x="330" y="110" width="150" height="80" fill="#ff6b1f"/>
+<text x="405" y="145" fill="#1c1a18" font-size="18" text-anchor="middle" font-weight="700">FUTURO</text>
+<text x="405" y="170" fill="#1c1a18" font-size="14" text-anchor="middle">se descifra</text>
+<path d="M195 150 L320 150" stroke="#ff6b1f" stroke-width="3" stroke-dasharray="8 6"/>
+<polygon points="320,142 332,150 320,158" fill="#ff6b1f"/>
+<text x="260" y="130" fill="#a8a091" font-size="13" text-anchor="middle">almacenado</text>
+</svg>
+</div>
+<div class="num">MIGRACIÓN TLS · PQC · 2026-12-07</div></section><section class="s" id="s2"><div class="hd"><span><b>LT-86 · TLS-PQC</b> · QUÉ CAMBIA</span><span>02 / 08</span></div>
+<h1>Qué cambia en TLS<br>y qué <em>no</em> cambia</h1>
+<svg viewBox="0 0 1140 170" width="1136" height="170"><rect x="20" y="40" width="250" height="90" fill="#262320" stroke="#3a3631"/><text x="145" y="92" fill="#ede6d6" font-size="17" text-anchor="middle" font-weight="400">Negociación</text><polygon points="275,78 292,85 275,92" fill="#a8a091"/><rect x="300" y="40" width="250" height="90" fill="#ff6b1f" stroke="#3a3631"/><text x="425" y="92" fill="#1c1a18" font-size="17" text-anchor="middle" font-weight="700">Intercambio de claves</text><polygon points="555,78 572,85 555,92" fill="#a8a091"/><rect x="580" y="40" width="250" height="90" fill="#262320" stroke="#3a3631"/><text x="705" y="92" fill="#ede6d6" font-size="17" text-anchor="middle" font-weight="400">Autenticación</text><polygon points="835,78 852,85 835,92" fill="#a8a091"/><rect x="860" y="40" width="250" height="90" fill="#262320" stroke="#3a3631"/><text x="985" y="92" fill="#ede6d6" font-size="17" text-anchor="middle" font-weight="400">Cifrado</text>
+<text x="145" y="160" fill="#ff6b1f" font-size="15">ANTES: X25519</text>
+<text x="425" y="160" fill="#ff6b1f" font-size="15" font-weight="700">AHORA: X25519MLKEM768</text>
+</svg>
+<div class="g2" style="margin-top:26px">
+<div class="box"><div class="k">Cambia</div><p>Solo el intercambio de claves.</p><p>Solo existe en <span class="em">TLS 1.3</span>.</p></div>
+<div class="box"><div class="k">No cambia por ahora</div><p>Certificados, PKI, HSM y firmas.</p><p class="dim">Es otra etapa.</p></div>
+</div>
+<div class="num">MIGRACIÓN TLS · PQC · 2026-12-07</div></section><section class="s" id="s3"><div class="hd"><span><b>LT-86 · TLS-PQC</b> · OBJETIVO</span><span>03 / 08</span></div>
+<h1>Qué debe tener <em>cada equipo</em><br>que termina TLS</h1>
+<div class="g2">
+<div class="box">
+<div class="k">Configuración objetivo</div>
+<ul>
+<li>TLS 1.3 habilitado</li>
+<li>Grupo <span class="em">X25519MLKEM768</span> primero, X25519 de respaldo</li>
+<li>TLS 1.2 solo con ECDHE + AES-GCM / ChaCha20</li>
+<li>TLS 1.0 y 1.1 apagados</li>
+</ul>
+<div class="k" style="margin-top:16px">Cómo se mide</div>
+<p style="font-size:18px">sslyze: grupo PQC soportado<br>Log del equipo: grupo negociado</p>
+</div>
+<div class="box">
+<div class="k">Antes de activar</div>
+<ul style="font-size:18px">
+<li style="font-size:18px">Librería que soporte el grupo híbrido</li>
+<li style="font-size:18px">Cipher suites de 1.3 y de 1.2 por separado</li>
+<li style="font-size:18px">Llave del certificado compatible con RSA-PSS (HSM)</li>
+<li style="font-size:18px">Firewalls e IPS que acepten un ClientHello más grande</li>
+<li style="font-size:18px">Saber qué librería usan los clientes</li>
+<li style="font-size:18px">Logs con el grupo negociado</li>
+<li style="font-size:18px">Rollback y ventana</li>
+</ul>
+</div>
+</div>
+<div class="num">MIGRACIÓN TLS · PQC · 2026-12-07</div></section><section class="s" id="s4"><div class="hd"><span><b>LT-86 · TLS-PQC</b> · DÓNDE</span><span>04 / 08</span></div>
+<h1>Dónde se termina TLS<br>y <em>quién</em> lo configura</h1>
+<svg viewBox="0 0 1140 150" width="1136" height="150"><rect x="10" y="30" width="200" height="80" fill="#141210" stroke="#3a3631" stroke-width="2"/><text x="110" y="76" fill="#ede6d6" font-size="15" text-anchor="middle">Cliente</text><line x1="210" y1="70" x2="238" y2="70" stroke="#a8a091" stroke-width="2"/><text x="224" y="22" fill="#a8a091" font-size="12" text-anchor="middle">TLS</text><rect x="238" y="30" width="200" height="80" fill="#262320" stroke="#ede6d6" stroke-width="2"/><text x="338" y="76" fill="#ede6d6" font-size="15" text-anchor="middle">Imperva</text><text x="338" y="135" fill="#ede6d6" font-size="13" text-anchor="middle">GRUPO A</text><line x1="438" y1="70" x2="466" y2="70" stroke="#a8a091" stroke-width="2"/><text x="452" y="22" fill="#a8a091" font-size="12" text-anchor="middle">TLS</text><rect x="466" y="30" width="200" height="80" fill="#262320" stroke="#ede6d6" stroke-width="2"/><text x="566" y="76" fill="#ede6d6" font-size="15" text-anchor="middle">ALB / NLB · F5</text><text x="566" y="135" fill="#ede6d6" font-size="13" text-anchor="middle">GRUPO A</text><line x1="666" y1="70" x2="694" y2="70" stroke="#a8a091" stroke-width="2"/><text x="680" y="22" fill="#a8a091" font-size="12" text-anchor="middle">TLS</text><rect x="694" y="30" width="200" height="80" fill="#262320" stroke="#ff6b1f" stroke-width="2"/><text x="794" y="76" fill="#ede6d6" font-size="15" text-anchor="middle">Ingress · nginx</text><text x="794" y="135" fill="#ff6b1f" font-size="13" text-anchor="middle">GRUPO B</text><line x1="894" y1="70" x2="922" y2="70" stroke="#a8a091" stroke-width="2"/><text x="908" y="22" fill="#a8a091" font-size="12" text-anchor="middle">TLS</text><rect x="922" y="30" width="200" height="80" fill="#262320" stroke="#ff6b1f" stroke-width="2"/><text x="1022" y="76" fill="#ede6d6" font-size="15" text-anchor="middle">Aplicación</text><text x="1022" y="135" fill="#ff6b1f" font-size="13" text-anchor="middle">GRUPO B</text></svg>
+<div class="g2" style="margin-top:18px">
+<div class="box"><div class="k" style="color:#ede6d6">Grupo A · owner o proveedor</div><p style="font-size:19px">AWS ALB/NLB · API Gateway · Imperva · F5 · DataPower · API Connect · IBM i · AIX · HP-UX</p></div>
+<div class="box" style="border-color:#ff6b1f"><div class="k">Grupo B · lo configuramos nosotros</div><p style="font-size:19px">nginx · Ingress en EKS · IIS · JBoss · WebSphere · Linux · Windows · imágenes</p></div>
+</div>
+<p class="dim" style="margin-top:18px;font-size:19px">Regla: si la versión lo soporta, se configura. Si no, se actualiza. Si no hay documentación, se investiga.</p>
+<div class="num">MIGRACIÓN TLS · PQC · 2026-12-07</div></section><section class="s" id="s5"><div class="hd"><span><b>LT-86 · TLS-PQC</b> · LABORATORIO</span><span>05 / 08</span></div>
+<h1>Lo que <em>probamos</em></h1>
+<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:30px">
+<div>
+<div class="k">Servidor nginx con la configuración objetivo · clientes</div>
+<table><tr><th>CLIENTE</th><th>NEGOCIA PQC</th></tr><tr><td>OpenSSL 3.5</td><td><span class="yes">Sí</span></td></tr><tr><td>OpenSSL 1.1.1 · cliente TLS 1.2</td><td><span class="no">No · conecta</span></td></tr><tr><td>.NET 8 en Linux</td><td><span class="yes">Sí, con OpenSSL 3.5</span></td></tr><tr><td>Node 18 · 20</td><td><span class="no">No · conecta</span></td></tr><tr><td>Node 22 · 24</td><td><span class="yes">Sí</span></td></tr><tr><td>Java 21</td><td><span class="no">No · llega con JDK 27</span></td></tr></table>
+</div>
+<div>
+<div class="box" style="border-color:#ff6b1f"><div class="k">Resultado</div>
+<p>La versión de la librería decide todo.</p>
+<p style="margin-top:10px">Ningún cliente se cayó.</p></div>
+<div class="box" style="margin-top:16px"><div class="k">Entorno</div>
+<p style="font-size:17px">Laboratorio aislado, fuera del banco. PKI ficticia.</p>
+<p style="font-size:17px;margin-top:8px" class="dim">No probado: IIS, JBoss, WebSphere, EKS, imágenes, HSM y firewalls.</p></div>
+</div>
+</div>
+<div class="num">MIGRACIÓN TLS · PQC · 2026-12-07</div></section><section class="s" id="s6"><div class="hd"><span><b>LT-86 · TLS-PQC</b> · DOCUMENTOS</span><span>06 / 08</span></div>
+<h1>Lo que <em>documentamos</em></h1>
+<div class="g3">
+<div class="box"><div class="big">1</div><div class="k" style="margin-top:14px">Por fabricante</div><p style="font-size:18px">Equipos del grupo A. Pasos y documentación oficial de cada uno.</p><p class="dim" style="font-size:17px;margin-top:10px">Para preguntar a cada owner.</p></div>
+<div class="box"><div class="big">2</div><div class="k" style="margin-top:14px">Lo configuramos nosotros</div><p style="font-size:18px">Equipos del grupo B, sistema operativo, EKS e imágenes.</p><p class="dim" style="font-size:17px;margin-top:10px">Para empezar sin esperar a nadie.</p></div>
+<div class="box"><div class="big">3</div><div class="k" style="margin-top:14px">Evidencia de laboratorio</div><p style="font-size:18px">Salida real de cada prueba: antes, después y clientes.</p><p class="dim" style="font-size:17px;margin-top:10px">Para respaldar lo que proponemos.</p></div>
+</div>
+<div class="num">MIGRACIÓN TLS · PQC · 2026-12-07</div></section><section class="s" id="s7"><div class="hd"><span><b>LT-86 · TLS-PQC</b> · PILOTO</span><span>07 / 08</span></div>
+<h1>Cómo lo <em>llevamos</em> a AWS</h1>
+<div class="g2">
+<div class="box"><div class="k">Inventario · PQC Readiness Scanner</div>
+<p style="font-size:19px">Solución publicada por AWS, basada en AWS Config. Revisa los ALB, NLB y API Gateway y marca cuáles no tienen PQC.</p>
+<p style="font-size:17px;margin-top:10px" class="dim">No cubre equipos fuera de AWS. La despliega el equipo cloud.</p></div>
+<div class="box" style="border-color:#ff6b1f"><div class="k">Piloto · ALB gitlab-stage</div>
+<ul style="margin-top:4px">
+<li style="font-size:18px">No es producción y tiene clientes reales</li>
+<li style="font-size:18px">Cambio: política Res-PQ en el listener</li>
+<li style="font-size:18px">Medición: sslyze y campo tls_keyexchange del log</li>
+<li style="font-size:18px">Rollback: volver a la política anterior</li>
+</ul></div>
+</div>
+<div class="num">MIGRACIÓN TLS · PQC · 2026-12-07</div></section><section class="s" id="s8"><div class="hd"><span><b>LT-86 · TLS-PQC</b> · PRÓXIMOS PASOS</span><span>08 / 08</span></div>
+<h1>Próximos <em>pasos</em></h1>
+<div class="g3">
+<div class="box"><div class="big">1</div><div class="k" style="margin-top:14px">Laboratorio</div><p style="font-size:18px">IIS, JBoss, WebSphere, EKS e imágenes.</p></div>
+<div class="box"><div class="big">2</div><div class="k" style="margin-top:14px">Owners</div><p style="font-size:18px">¿Su versión soporta TLS 1.3 con X25519MLKEM768?</p></div>
+<div class="box"><div class="big">3</div><div class="k" style="margin-top:14px">AWS</div><p style="font-size:18px">Desplegar PQC Readiness Scanner (AWS Config) y ejecutar el piloto en gitlab-stage.</p></div>
+</div>
+<div class="num">MIGRACIÓN TLS · PQC · 2026-12-07</div></section><nav class="nav"><a href="#s1">1</a><a href="#s2">2</a><a href="#s3">3</a><a href="#s4">4</a><a href="#s5">5</a><a href="#s6">6</a><a href="#s7">7</a><a href="#s8">8</a></nav></body></html>
