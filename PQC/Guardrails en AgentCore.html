@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardrails en AgentCore</title>
+<meta name="claude:search" content="Presentación ejecutiva en una página con seis láminas a pantalla completa y un anexo: riesgo y dónde actúa el guardrail, protección en capas con guardrail de organización y de aplicación, cuestionario de alta por gerencia, ambientes Dev QA Prod, matriz de costos con fórmula enlazada a la documentación de AWS, y modelo de cobro y decisión. Azul marino, crema y naranjo, con iconos, animaciones y modo presentador con speech.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+:root{--navy:#0F1B2D;--ink:#14213D;--cream:#F4F2EC;--card:#FBFBF8;--or:#E8662A;--or2:#C2410C;--or3:#F08A4B;--blue:#1F5FA8;--mut:#4A5568;--soft:#BFD0E0;--line:#CFC9BC;--p2:#16253B;--p3:#2F4A6E}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+body{margin:0;background:var(--navy);color:var(--cream);font:15px/1.45 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif;margin:0;line-height:1.08}
+h2{font-size:clamp(24px,1.6vw + 2vh,40px);font-weight:700;max-width:30ch}
+h3{font-size:clamp(15px,.8vw + .7vh,18px);line-height:1.2}
+p{margin:0}
+section{height:100vh;height:100dvh;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;padding:clamp(64px,8.5vh,80px) max(20px,calc((100vw - 1240px)/2)) clamp(16px,3vh,32px);display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.4vh,24px)}
+.dk{background:var(--navy);color:var(--cream)}
+.lt{background:var(--cream);color:var(--ink)}
+.kick{font-size:13px;font-weight:600;color:var(--or2)}
+.dk .kick{color:var(--or3)}
+.hd{display:flex;flex-direction:column;gap:8px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.chip{display:inline-block;padding:2px 9px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip.g{background:var(--or);color:var(--ink)}
+.chip.p{background:var(--blue);color:var(--cream)}
+.chip.o{border:2px dashed currentColor;padding:0 7px}
+.chip.aws{background:var(--ink);color:var(--cream)}
+.dk .chip.aws{background:var(--cream);color:var(--ink)}
+.chip.prop{border:2px solid var(--or2);color:var(--or2);padding:0 7px}
+.dk .chip.prop{border-color:var(--or3);color:var(--or3)}
+svg.i{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.q{font-size:12.5px;color:var(--mut)}
+.dk .q{color:var(--soft)}
+.q a,a.ref{color:var(--or2);text-decoration:underline;text-underline-offset:2px}
+.dk .q a,.dk a.ref{color:var(--or3)}
+.q i{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:12px}
+sup a{font-size:11px;font-weight:700;text-decoration:none;padding:0 3px;color:var(--or3);border:1px solid currentColor;border-radius:4px;margin-left:2px}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:2px solid var(--or);background:none;color:inherit;font:600 14px Inter,sans-serif;cursor:pointer}
+.btn[aria-pressed=true],.btn.fill{background:var(--or);color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--or3);outline-offset:2px}
+section:not(.on) .anim,section:not(.on) .anim *{animation-play-state:paused!important}
+@media (max-width:760px),(max-height:560px){html{scroll-snap-type:y proximity}section{height:auto;min-height:100dvh;overflow:visible}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:fixed;inset:0 0 auto 0;z-index:10;display:flex;align-items:center;gap:10px;padding:8px max(20px,calc((100vw - 1240px)/2));background:color-mix(in srgb,var(--navy) 90%,transparent);backdrop-filter:blur(8px);color:var(--cream)}
+nav b{font-family:'Space Grotesk',sans-serif;font-size:15px;margin-right:auto}
+.dots{display:flex}
+.dots button{width:34px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
+.dots button span{width:11px;height:11px;border-radius:50%;border:2px solid var(--soft);transition:.2s}
+.dots button[aria-current=true] span{background:var(--or);border-color:var(--or);transform:scale(1.25)}
+#speech{position:fixed;left:50%;bottom:12px;transform:translate(-50%,150%);width:min(980px,calc(100vw - 24px));max-height:42vh;overflow:auto;z-index:11;background:var(--card);color:var(--ink);border-radius:14px;padding:16px 20px;box-shadow:0 20px 60px rgba(0,0,0,.45);transition:transform .35s}
+#speech.on{transform:translate(-50%,0)}
+#speech h3{font-size:13px;color:var(--or2);margin-bottom:6px}
+#speech p{font-size:16px;line-height:1.6}
+dialog{border:0;border-radius:16px;padding:0;width:min(900px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--cream);color:var(--ink)}
+dialog::backdrop{background:rgba(8,14,24,.7)}
+.dlg{padding:20px clamp(16px,3vw,28px) 24px;display:flex;flex-direction:column;gap:14px;overflow:auto;max-height:calc(100dvh - 24px)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.x{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);cursor:pointer;font:600 20px Inter,sans-serif;color:var(--ink)}
+</style>
+<nav>
+<b>Guardrails en AgentCore</b>
+<div class="dots" id="dots"></div>
+<button class="btn" id="sbtn" aria-pressed="false" title="Tecla S">Speech</button>
+</nav>
+<div id="speech" aria-live="polite"><h3 id="sh"></h3><p id="st"></p></div>
+
+<style>
+.r1{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rk{display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:12px;background:var(--p2)}
+.rk svg{color:var(--or3)}
+.rk p{font-size:13px;color:var(--soft)}
+.fl{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:stretch;padding-bottom:30px}
+.n{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:var(--p2);border:2px solid var(--p3);min-height:clamp(96px,15vh,130px)}
+.n p{font-size:12.5px;color:var(--soft)}
+.n.g{background:var(--or);border-color:var(--or);color:var(--ink);animation:pulse 7s infinite}
+.n.g p{color:var(--ink)}
+.n.o{border-style:dashed;background:transparent}
+.n.m{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.n.m p{color:var(--mut)}
+.tr{position:absolute;left:0;right:0;bottom:10px;height:4px;border-radius:2px;background:var(--p3)}
+.dt{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--or3);animation:travel 7s linear infinite}
+@keyframes travel{from{left:0}to{left:100%}}
+@keyframes pulse{0%,6%{box-shadow:0 0 0 0 rgba(232,102,42,.8)}13%{box-shadow:0 0 0 12px rgba(232,102,42,0)}100%{box-shadow:none}}
+.b1{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
+.bx{display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:12px}
+.bx.rule{background:var(--or);color:var(--ink)}
+.bx.f2{border:2px solid var(--blue)}
+.bx p{font-size:13.5px}
+@media(max-width:900px){.r1,.b1{grid-template-columns:minmax(0,1fr)}.fl{grid-template-columns:repeat(2,minmax(0,1fr))}.tr{display:none}}
+</style>
+<section id="s1" class="dk" data-t="Riesgo y dónde actúa">
+<div class="hd">
+<p class="kick">1 · Riesgo y dónde actúa</p>
+<h2>Un agente puede ser engañado, filtrar datos o inventar: el guardrail revisa antes y después del modelo</h2>
+</div>
+<div class="r1">
+<div class="rk"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v4M12 14.5v.5"/></svg><div><h3>Engaño</h3><p>Instrucciones escondidas para saltarse reglas</p></div></div>
+<div class="rk"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M10 13h9m-3-3 3 3-3 3"/></svg><div><h3>Fuga de datos</h3><p>Tarjetas, credenciales o RUT en la respuesta</p></div></div>
+<div class="rk"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17v.5"/></svg><div><h3>Invención</h3><p>Respuestas que no salen de nuestras fuentes</p></div></div>
+</div>
+<div class="fl anim" aria-label="Recorrido de una pregunta de izquierda a derecha">
+<div class="n"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><h3>Persona</h3><p>Pregunta</p></div>
+<div class="n o"><svg class="i" viewBox="0 0 24 24"><path d="M4 12h12m-4-4 4 4-4 4M20 4v16"/></svg><h3>Entrada</h3><p>Gateway de entrada</p></div>
+<div class="n o"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg><h3>Agente</h3><p>Aislado por sesión</p></div>
+<div class="n g" style="animation-delay:3.5s"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><h3>Guardrail</h3><p>Revisa la pregunta</p></div>
+<div class="n m"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M5.6 18.4l2.2-2.2M16.2 7.8l2.2-2.2"/></svg><h3>Modelo</h3><p>Solo de Bedrock</p></div>
+<div class="n g" style="animation-delay:5.5s"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><h3>Guardrail</h3><p>Revisa la respuesta</p></div>
+<div class="n"><svg class="i" viewBox="0 0 24 24"><path d="M4 12h16m-5-5 5 5-5 5"/></svg><h3>Respuesta</h3><p>A la persona</p></div>
+<div class="tr"><div class="dt"></div></div>
+</div>
+<div class="b1">
+<div class="bx rule"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><p><b>Regla: solo modelos de Bedrock.</b> La protección obligatoria aplica <a class="ref" href="https://aws.amazon.com/blogs/aws/amazon-bedrock-guardrails-supports-cross-account-safeguards-with-centralized-control-and-management#:~:text=for%20all%20Amazon%20Bedrock%20model%20invocations" target="_blank" rel="noopener" style="color:var(--ink)">“for all Amazon Bedrock model invocations”</a>. Otro proveedor queda fuera.</p></div>
+<div class="bx f2"><svg class="i" viewBox="0 0 24 24" style="color:var(--blue)"><path d="M14 7a4 4 0 0 0-5 5l-5 5 3 3 5-5a4 4 0 0 0 5-5l-3 3-3-3z"/></svg><p>Herramientas por el gateway de herramientas (VPCE): control de acciones en <span class="chip p">Fase 2</span></p></div>
+</div>
+<p class="q">AWS Well-Architected, IA generativa: <a href="https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/gensec02-bp01.html#:~:text=Level%20of%20risk%20exposed" target="_blank" rel="noopener">“Level of risk exposed if this best practice is not established: High”</a></p>
+</section>
+
+<style>
+#s2 .wrap{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr);gap:clamp(16px,2.4vw,28px);align-items:stretch}
+.call{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;background:var(--card);border:2px solid var(--line)}
+.cl{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.cl b{font-family:'Space Grotesk',sans-serif}
+.mix{position:relative;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:var(--ink);color:var(--cream)}
+.lay{padding:10px 12px;border-radius:9px;font-size:13px;display:flex;justify-content:space-between;gap:8px;align-items:center;opacity:0;transform:translateX(-20px)}
+.lay.base{background:var(--cream);color:var(--ink)}
+.lay.ag{background:var(--or);color:var(--ink)}
+.on .lay{animation:slide .6s forwards}.on .lay.ag{animation-delay:.6s}
+@keyframes slide{to{opacity:1;transform:none}}
+.mix p{font-size:12.5px;color:var(--soft)}
+.arr{align-self:center;color:var(--mut);font-size:18px;line-height:1}
+.facts{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.facts p{display:flex;gap:8px;align-items:flex-start}
+.facts p::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--or2);margin-top:6px;flex:none}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pc{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:14px;background:var(--card);border:2px solid var(--line);opacity:0;transform:translateY(12px)}
+.on .pc{animation:slide .5s forwards}.on .pc:nth-child(2){animation-delay:.9s}.on .pc:nth-child(3){animation-delay:1.1s}.on .pc:nth-child(4){animation-delay:1.3s}
+.pc.base{background:var(--ink);color:var(--cream);border-color:var(--ink);animation-delay:.3s}
+.pc .h{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.pc .h span{display:flex;gap:8px;align-items:center}
+.pc .w{font-size:12.5px;font-weight:600;color:var(--or2)}
+.pc.base .w{color:var(--or3)}
+.pc ul{margin:0;padding-left:16px;font-size:12.5px;display:flex;flex-direction:column;gap:2px}
+.pc.base ul{color:var(--soft)}
+.tier{font-size:12.5px;padding:10px 12px;border-radius:10px;border:2px dashed var(--line);color:var(--mut)}
+@media(max-width:900px){#s2 .wrap,.cards{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.lay,.pc{opacity:1;transform:none}}
+</style>
+<section id="s2" class="lt" data-t="El patrón">
+<div class="top">
+<div class="hd">
+<p class="kick">2 · El patrón</p>
+<h2>Protección en capas: guardrail de organización + guardrail de aplicación</h2>
+</div>
+<p><span class="chip aws">Capas: AWS</span> <span class="chip prop">Salvaguardas: Propuesta</span></p>
+</div>
+<div class="wrap">
+<div class="call anim">
+<p class="cl"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><b>En cada llamada al modelo</b></p>
+<div class="mix">
+<div class="lay base"><b>Guardrail de organización</b><span>lo suma Bedrock solo</span></div>
+<div class="lay ag"><b>Guardrail de aplicación</b><span>lo indica el agente · uno por llamada</span></div>
+<p>Revisan juntos la pregunta y la respuesta</p>
+</div>
+<div class="arr">↓</div>
+<div class="facts">
+<p><span>Revisan <b>todos</b> sus filtros, siempre. El modelo no decide cuáles.</span></p>
+<p><span>Si las dos capas chocan, <b>gana lo más estricto</b>.</span></p>
+<p><span>El guardrail de aplicación se arma <b>una vez, al crear el agente</b>, con el cuestionario de alta.</span></p>
+</div>
+<p class="q">AWS: <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-enforcements.html#:~:text=Layered%20protection" target="_blank" rel="noopener">“Layered protection – Combine organization and application-specific guardrails”</a> · un guardrail por llamada: <a href="https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_GuardrailConfiguration.html" target="_blank" rel="noopener">GuardrailConfiguration</a></p>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<p class="kick" style="margin-bottom:-4px">Salvaguardas de aplicación: se suman según el cuestionario</p>
+<div class="cards">
+<div class="pc base"><div class="h"><span><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><h3>Organización</h3></span><span class="chip g">Siempre</span></div><p class="w">Impuesta a toda la organización</p><ul><li>Contenido dañino y engaño</li><li>Fuga de instrucciones internas</li><li>Tarjetas, claves y credenciales</li><li>Palabras bloqueadas</li></ul></div>
+<div class="pc"><div class="h"><span><svg class="i" viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg><h3>Grounding y temas</h3></span></div><p class="w">¿Responde con documentos?</p><ul><li>Temas prohibidos de su gerencia</li><li>Respuesta con fuente</li><li>RUT y datos del cliente</li></ul></div>
+<div class="pc"><div class="h"><span><svg class="i" viewBox="0 0 24 24"><path d="M14 7a4 4 0 0 0-5 5l-5 5 3 3 5-5a4 4 0 0 0 5-5l-3 3-3-3z"/></svg><h3>Revisión de herramientas</h3></span></div><p class="w">¿Lee archivos o usa herramientas?</p><ul><li>Revisión de lo que devuelven</li><li>Imágenes</li></ul></div>
+<div class="pc"><div class="h"><span><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/><path d="m15 16 2 2 4-4"/></svg><h3>Automated Reasoning</h3></span></div><p class="w">¿Actúa sin aprobación humana?</p><ul><li>Reglas de negocio verificadas con lógica</li></ul></div>
+</div>
+<p class="tier">Los filtros funcionan con modelos propios de AWS. <b>Tier Standard</b>: detecta mejor y suma fuga de instrucciones, pero <a class="ref" href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-tiers.html#:~:text=Guardrails%20with%20Standard%20tier%20also%20use" target="_blank" rel="noopener">procesa entre regiones</a>. Mismo precio que Classic.</p>
+</div>
+</div>
+</section>
+
+
+<style>
+#sq .wrap{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,2fr);gap:clamp(14px,2vw,24px);align-items:stretch}
+.ficha{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:14px;background:var(--p2);border:2px solid var(--p3)}
+.ficha h3{font-size:15px}
+.ficha p{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px dashed var(--p3)}
+.ficha p span{color:var(--soft)}
+.ficha .hl{color:var(--or3);font-weight:600}
+.qs{display:flex;flex-direction:column;gap:8px}
+.qr{display:grid;grid-template-columns:28px minmax(0,1.5fr) 52px 24px minmax(0,1fr);gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--p2);opacity:0;transform:translateX(-16px)}
+.on .qr{animation:slide .5s forwards}
+.on .qr:nth-child(2){animation-delay:.35s}.on .qr:nth-child(3){animation-delay:.7s}.on .qr:nth-child(4){animation-delay:1.05s}
+.qr .nb{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--p3);font:700 13px 'Space Grotesk',sans-serif}
+.qr b{font-size:14px}
+.qr small{display:block;font-size:12px;color:var(--soft);font-weight:400;margin-top:2px}
+.qr .si{padding:4px 0;border-radius:7px;text-align:center;font-weight:700;font-size:13px;background:var(--cream);color:var(--ink)}
+.qr .ar{color:var(--or3);font-size:18px;text-align:center}
+.qr .out{padding:7px 10px;border-radius:9px;background:var(--or);color:var(--ink);font-weight:700;font-size:13px;line-height:1.2}
+.qr.qx .out{background:transparent;border:2px dashed var(--soft);color:var(--soft)}
+.bot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.bt{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;font-size:13px}
+.bt.v{border:2px solid var(--p3)}
+.bt.r{background:var(--cream);color:var(--ink)}
+.bt svg{color:var(--or3)}
+.bt.r svg{color:var(--or2)}
+@media(max-width:900px){#sq .wrap,.bot{grid-template-columns:minmax(0,1fr)}.qr{grid-template-columns:28px minmax(0,1fr)}.qr .si,.qr .ar{display:none}.qr .out{grid-column:2}}
+@media(prefers-reduced-motion:reduce){.qr{opacity:1;transform:none}}
+</style>
+<section id="sq" class="dk" data-t="Cuestionario de alta">
+<div class="top">
+<div class="hd">
+<p class="kick">3 · Cuestionario de alta</p>
+<h2>Al crear un agente, la gerencia responde un cuestionario que define su guardrail</h2>
+</div>
+<p><span class="chip prop">Cuestionario: Propuesta</span> <a class="chip aws" href="https://aws.amazon.com/ai/security/agentic-ai-scoping-matrix/" target="_blank" rel="noopener" style="text-decoration:none">Base: Scoping Matrix de AWS</a></p>
+</div>
+<div class="wrap">
+<div class="ficha">
+<h3>Parte 1 · Ficha del agente</h3>
+<p><span>Agente</span>Nombre y propósito</p>
+<p><span>Gerencia</span>Dueña del agente</p>
+<p><span>Centro de costo</span>Para el cobro</p>
+<p><span>Ambiente</span>Dev, QA o Prod</p>
+<p><span>Datos de clientes</span><span class="hl">RUT, cuentas, otros</span></p>
+<p style="border:0;color:var(--soft);font-size:12px">Los datos de clientes se protegen en su guardrail de aplicación.</p>
+</div>
+<div class="qs anim">
+<div class="qr"><span class="nb">1</span><b>¿Responde usando documentos del banco?<small>Entrega: fuentes y temas que no debe tocar</small></b><span class="si">Sí</span><span class="ar">→</span><span class="out">Grounding y temas</span></div>
+<div class="qr"><span class="nb">2</span><b>¿Lee archivos, imágenes o usa herramientas?<small>Entrega: lista de herramientas y tipos de archivo</small></b><span class="si">Sí</span><span class="ar">→</span><span class="out">Revisión de herramientas</span></div>
+<div class="qr"><span class="nb">3</span><b>¿Decide o ejecuta sin que una persona apruebe?<small>Entrega: sus reglas de negocio por escrito</small></b><span class="si">Sí</span><span class="ar">→</span><span class="out">Automated Reasoning</span></div>
+<div class="qr qx"><span class="nb">4</span><b>¿Se activa solo, sin que nadie lo pida?<small>Mayor autonomía: requiere otra evaluación</small></b><span class="si">Sí</span><span class="ar">→</span><span class="out">Fuera de esta fase</span></div>
+</div>
+</div>
+<div class="bot">
+<div class="bt v"><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><p><b>Validación automática:</b> si el agente tiene herramientas y respondió "No" en la 2, el alta se rechaza.</p></div>
+<div class="bt r"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><p><b>Resultado:</b> un guardrail de aplicación con las salvaguardas de cada "Sí", más la protección de sus datos de clientes.</p></div>
+</div>
+</section>
+
+<style>
+.ous{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch}
+.ou{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:14px;background:var(--card);border:2px solid var(--line)}
+.ou.pr{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.ou .h{display:flex;justify-content:space-between;align-items:center}
+.ou .h b{font:700 18px 'Space Grotesk',sans-serif}
+.ou .h span{font-size:12px;color:var(--mut)}
+.ou.pr .h span{color:var(--soft)}
+.ou dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:13px}
+.ou dt{color:var(--mut)}
+.ou.pr dt{color:var(--soft)}
+.ou dd{margin:0;font-weight:600}
+.vb{align-self:center;position:relative;width:46px;height:30px}
+.vb::before{content:"";position:absolute;left:0;right:6px;top:50%;height:3px;background:var(--line)}
+.vb::after{content:"";position:absolute;right:0;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid var(--line)}
+.vb i{position:absolute;top:50%;left:0;margin-top:-11px;padding:2px 6px;border-radius:6px;background:var(--or);font:700 11px 'Space Grotesk',sans-serif;font-style:normal;color:var(--ink);animation:mv 4s infinite}
+.vb.b i{animation-delay:2s}
+@keyframes mv{0%{transform:translateX(-4px);opacity:0}20%{opacity:1}70%{transform:translateX(22px);opacity:1}100%{transform:translateX(26px);opacity:0}}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.st{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:12.5px}
+.st b{font-family:'Space Grotesk',sans-serif;font-size:14px}
+.on .st{animation:lit 9s infinite}
+.on .st:nth-child(2){animation-delay:1.5s}.on .st:nth-child(3){animation-delay:3s}.on .st:nth-child(4){animation-delay:4.5s}.on .st:nth-child(5){animation-delay:6s}.on .st:nth-child(6){animation-delay:7.5s}
+@keyframes lit{0%,15%{border-color:var(--or);background:#FCE7DA}18%,100%{border-color:var(--line);background:var(--card)}}
+@media(max-width:900px){.ous{grid-template-columns:minmax(0,1fr)}.vb{display:none}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="s4" class="lt" data-t="Ambientes y despliegue">
+<div class="top">
+<div class="hd">
+<p class="kick">4 · Ambientes y despliegue</p>
+<h2>El mismo guardrail en los tres ambientes: solo avanza la versión</h2>
+</div>
+<p><span class="chip aws">OU por ambiente: AWS</span> <span class="chip prop">Promoción: Propuesta</span></p>
+</div>
+<div class="ous anim">
+<div class="ou"><div class="h"><b>Dev</b><span>4 cuentas</span></div><dl><dt>Versión</dt><dd>Candidata</dd><dt>Modo</dt><dd>Solo detecta</dd><dt>Tráfico</dt><dd>Sintético, con tope</dd></dl></div>
+<div class="vb"><i>v4</i></div>
+<div class="ou"><div class="h"><b>QA</b><span>4 cuentas</span></div><dl><dt>Versión</dt><dd>La que irá a Prod</dd><dt>Modo</dt><dd>Detecta → bloquea</dd><dt>Tráfico</dt><dd>Pruebas y ataques simulados</dd></dl></div>
+<div class="vb b"><i>v4</i></div>
+<div class="ou pr"><div class="h"><b>Prod</b><span>4 cuentas</span></div><dl><dt>Versión</dt><dd>Vigente y fija</dd><dt>Modo</dt><dd>Bloquea</dd><dt>Tráfico</dt><dd>Real</dd></dl></div>
+</div>
+<p class="note" style="font-size:13px;color:var(--mut)">El guardrail de organización no se amplía en Prod: si fuera distinto, lo probado en QA no sería lo que corre.</p>
+<div class="steps">
+<div class="st"><b>1 Clasificar</b>Cuestionario de alta</div>
+<div class="st"><b>2 Componer</b>Guardrail de aplicación, sin repetir el de organización</div>
+<div class="st"><b>3 Declarar</b>Como código, versión fija, uno por región</div>
+<div class="st"><b>4 Detectar</b>Registra lo que habría bloqueado</div>
+<div class="st"><b>5 Medir</b>Bloques reales y bloqueos falsos</div>
+<div class="st"><b>6 Bloquear</b>Activar y revisar cada trimestre</div>
+</div>
+<p class="q">AWS: <a href="https://aws.amazon.com/organizations/getting-started/best-practices/#:~:text=Apply%20policies%20at%20the%20OU%2Dlevel" target="_blank" rel="noopener">“Apply policies at the OU-level to govern the Prod and SDLC environment”</a> · <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-tiers.html#:~:text=using%20a%20phased%20approach" target="_blank" rel="noopener">“rolling out your updated guardrail using a phased approach”</a> · <button class="btn" id="openCode" style="min-height:32px;padding:0 10px;font-size:12px;border-color:var(--ink)">Ver el código</button></p>
+</section>
+
+<style>
+#s3 .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(14px,2vw,24px);align-items:start}
+table.mx{width:100%;border-collapse:collapse;font-size:13px}
+table.mx th{text-align:left;font-weight:600;color:var(--soft);padding:6px 8px;border-bottom:2px solid var(--p3);font-size:12px}
+table.mx td{padding:5px 8px;border-bottom:1px solid #22345A;vertical-align:middle}
+table.mx td.nr{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.mx tr.off td{opacity:.3}
+table.mx tfoot td{font-weight:700;border-top:2px solid var(--or3);border-bottom:0;color:var(--or3)}
+.pz{font-size:11px;font-weight:600;padding:1px 7px;border-radius:5px;background:var(--p3);white-space:nowrap}
+.pz.b{background:var(--cream);color:var(--ink)}
+.fx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 12px;padding:8px 14px;border-radius:12px;background:var(--p2);font-size:12.5px}
+.fx b{font-family:'Space Grotesk',sans-serif;color:var(--or3)}
+.fx span{color:var(--cream)}
+.side{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;background:var(--cream);color:var(--ink)}
+.tg{display:flex;gap:6px;flex-wrap:wrap}
+.tg button{min-height:38px;padding:0 10px;border-radius:9px;border:2px solid var(--line);background:var(--card);font:600 13px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.tg button[aria-pressed=true]{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.tg button.lock{cursor:default;background:var(--or);border-color:var(--or)}
+.lb{font-size:12px;color:var(--mut);font-weight:600}
+.big{font:700 clamp(30px,2.4vw + 2vh,50px)/1 'Space Grotesk',sans-serif;color:var(--or2)}
+.sp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:13px}
+.sp i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
+.sp i u{position:absolute;inset:0 auto 0 0;background:var(--or);transition:width .5s}
+.note{font-size:12px;color:var(--mut)}
+@media(max-width:900px){#s3 .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="s3" class="dk" data-t="Costo">
+<div class="top">
+<div class="hd">
+<p class="kick">5 · Costo · solo guardrails</p>
+<h2>Se paga por bloques de texto revisados, por filtro activo</h2>
+</div>
+<p><span class="chip aws">Precios y reglas: AWS</span> <span class="chip prop">Volúmenes: ejemplo</span></p>
+</div>
+<div class="wrap">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="overflow-x:auto"><table class="mx"><thead><tr><th>Filtro</th><th>Pieza</th><th>Qué revisa</th><th style="text-align:right">Bloques</th><th style="text-align:right">Precio</th><th style="text-align:right">USD / mes</th><th>Fuente</th></tr></thead><tbody id="mxb"></tbody><tfoot><tr><td colspan="5">Total del agente</td><td class="nr" id="mxt"></td><td></td></tr></tfoot></table></div>
+<div class="fx" aria-label="Fórmula del costo">
+<b>Bloque</b><span>= ⌈ caracteres ÷ 1.000 ⌉ <sup><a href="https://aws.amazon.com/bedrock/pricing/#:~:text=A%20text%20unit%20can%20contain%20up%20to%201000%20characters" target="_blank" rel="noopener" title="Una text unit: hasta 1.000 caracteres">1</a></sup></span>
+<b>Pregunta</b><span>= llamadas al modelo × bloques del último mensaje <sup><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use-converse-api.html#:~:text=evaluates%20only%20the%20content%20within" target="_blank" rel="noopener" title="Con guardContent se revisa solo lo marcado">2</a></sup></span>
+<b>Respuesta</b><span>= bloques de la respuesta × (1 − % preguntas bloqueadas) <sup><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-how.html#:~:text=If%20a%20guardrail%20blocks%20the%20input%20prompt" target="_blank" rel="noopener" title="Pregunta bloqueada: no hay respuesta">3</a></sup></span>
+<b>Herramientas</b><span>= resultados × bloques por resultado, revisados aparte <sup><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use-converse-api.html#:~:text=Tool%20results%20your%20application%20returns" target="_blank" rel="noopener" title="Los resultados de herramientas no se revisan solos">4</a></sup></span>
+<b>Costo mes</b><span>= interacciones × Σ filtros activos (bloques × precio ÷ 1.000) <sup><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-how.html#:~:text=Charges%20for%20Amazon%20Bedrock%20Guardrails%20are%20incurred%20only" target="_blank" rel="noopener" title="Solo se cobran los filtros configurados">5</a></sup> <sup><a href="https://aws.amazon.com/bedrock/pricing/" target="_blank" rel="noopener" title="Precios por filtro">6</a></sup></span>
+</div>
+</div>
+<div class="side" aria-live="polite">
+<span class="lb">Salvaguardas del agente</span>
+<div class="tg" id="pf"></div>
+<span class="lb">Interacciones al mes</span>
+<div class="tg" id="vol"></div>
+<p class="big" id="tot"></p>
+<div id="split" style="display:flex;flex-direction:column;gap:6px"></div>
+<p class="note" id="tu"></p>
+<button class="btn" id="openSup" style="border-color:var(--ink)">Ver y cambiar supuestos</button>
+<p class="note">Valores de ejemplo. Se reemplazan con lo medido en el piloto.</p>
+</div>
+</div>
+</section>
+
+<style>
+#s5 .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(14px,2.4vw,28px);align-items:stretch}
+.pay{display:flex;flex-direction:column;gap:10px}
+.bags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bag{padding:12px 14px;border-radius:12px;background:var(--p2);display:flex;flex-direction:column;gap:4px}
+.bag p{font-size:13px;color:var(--soft)}
+.sig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sg{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;border:2px solid var(--p3);font-size:12.5px}
+.sg svg{color:var(--or3);width:24px;height:24px}
+.rec{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;padding:10px 12px;border-radius:12px;background:var(--cream);color:var(--ink)}
+.rec b{font-family:'Space Grotesk',sans-serif}
+.rec em{font-style:normal;color:var(--or2);font-weight:700}
+.dec{display:flex;flex-direction:column;gap:8px}
+.dc{padding:12px 14px;border-radius:12px;background:var(--p2);display:flex;flex-direction:column;gap:6px}
+.dc.now{background:var(--or);color:var(--ink)}
+.dc ul{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.dc .q{font-size:11.5px}
+.dc.now .q,.dc.now .q a{color:var(--ink)}
+#s5.lt .bag{background:var(--card);border:2px solid var(--line)}#s5.lt .bag p{color:var(--mut)}#s5.lt .sg{border-color:var(--line)}#s5.lt .sg svg{color:var(--or2)}#s5.lt .rec{background:var(--ink);color:var(--cream)}#s5.lt .rec em{color:var(--or3)}#s5.lt .dc{background:var(--card);border:2px solid var(--line)}#s5.lt .dc.now{background:var(--or);border-color:var(--or)}
+@media(max-width:900px){#s5 .wrap,.bags,.sig{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="s5" class="lt" data-t="Quién paga y decisión">
+<div class="top">
+<div class="hd">
+<p class="kick">6 · Quién paga y decisión</p>
+<h2>Cada gerencia paga lo que consumen sus agentes</h2>
+</div>
+<p><span class="chip aws">Mecanismos: AWS</span> <span class="chip prop">Reparto: Propuesta</span></p>
+</div>
+<div class="wrap">
+<div class="pay">
+<div class="bags">
+<div class="bag"><h3>Bolsa de organización</h3><p>Se reparte según lo que consumió cada agente</p></div>
+<div class="bag"><h3>Bolsa de aplicación</h3><p>Directo a la gerencia dueña del agente</p></div>
+</div>
+<div class="sig">
+<div class="sg"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg><b>Cuenta</b>Factura separada por cuenta</div>
+<div class="sg"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><b>Rol del agente</b>Etiquetado con gerencia y centro de costo</div>
+<div class="sg"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18M6 16v-4M11 16V8M16 16v-6M21 16V5"/></svg><b>Guardrail</b>Bloques revisados por cada uno</div>
+</div>
+<div class="rec"><b>Cierre mensual:</b> métricas reparten <span>→</span> factura manda <span>→</span> la diferencia se reparte en <em>proporción</em></div>
+<p class="q">AWS: <a href="https://docs.aws.amazon.com/whitepapers/latest/tagging-best-practices/cost-allocation-tags.html#:~:text=showback%20and%20chargeback" target="_blank" rel="noopener">“showback and chargeback”</a> · <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-best-practices.html#:~:text=Reconcile%20log%2Dderived%20costs" target="_blank" rel="noopener">“Reconcile log-derived costs against CUR periodically”</a> · <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring-guardrails-cw-metrics.html#:~:text=Number%20of%20text%20units%20consumed" target="_blank" rel="noopener">“Number of text units consumed”</a></p>
+</div>
+<div class="dec">
+<div class="dc now"><h3>Hoy aprobamos</h3><ul><li>Guardrail de organización en todas las cuentas</li><li>Solo modelos de Bedrock</li><li>Piloto con un agente de Grounding y temas</li></ul></div>
+<div class="dc"><h3>Antes del piloto</h3><ul><li>Encender los logs: <a class="ref" href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html#:~:text=Model%20invocation%20logging%20is%20disabled%20by%20default" target="_blank" rel="noopener">vienen apagados</a>; definir retención y cifrado</li><li>Activar etiquetas de costo: <a class="ref" href="https://aws.amazon.com/about-aws/whats-new/2024/03/aws-cost-allocation-tags-retroactive-application#:~:text=retroactively%20for%20up%20to%2012%20months" target="_blank" rel="noopener">recuperables hasta 12 meses</a></li><li>Cuotas de cada cuenta: <a class="ref" href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_bedrock.html#:~:text=count%20towards%20the%20Service%20Quotas" target="_blank" rel="noopener">el de organización consume la de quien llama</a></li><li>Región y tier</li></ul></div>
+<div class="dc"><h3>Después <span class="chip p">Fase 2</span></h3><ul><li>Control de las acciones del agente</li></ul></div>
+</div>
+</div>
+</section>
+
+<style>
+#s6{justify-content:flex-start}
+#s6 .tw{overflow:auto;border-radius:14px;background:var(--card);border:2px solid var(--line);flex:1;min-height:0}
+table.ev{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
+table.ev th{text-align:left;padding:9px 12px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--line);position:sticky;top:0;background:var(--card)}
+table.ev td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.ev td:first-child{font-weight:600;width:18%}
+.chip.d{background:#2F4A6E;color:var(--cream)}
+.chip.c{background:#F0C04B;color:var(--ink)}
+.chip.r{background:#B4C7DB;color:var(--ink)}
+.evf{display:flex;gap:8px;flex-wrap:wrap}
+.evf button{min-height:38px;padding:0 12px;border-radius:9px;border:2px solid var(--line);background:var(--card);font:600 13px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.evf button[aria-pressed=true]{border-color:var(--or2);background:#FCE7DA}
+#s6.dk .tw{background:var(--p2);border-color:var(--p3)}#s6.dk table.ev th{background:var(--p2);color:var(--soft);border-color:var(--p3)}#s6.dk table.ev td{border-color:#22345A}#s6.dk .evf button{background:var(--p2);color:var(--cream);border-color:var(--p3)}#s6.dk .evf button[aria-pressed=true]{border-color:var(--or);background:#2A2A2E}
+</style>
+<section id="s6" class="dk" data-t="Anexo: evidencia">
+<div class="top">
+<div class="hd">
+<p class="kick">Anexo · Evidencia</p>
+<h2>Cada regla del patrón y del costo, con el párrafo de AWS que la respalda</h2>
+</div>
+<div class="evf" id="evf"></div>
+</div>
+<div class="tw"><table class="ev"><thead><tr><th>Regla</th><th>Qué dice AWS</th><th>Qué significa para nosotros</th><th>Estado</th><th>Fuente</th></tr></thead><tbody id="evb"></tbody></table></div>
+<p class="q">Los enlaces abren la página y resaltan el párrafo en Chrome y Edge.</p>
+</section>
+
+<style>
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px;align-items:center;font-size:14px}
+.f small{display:block;color:var(--mut);font-size:12px}
+.f input[type=number]{width:100%;min-height:40px;padding:4px 8px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:16px Inter,sans-serif;text-align:right}
+.f input[type=checkbox]{width:22px;height:22px;justify-self:end;accent-color:var(--or2)}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;font-size:13.5px}
+.gl p{padding:10px 12px;border-radius:10px;background:var(--card)}
+pre{margin:0;padding:14px;border-radius:10px;background:var(--navy);color:var(--cream);font:13px/1.5 'JetBrains Mono',monospace;overflow-x:auto}
+.cp{min-height:36px;padding:0 12px;border-radius:8px;border:2px solid var(--line);background:var(--card);cursor:pointer;font:600 13px Inter,sans-serif;color:var(--ink)}
+</style>
+<dialog id="dSup" aria-labelledby="dSupT">
+<div class="dlg">
+<div class="dh"><h2 id="dSupT" style="font-size:24px">Supuestos del cálculo</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
+<p class="note">Valores de ejemplo para un mensaje del usuario. Al cambiarlos, la matriz se recalcula.</p>
+<div class="ins">
+<label class="f" for="i_user"><span>Caracteres del mensaje</span><input type="number" id="i_user" min="0" step="50" value="300"></label>
+<label class="f" for="i_gc"><span>Revisar solo el último mensaje<small>guardContent</small></span><input type="checkbox" id="i_gc" checked></label>
+<label class="f" for="i_turns"><span>Turnos de historial<small>Cuentan si no se marca el último</small></span><input type="number" id="i_turns" min="0" step="1" value="6"></label>
+<label class="f" for="i_turnc"><span>Caracteres por turno</span><input type="number" id="i_turnc" min="0" step="100" value="800"></label>
+<label class="f" for="i_resp"><span>Caracteres de la respuesta</span><input type="number" id="i_resp" min="0" step="100" value="1500"></label>
+<label class="f" for="i_block"><span>% de preguntas bloqueadas</span><input type="number" id="i_block" min="0" max="100" step="1" value="2"></label>
+<label class="f" for="i_tools"><span>Herramientas por mensaje<small>Cada una suma una llamada al modelo</small></span><input type="number" id="i_tools" min="0" step="1" value="1"></label>
+<label class="f" for="i_toolc"><span>Caracteres por resultado</span><input type="number" id="i_toolc" min="0" step="500" value="3000"></label>
+<label class="f" for="i_img"><span>Imágenes por mensaje</span><input type="number" id="i_img" min="0" step="0.1" value="0.2"></label>
+<label class="f" for="i_ar"><span>Políticas de reglas</span><input type="number" id="i_ar" min="0" step="1" value="1"></label>
+<label class="f" for="i_stream"><span>Factor de streaming<small>1 = sin streaming. A calibrar</small></span><input type="number" id="i_stream" min="1" step="0.1" value="1"></label>
+</div>
+<div class="gl">
+<p><b>Bloque (text unit):</b> hasta 1.000 caracteres; un bloque incompleto se cobra entero.</p>
+<p><b>Llamadas al modelo:</b> 1 + una por cada herramienta; en cada una se revisa de nuevo la pregunta.</p>
+<p><b>guardContent:</b> marca qué se revisa; sin él se revisa todo el historial en cada llamada.</p>
+<p><b>Revisión de herramientas:</b> llamada aparte (ApplyGuardrail), porque el guardrail del modelo no ve esos resultados.</p>
+</div>
+</div>
+</dialog>
+
+<dialog id="dCode" aria-labelledby="dCodeT">
+<div class="dlg">
+<div class="dh"><h2 id="dCodeT" style="font-size:24px">El código</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
+<p style="font-weight:600">Archivo que llena cada equipo al crear su agente</p>
+<pre id="c0">agente: asistente-productos
+gerencia: banca-personas
+centro_costo: CC-4417
+ambiente: development
+salvaguardas: [grounding_y_temas]
+grounding_y_temas:
+  temas_prohibidos:
+    - nombre: asesoria-inversion
+      definicion: Recomendar inversiones o productos financieros
+  umbral_grounding: 0.85
+  datos_cliente: [rut]</pre>
+<p style="font-weight:600">Guardrail del agente que genera el pipeline (extracto, CloudFormation)</p>
+<pre id="c1">Type: AWS::Bedrock::Guardrail
+Properties:
+  TopicPolicyConfig:
+    TopicsConfig:
+      - {Name: asesoria-inversion, Type: DENY,
+         Definition: "Recomendar inversiones"}
+  ContextualGroundingPolicyConfig:
+    FiltersConfig:
+      - {Type: GROUNDING, Threshold: 0.85}
+  Tags:
+    - {Key: gerencia, Value: banca-personas}</pre>
+<div><button class="cp" data-c="c1">Copiar</button></div>
+<p style="font-weight:600">SCP: sin guardrail no hay llamada al modelo</p>
+<pre id="c2">{"Effect": "Deny",
+ "Action": ["bedrock:InvokeModel",
+            "bedrock:InvokeModelWithResponseStream"],
+ "Resource": "*",
+ "Condition": {"Null": {
+   "bedrock:GuardrailIdentifier": "true"}}}</pre>
+<div><button class="cp" data-c="c2">Copiar</button></div>
+</div>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S=[["Riesgo y dónde actúa", "Empecemos por el problema. Arriba ven los tres riesgos de un agente de IA. El primero es el engaño: alguien esconde instrucciones en su mensaje para que el agente se salte sus reglas, y técnicamente se llama prompt injection. El segundo es la fuga de datos: que el agente responda con una tarjeta, una credencial o un RUT. El tercero es la invención: que responda algo que no sale de nuestras fuentes, lo que se conoce como alucinación. Al medio está el recorrido de una pregunta, de izquierda a derecha. La persona pregunta, la pregunta entra por nuestro gateway de entrada y llega al agente, que corre aislado por sesión en AgentCore Runtime. Cuando el agente le pasa la pregunta al modelo aparece el primer bloque naranjo: el guardrail, que en AWS se llama Amazon Bedrock Guardrails, revisa la pregunta. El modelo responde, y el segundo bloque naranjo revisa la respuesta antes de que vuelva a la persona. Abajo hay dos reglas. La naranja: usamos solo modelos de Amazon Bedrock, porque la protección obligatoria de AWS aplica a los modelos de Bedrock y a nada más. La azul: lo que el agente hace con sus herramientas pasa por el gateway de herramientas y se controla en la fase dos. Al pie, AWS, en su Well-Architected de IA generativa, califica como riesgo alto no tener guardrails."], ["El patrón", "Esta lámina es el corazón de la propuesta, y AWS le da un nombre: protección en capas. A la izquierda está lo que pasa en cada llamada al modelo. Son dos capas. La primera es el guardrail de organización. Seguridad lo define una sola vez y lo impone a todas las cuentas con una política de Bedrock en AWS Organizations. Aunque se llame parecido, esa política no tiene relación con la Policy de AgentCore de la fase dos: es solo la forma de hacer obligatorio el guardrail. El agente no lo pide; Bedrock lo suma solo. La segunda capa es el guardrail de aplicación, propio de cada agente, que el agente indica en cada llamada; AWS permite indicar uno solo por llamada. Debajo hay tres ideas. Una: en cada pregunta revisan todos los filtros de las dos capas, siempre; el modelo no elige nada. Dos: si las dos capas configuran lo mismo, gana lo más estricto, así que ningún equipo puede relajar la base. Tres: el guardrail de aplicación se arma una vez, al crear el agente, con el cuestionario de alta que vemos en la siguiente lámina. A la derecha están las piezas. En oscuro, el guardrail de organización, que va siempre: contenido dañino y engaño, fuga de instrucciones internas, tarjetas y credenciales, y palabras bloqueadas. Las otras tres son salvaguardas de aplicación, y se suman según lo que hace el agente. Si responde con documentos, lleva Grounding y temas: los temas prohibidos de su gerencia, la verificación de que la respuesta salga de la fuente y la protección del RUT y los datos del cliente. Si lee archivos o usa herramientas, lleva Revisión de herramientas: revisa con la API ApplyGuardrail lo que devuelven, porque el guardrail del modelo no lo ve, y suma el filtro de imágenes. Si actúa sin aprobación humana, lleva Automated Reasoning, que verifica la respuesta contra reglas de negocio escritas. Al pie: estos filtros funcionan con modelos propios de AWS. El tier Standard detecta mejor que el Classic al mismo precio, pero procesa en otras regiones de la misma geografía."], ["Cuestionario de alta", "Esta es la puerta de entrada de cada agente: el cuestionario de alta, que la gerencia responde antes de que el agente exista. A la izquierda está la ficha: el nombre del agente, la gerencia dueña, el centro de costo, el ambiente y qué datos de clientes maneja, como el RUT o números de cuenta. Con eso etiquetamos el cobro y activamos la protección de esos datos en su guardrail de aplicación. A la derecha están las cuatro preguntas de sí o no. Primera: ¿responde usando documentos del banco? Si es sí, se suma Grounding y temas, y la gerencia entrega sus fuentes y los temas que el agente no debe tocar. Segunda: ¿lee archivos o imágenes, o usa herramientas? Si es sí, se suma Revisión de herramientas, y la gerencia entrega la lista de herramientas. Tercera: ¿decide o ejecuta sin que una persona apruebe cada acción? Si es sí, se suma Automated Reasoning, y la gerencia entrega sus reglas de negocio por escrito. Cuarta: ¿se activa solo, sin que nadie lo pida? Si es sí, no entra en esta fase. Estas preguntas siguen la lógica del Agentic AI Security Scoping Matrix de AWS, que clasifica a los agentes según cuánta autonomía tienen. Abajo hay dos cosas. La validación: el pipeline revisa que las respuestas coincidan con lo que el agente realmente tiene, y si tiene herramientas configuradas y respondió que no, el alta se rechaza. Y el resultado: un solo guardrail de aplicación, con las salvaguardas de cada sí, más la protección de sus datos de clientes."], ["Ambientes y despliegue", "Ahora, cómo se despliega en nuestros ambientes. Tenemos doce cuentas agrupadas en tres unidades organizacionales de AWS Organizations, cuatro cuentas en cada una. La regla del título: el mismo guardrail en los tres ambientes, y lo único que avanza es la versión. Miren las tres tarjetas. En Dev se prueba la versión candidata, solo detectando y con tráfico de prueba. Cuando está lista, esa misma versión pasa a QA, que es exactamente la que irá a producción; ahí se hacen pruebas y ataques simulados, y se pasa de detectar a bloquear. En Prod corre la versión vigente y fija, bloqueando, con tráfico real. La nota de abajo explica por qué no ampliamos el guardrail de organización en producción: si fuera distinto, lo probado en QA no sería lo que corre. La fila de seis pasos es lo que vive cada agente nuevo. Uno, clasificarlo con el cuestionario de alta. Dos, componer su guardrail de aplicación, sin repetir lo que ya trae el de organización. Tres, declararlo como código en CloudFormation, con versión fija. Cuatro, desplegarlo detectando; en AWS eso es poner el Action de cada filtro en NONE, que registra lo que habría bloqueado sin bloquear. Cinco, medir. Seis, bloquear, con el Action en BLOCK, y revisarlo cada trimestre. Al pie están las dos recomendaciones de AWS que seguimos: aplicar políticas por unidad organizacional y desplegar el guardrail por etapas."], ["Costo", "Ahora el costo. El título lo resume: se paga por bloques de texto revisados, por cada filtro activo. Un bloque, que AWS llama text unit, tiene hasta mil caracteres, y un bloque incompleto se cobra entero. La tabla tiene una fila por filtro. Las tres primeras son del guardrail de organización y las siguientes, de las salvaguardas de aplicación. Para cada filtro ven qué revisa, cuántos bloques revisa por mensaje, su precio por cada mil bloques y el total del mes. Fíjense en la tercera fila: los patrones como el RUT y las palabras bloqueadas son gratis. La fila gris está apagada porque este agente de ejemplo no usa Automated Reasoning. Abajo está la fórmula, línea por línea. Primero, todo se cuenta en bloques. Segundo, la pregunta se revisa tantas veces como el agente llame al modelo: si usa una herramienta, son dos llamadas; y como marcamos el mensaje con guardContent, solo se revisa el último mensaje, no toda la conversación. Tercero, la respuesta se cobra salvo que la pregunta haya sido bloqueada. Cuarto, lo que devuelven las herramientas se revisa aparte. Quinto, todo se multiplica por las interacciones del mes. Cada número abre el párrafo de AWS que lo respalda. A la derecha pueden encender o apagar salvaguardas y cambiar el volumen. En este ejemplo, cien mil interacciones al mes cuestan unos 268 dólares: 99 del guardrail de organización, 79 de Grounding y temas, y 90 de Revisión de herramientas. Son supuestos de ejemplo y se reemplazan con lo que midamos en el piloto."], ["Quién paga y decisión", "Para cerrar: quién paga y qué decidimos. A la izquierda está el cobro, con dos bolsas. La bolsa de organización se reparte según lo que consumió cada agente. La bolsa de aplicación va directo a la gerencia dueña del agente. Para saber quién consumió usamos las tres señales de la fila del medio. La cuenta: la factura de AWS ya viene separada por cuenta. El rol del agente: cada agente corre con su propio rol, etiquetado con gerencia y centro de costo, y Bedrock asigna el costo a ese rol en el Cost and Usage Report. Y el guardrail: CloudWatch publica cuántos bloques revisó cada guardrail en la métrica TextUnitCount. La franja oscura es el cierre mensual: las métricas reparten, la factura manda, y si hay diferencia se reparte en proporción al consumo. AWS llama a este modelo chargeback y recomienda conciliar siempre contra la factura. A la derecha está la decisión. Hoy pedimos aprobar tres cosas: el guardrail de organización en todas las cuentas, usar solo modelos de Bedrock y un piloto con un agente de Grounding y temas. Antes del piloto hay cuatro tareas: encender los logs de invocación, que vienen apagados, definiendo retención y cifrado; activar las etiquetas de costo, que si se olvidan se pueden recuperar hasta doce meses atrás; revisar las cuotas de cada cuenta, porque el guardrail de organización consume la cuota de quien llama; y decidir región y tier. Después viene la fase dos, que controla las acciones del agente."], ["Anexo: evidencia", "Este anexo es para quien quiera revisar el respaldo. Cada regla del patrón, del cuestionario y del costo está aquí, con lo que dice AWS, lo que significa para nosotros y el enlace que abre el párrafo exacto de la documentación. Lo marcado a calibrar es lo que AWS no documenta, y lo medimos en el piloto con los campos de uso que devuelve la API."]];
+const secs=[...document.querySelectorAll('section')];
+$('dots').innerHTML=secs.map(s=>`<button aria-label="${s.dataset.t}" title="${s.dataset.t}"><span></span></button>`).join('');
+const db=[...$('dots').children];
+db.forEach((b,i)=>b.addEventListener('click',()=>secs[i].scrollIntoView()));
+let cur=0;
+const sp=$('speech'),sb=$('sbtn');
+const setCur=i=>{cur=i;secs.forEach((s,j)=>s.classList.toggle('on',j===i));db.forEach((b,j)=>b.setAttribute('aria-current',j===i));$('sh').textContent=`${i+1}. ${S[i][0]}`;$('st').textContent=S[i][1]};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setCur(secs.indexOf(e.target))}),{threshold:.6});
+secs.forEach(s=>io.observe(s));
+setCur(0);
+const tog=()=>{const on=!sp.classList.contains('on');sp.classList.toggle('on',on);sb.setAttribute('aria-pressed',on)};
+sb.addEventListener('click',tog);
+addEventListener('keydown',e=>{
+if(document.querySelector('dialog[open]')||(e.target.closest&&e.target.closest('input,textarea,select')))return;
+if(e.key==='s'||e.key==='S')tog();
+if(['ArrowRight','ArrowDown','PageDown'].includes(e.key)){e.preventDefault();secs[Math.min(cur+1,secs.length-1)].scrollIntoView()}
+if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();secs[Math.max(cur-1,0)].scrollIntoView()}
+});
+
+const L={
+pr:['Precios de Bedrock','https://aws.amazon.com/bedrock/pricing/'],
+tu:['Text unit','https://aws.amazon.com/bedrock/pricing/#:~:text=A%20text%20unit%20can%20contain%20up%20to%201000%20characters'],
+only:['Solo filtros configurados','https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-how.html#:~:text=Charges%20for%20Amazon%20Bedrock%20Guardrails%20are%20incurred%20only'],
+blk:['Pregunta bloqueada','https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-how.html#:~:text=If%20a%20guardrail%20blocks%20the%20input%20prompt'],
+gc:['guardContent','https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use-converse-api.html#:~:text=evaluates%20only%20the%20content%20within'],
+tool:['Resultados de herramientas','https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use-converse-api.html#:~:text=Tool%20results%20your%20application%20returns'],
+apply:['ApplyGuardrail','https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_ApplyGuardrail.html'],
+cat:['Blog AWS: costo de guardrails','https://aws.amazon.com/blogs/machine-learning/best-practices-for-applying-amazon-bedrock-guardrails-to-code-generation-workflows/'],
+newin:['Revisar solo lo nuevo','https://aws.amazon.com/blogs/machine-learning/best-practices-for-applying-amazon-bedrock-guardrails-to-code-generation-workflows/#:~:text=Validate%20only%20new%20user%20input'],
+gr:['Límites de grounding','https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html#:~:text=maximum%20of%20100%2C000%20characters'],
+stream:['Streaming','https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-streaming.html'],
+layer:['Protección en capas','https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-enforcements.html#:~:text=Layered%20protection'],
+one:['Un guardrail por llamada','https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_GuardrailConfiguration.html'],
+scope:['Solo invocaciones de Bedrock','https://aws.amazon.com/blogs/aws/amazon-bedrock-guardrails-supports-cross-account-safeguards-with-centralized-control-and-management#:~:text=for%20all%20Amazon%20Bedrock%20model%20invocations'],
+ar:['Reglas fuera de la organización','https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_bedrock_best_practices.html#:~:text=not%20supported%20for%20organization%2Dlevel%20enforcement'],
+models:['Modelos propios de AWS','https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-how.html#:~:text=powered%20by%20underlying%20models'],
+cris:['Standard entre regiones','https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-tiers.html#:~:text=Guardrails%20with%20Standard%20tier%20also%20use'],
+phase:['Despliegue por etapas','https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-tiers.html#:~:text=using%20a%20phased%20approach'],
+ou:['Políticas por OU','https://aws.amazon.com/organizations/getting-started/best-practices/#:~:text=Apply%20policies%20at%20the%20OU%2Dlevel'],
+oudep:['Sin dependencias de Prod','https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_ous_best_practices.html#:~:text=should%20not%20have%20production%20dependencies'],
+quota:['Cuotas de quien llama','https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_bedrock.html#:~:text=count%20towards%20the%20Service%20Quotas'],
+cw:['TextUnitCount','https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring-guardrails-cw-metrics.html#:~:text=Number%20of%20text%20units%20consumed'],
+iam:['Costo por rol','https://aws.amazon.com/about-aws/whats-new/2026/04/bedrock-iam-cost-allocation#:~:text=cost%20allocation%20by%20IAM%20principal'],
+stamp:['Etiquetar en capa compartida','https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-best-practices.html#:~:text=Stamp%20tags%20in%20a%20shared%20client'],
+rec:['Conciliar con CUR','https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-best-practices.html#:~:text=Reconcile%20log%2Dderived%20costs'],
+sb:['Showback y chargeback','https://docs.aws.amazon.com/whitepapers/latest/tagging-best-practices/cost-allocation-tags.html#:~:text=showback%20and%20chargeback'],
+log:['Logs apagados','https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html#:~:text=Model%20invocation%20logging%20is%20disabled%20by%20default'],
+retro:['Etiquetas retroactivas','https://aws.amazon.com/about-aws/whats-new/2024/03/aws-cost-allocation-tags-retroactive-application#:~:text=retroactively%20for%20up%20to%2012%20months'],
+usage:['GuardrailUsage','https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_GuardrailUsage.html'],
+wa:['Well-Architected: riesgo alto','https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/gensec02-bp01.html#:~:text=Level%20of%20risk%20exposed'],
+mx:['Agentic AI Security Scoping Matrix','https://aws.amazon.com/ai/security/agentic-ai-scoping-matrix/']
+};
+const ln=(...k)=>k.map(x=>`<a class="ref" href="${L[x][1]}" target="_blank" rel="noopener">${L[x][0]}</a>`).join(' · ');
+
+const P={cont:.15,top:.15,pii:.10,gr:.10,ar:.17,img:.00075};
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+const bk=c=>Math.ceil(c/1000);
+const usd=n=>'US$ '+(n<100?n.toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(n).toLocaleString('es-CL'));
+const n2=n=>n.toLocaleString('es-CL',{maximumFractionDigits:2});
+const PF=[['p1','Grounding y temas'],['p2','Revisión de herramientas'],['p3','Automated Reasoning']];
+const A={p1:true,p2:true,p3:false};
+const V=[10000,100000,1000000];let vo=1;
+$('pf').innerHTML='<button class="lock" aria-disabled="true">Organización</button>'+PF.map(([k,t])=>`<button data-k="${k}">${t}</button>`).join('');
+$('vol').innerHTML=V.map((v,i)=>`<button data-i="${i}">${v.toLocaleString('es-CL')}</button>`).join('');
+$('pf').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){A[b.dataset.k]=!A[b.dataset.k];draw()}});
+$('vol').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){vo=+b.dataset.i;draw()}});
+const model=()=>{
+const tools=A.p2?num('i_tools'):0,calls=1+tools,blk=Math.min(num('i_block'),100)/100,str=Math.max(num('i_stream'),1);
+const qb=$('i_gc').checked?bk(num('i_user')):bk(num('i_user')+num('i_turns')*num('i_turnc'));
+const qin=calls*qb,rout=bk(num('i_resp'))*str*(1-blk),tb=tools*bk(num('i_toolc'));
+const R=[
+{t:'Contenido y engaño',pz:'Organización',w:'Pregunta y respuesta',u:qin+rout,p:P.cont,on:1,k:['pr','cat']},
+{t:'Tarjetas, claves, credenciales',pz:'Organización',w:'Pregunta y respuesta',u:qin+rout,p:P.pii,on:1,k:['pr']},
+{t:'Patrones y palabras (RUT, cuentas)',pz:'Organización / aplicación',w:'Pregunta y respuesta',u:qin+rout,p:0,on:1,k:['pr']},
+{t:'Temas prohibidos',pz:'Grounding y temas',w:'Pregunta y respuesta',u:qin+rout,p:P.top,on:A.p1,k:['pr']},
+{t:'Respuesta con fuente',pz:'Grounding y temas',w:'Respuesta',u:rout,p:P.gr,on:A.p1,k:['pr','gr']},
+{t:'Resultados de herramientas',pz:'Revisión de herramientas',w:'Cada resultado',u:tb,p:P.cont+P.pii,on:A.p2,k:['tool','apply']},
+{t:'Imágenes',pz:'Revisión de herramientas',w:'Cada imagen',u:num('i_img'),p:P.img,on:A.p2,k:['pr'],img:1},
+{t:'Reglas de negocio',pz:'Automated Reasoning',w:'Respuesta × políticas',u:rout*num('i_ar'),p:P.ar,on:A.p3,k:['pr','ar']}
+];
+R.forEach(r=>r.c=r.on?(r.img?r.u*r.p:r.u*r.p/1000):0);
+return {R,calls,qb,qin,rout,tb,one:R.reduce((a,r)=>a+r.c,0)};
+};
+const draw=()=>{
+[...$('pf').querySelectorAll('button[data-k]')].forEach(b=>b.setAttribute('aria-pressed',A[b.dataset.k]));
+[...$('vol').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===vo));
+const m=model(),vol=V[vo],tot=m.one*vol;
+$('mxb').innerHTML=m.R.map(r=>`<tr class="${r.on?'':'off'}"><td>${r.t}</td><td><span class="pz${r.pz.startsWith('Organización')?' b':''}">${({'Organización':'Organización','Organización / aplicación':'Org. / app.','Grounding y temas':'Grounding','Revisión de herramientas':'Herramientas','Automated Reasoning':'Reasoning'})[r.pz]}</span></td><td>${r.w}</td><td class="nr">${r.img?n2(r.u)+' img':n2(r.u)}</td><td class="nr">${r.p?(r.img?'0,00075 c/u':r.p.toLocaleString('es-CL',{minimumFractionDigits:2})+' / 1.000'):'Gratis'}</td><td class="nr">${r.on?usd(r.c*vol):'—'}</td><td>${r.k.map(x=>`<a class="ref" href="${L[x][1]}" target="_blank" rel="noopener" title="${L[x][0]}">${L[x][0].split(' ')[0]}</a>`).join(' · ')}</td></tr>`).join('');
+$('mxt').textContent=usd(tot);
+$('tot').textContent=usd(tot)+' / mes';
+const by=[['Organización',m.R.filter(r=>r.pz.startsWith('Organización')).reduce((a,r)=>a+r.c,0)],...PF.filter(([k])=>A[k]).map(([k,t])=>[t,m.R.filter(r=>r.pz===t).reduce((a,r)=>a+r.c,0)])];
+$('split').innerHTML=by.map(([t,c])=>`<div class="sp"><span>${t}</span><span>${usd(c*vol)}</span><i><u style="width:${tot?(c*vol/tot*100).toFixed(1):0}%"></u></i></div>`).join('');
+$('tu').textContent=`Por mensaje: ${m.calls} llamada${m.calls>1?'s':''} al modelo, ${n2(m.qin)} bloques de pregunta, ${n2(m.rout)} de respuesta${m.tb?`, ${n2(m.tb)} de herramientas`:''}.`;
+};
+document.querySelectorAll('#dSup input').forEach(i=>i.addEventListener('input',draw));
+const dl=(b,d)=>$(b).addEventListener('click',()=>{try{$(d).showModal()}catch(e){$(d).setAttribute('open','')}});
+dl('openSup','dSup');dl('openCode','dCode');
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+
+const ST={d:['d','Documentado'],c:['c','A calibrar'],r:['r','Restricción']};
+const E=[
+['Unidad de cobro','Una text unit son hasta 1.000 caracteres.','Todo se cuenta en bloques de 1.000, hacia arriba.','d',['tu']],
+['Solo filtros activos','Se cobran solo las políticas configuradas.','Lo que no se activa no cuesta.','d',['only']],
+['Pregunta bloqueada','Se cobra la revisión y no la inferencia.','Sin respuesta que revisar ni cobrar.','d',['blk']],
+['Filtro de contenido','Una unidad por cada 1.000 caracteres, sin importar las categorías.','Detectar engaño no suma un cobro aparte.','d',['cat']],
+['Gratis','Regex y palabras no tienen costo.','RUT, cuentas y palabras: costo cero.','d',['pr']],
+['Historial','Con guardContent solo se revisa lo marcado.','Revisar solo el último mensaje.','d',['gc','newin']],
+['Herramientas','Los resultados de herramientas no se revisan en Converse.','Revisión de herramientas: llamada aparte con ApplyGuardrail.','d',['tool','apply']],
+['Llamadas por mensaje','Cada llamada al modelo con guardrail se revisa y cobra.','Con una herramienta, la pregunta se revisa dos veces.','d',['only','blk']],
+['Un guardrail por llamada','La configuración de la llamada lleva un solo identificador de guardrail.','Un guardrail de aplicación por agente, desde el cuestionario.','d',['one']],
+['Protección en capas','Se combinan guardrail de organización y de aplicación; gana lo más estricto.','La base no se puede relajar desde un agente.','d',['layer']],
+['Alcance de la base','Aplica a todas las invocaciones de modelos de Bedrock.','Solo modelos de Bedrock.','r',['scope']],
+['Reglas de negocio','Automated Reasoning no se admite en la imposición de organización.','Va solo en el guardrail de aplicación.','r',['ar']],
+['Modelos de los filtros','Los filtros funcionan con modelos propios de AWS.','Detectan mucho, no todo: Policy en fase 2 complementa.','d',['models']],
+['Tier Standard','Mejor detección y fuga de instrucciones; procesa entre regiones.','Decisión de cumplimiento antes del piloto.','r',['cris']],
+['Respuesta con fuente','Límites de 100.000 caracteres de fuente; no detalla las unidades cobradas.','Se calcula sobre la respuesta y se calibra.','c',['gr']],
+['Streaming','El intervalo de revisión no se configura.','Factor de streaming medido en el piloto.','c',['stream','cat']],
+['Dos guardrails en una llamada','No se documenta si se facturan por separado.','Supuesto prudente: sí; la aplicación no repite lo de organización.','c',['layer']],
+['Ambientes por OU','Políticas por OU para Prod y no productivo.','Dev, QA y Prod en OU separadas.','d',['ou','oudep']],
+['Despliegue por etapas','Recomienda desplegar el guardrail por etapas.','Detectar antes de bloquear.','d',['phase']],
+['Cuotas','Las llamadas con la política impuesta consumen la cuota de la cuenta miembro.','Revisar cuotas de las 12 cuentas.','r',['quota']],
+['Medición por guardrail','CloudWatch publica los bloques consumidos por guardrail.','Reparto del costo por agente y gerencia.','d',['cw','usage']],
+['Costo por rol','Bedrock asigna costo por usuario y rol en CUR 2.0.','Rol de ejecución etiquetado por agente.','d',['iam']],
+['Etiquetado central','Etiquetar en un cliente o gateway compartido.','Cliente compartido dentro del agente.','d',['stamp']],
+['Modelo de cobro','Dos tipos: showback y chargeback.','Chargeback por consumo.','d',['sb']],
+['Conciliación','Conciliar costos de logs contra CUR periódicamente.','Cierre mensual: la factura manda.','d',['rec']],
+['Logs de invocación','Vienen desactivados por defecto.','Encender con retención y cifrado.','d',['log']],
+['Etiquetas de costo','Se pueden activar retroactivamente hasta 12 meses.','Activar antes del piloto; recuperar si se olvida.','d',['retro']],
+['Riesgo sin guardrails','Nivel de riesgo alto si no se implementan.','Justifica la base obligatoria.','d',['wa']],
+['Perfiles por autonomía','Cuatro scopes según agencia y autonomía.','Origen del cuestionario de alta.','d',['mx']]
+];
+let ef='all';
+$('evf').innerHTML=[['all','Todas'],['d','Documentado'],['c','A calibrar'],['r','Restricción']].map(([k,t])=>`<button data-k="${k}">${t}</button>`).join('');
+const drawEv=()=>{$('evb').innerHTML=E.filter(e=>ef==='all'||e[3]===ef).map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td><td>${e[2]}</td><td><span class="chip ${ST[e[3]][0]}">${ST[e[3]][1]}</span></td><td>${ln(...e[4])}</td></tr>`).join('');[...$('evf').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===ef))};
+$('evf').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ef=b.dataset.k;drawEv()}});
+addEventListener('claude:export',e=>e.detail.setRows('#evb',E.map(x=>({Regla:x[0],'Qué dice AWS':x[1],'Qué significa':x[2],Estado:ST[x[3]][1],Fuente:x[4].map(k=>L[k][1]).join(' ')}))));
+drawEv();draw();
+document.querySelectorAll('.cp').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText($(b.dataset.c).textContent);b.textContent='Copiado'}catch(e){b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar',1600)}));
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#dSup input').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
