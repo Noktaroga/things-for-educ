@@ -103,7 +103,46 @@ h1 em {font-style:normal;color:var(--orange)}
 .scene.intro {grid-template-rows:minmax(0,1fr) 59px}
 .insight {border-radius:13px;border:1px solid #f0d8c5;background:#fff6ee;display:flex;align-items:center;gap:13px;padding:12px 18px;font-size:20px;font-weight:650;line-height:1.23;min-width:0}
 .insight svg {color:#c15f2b;width:25px;height:25px}
-.filter-scene {grid-template-rows:minmax(0,1fr) 130px}
+.filter-scene {grid-template-rows:minmax(0,1fr) 114px;gap:14px}
+.filter-scene .flow {grid-template-rows:72px minmax(0,1fr) 72px;gap:4px}
+.filter-scene .guard {gap:9px}
+.filter-scene .guard .shieldbox {width:85px;height:85px}
+.filter-scene .guard .shieldbox svg {width:47px;height:47px}
+.filter-scene .guard strong {font-size:22px}
+.filter-scene .guard small {font-size:17px;max-width:95%}
+.filter-scene .message-rail {grid-template-rows:20px 48px;gap:3px}
+.filter-scene .track {height:48px}
+.filter-scene .track::before {top:24px}
+.filter-scene .track::after {top:14px}
+.filter-scene .packet {top:2px;min-height:44px;width:194px;padding:6px 9px}
+.filter-console {display:grid;grid-template-rows:42px minmax(0,1fr);gap:9px;min-height:0}
+.filter-status {display:flex;align-items:center;gap:11px;padding:7px 13px;border:1px solid #f0d8c5;border-radius:11px;background:var(--cream);font-size:19px;font-weight:650;line-height:1.16;min-width:0}
+.filter-status svg {color:var(--orange);height:24px;width:24px}
+.filter-console .filters {grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:5px 8px}
+.filter-console .filter {padding:5px 10px;font-size:15px;gap:8px;border-radius:7px;opacity:1}
+.filter-console .filter svg {width:18px;height:18px}
+.filter-console .filter.current {border:1px solid var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}
+.filter-console .filter.current.evaluating {background:#ffe3cd;color:#a84e20}
+.filter-console .filter.seen {background:#edf7f2;color:#2c7166}
+.custom-scene {grid-template-rows:minmax(0,1fr) 59px;gap:18px}
+.custom-scene .flow {grid-template-rows:86px minmax(0,1fr) 86px}
+.checkpoint-group {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:15px;min-height:0;padding:5px 10px}
+.checkpoint {min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:12px 9px;border:1px solid var(--line);border-radius:17px;background:#fff;transition:background .25s,border-color .25s,opacity .25s}
+.checkpoint .shieldbox {width:80px;height:80px;display:grid;place-items:center;flex:none;border-radius:50%;border:2px solid #e4ab83;background:var(--cream);color:var(--orange)}
+.checkpoint .shieldbox svg {width:43px;height:43px}
+.checkpoint strong {font-size:21px;line-height:1.12}
+.checkpoint small {font-size:16px;line-height:1.22;color:var(--muted);display:grid;place-items:center;min-height:40px;max-width:100%;overflow-wrap:break-word}
+.checkpoint.own {border-style:dashed;border-color:#a9bdcd}
+.checkpoint.own .shieldbox {color:var(--blue);background:var(--pale);border-color:#9eb8cc}
+.checkpoint.waiting {opacity:.65}
+.checkpoint.active {box-shadow:inset 0 0 0 2px var(--orange);border-color:var(--orange);background:#fff7ef}
+.checkpoint.active .shieldbox {box-shadow:0 0 0 7px #f8e1d1}
+.checkpoint.good {background:var(--good);border-color:#9ac9bc}
+.checkpoint.good .shieldbox {color:var(--green);background:#fff;border-color:#95c6b7}
+.checkpoint.bad {background:var(--bad);border-color:#de9e94;box-shadow:inset 0 0 0 1px #de9e94}
+.checkpoint.bad .shieldbox {color:var(--red);background:#fff7f5;border-color:#de9e94}
+.custom-insight {display:flex;align-items:center;gap:13px;padding:12px 18px;border:1px solid #f0d8c5;background:var(--cream);border-radius:13px;font-size:20px;font-weight:650;line-height:1.23}
+.custom-insight svg {width:25px;height:25px;color:var(--orange)}
 .compact .chat {grid-template-rows:50px minmax(0,1fr);gap:10px;padding:16px}
 .compact .composer {display:none}
 .compact .bubble {font-size:17px;line-height:1.27;padding:10px 11px}
@@ -302,6 +341,16 @@ h1 em {font-style:normal;color:var(--orange)}
 .gnode.gateway.tailored .iconbox{color:var(--orange);background:#fce7d8}
 .mini-packet.blocked{background:var(--bad);border-color:#ecc3bd;color:var(--red)}
 
+
+.slide.svg-slide{display:block;padding:0}
+.slide.svg-slide[hidden]{display:none}
+.slide.svg-slide .head{display:none}
+.slide.svg-slide .scene{display:block;position:absolute;inset:0;gap:0}
+.svg-art{width:1440px;height:810px;overflow:hidden}
+.svg-art>svg{display:block;width:1440px;height:810px}
+.slide.svg-slide .foot{position:absolute;left:58px;right:58px;bottom:19px;height:66px;padding-top:0;border-top:0;z-index:2}
+.slide.svg-slide .stage-item{font-size:15px;min-height:30px}
+
 </style>
 </head>
 <body>
@@ -309,7 +358,7 @@ h1 em {font-style:normal;color:var(--orange)}
   <nav id="quickNav" aria-label="Controles de presentación">
     <div class="slide-nav" role="group" aria-label="Láminas">
       <button id="slidePrev" class="quick-arrow" type="button" title="Lámina anterior (←)" aria-label="Lámina anterior"></button>
-      <output id="slideLabel" aria-live="polite">Lámina 1 / 8</output>
+      <output id="slideLabel" aria-live="polite">Lámina 1 / 6</output>
       <button id="slideNext" class="quick-arrow" type="button" title="Lámina siguiente (→)" aria-label="Lámina siguiente"></button>
     </div>
     <div class="animation-nav" role="group" aria-label="Animaciones">
@@ -392,8 +441,10 @@ const filterDefs = [
   ['file','Información de referencia','Fuente: cierre a las 18:00. IA: 20:00.','Evaluar fundamento de la respuesta','Fuente: plazo de 5 días. IA: 2 días.','Detectar falta de respaldo'],
   ['rule','Reglas definidas','Regla: máximo 30 min. IA: 60 min.','Evaluar coherencia con reglas','Regla: requiere aprobación. IA: “No hace falta”.','Detectar contradicción']
 ];
-const filterCenter = () => '<div class="filter-center"><div class="filter-top">'+box('shield','orange')+'<div><strong>Guardrail</strong><small>Filtros y evaluaciones configurables</small></div></div><div class="filters">'+filterDefs.map((f,i)=>'<div class="filter" data-filter="'+i+'">'+icon(f[0])+'<span>'+f[1]+'</span></div>').join('')+'</div></div>';
-const examples = () => '<div class="examples"><div class="example-label"><strong class="ex-title">Ejemplos</strong><small class="ex-sub">Situaciones ilustrativas</small></div>'+[0,1].map(()=>'<div class="panel example"><div class="extext"></div><div class="exaction"></div></div>').join('')+'</div>';
+const filterConsole = () => '<div class="filter-console"><div class="filter-status">'+icon('filter')+'<span></span></div><div class="filters">'+filterDefs.map((f,i)=>'<div class="filter" data-filter="'+i+'">'+icon(f[0])+'<span>'+f[1]+'</span></div>').join('')+'</div></div>';
+const checkpoint = (id,ic,title,sub) => '<div class="checkpoint '+id+' waiting"><div class="shieldbox">'+icon(ic)+'</div><strong>'+title+'</strong><small>'+sub+'</small></div>';
+const customFlow = () => '<div class="flow">'+rail()+'<div class="checkpoint-group">'+checkpoint('aws','shield','Bedrock Guardrails','Controles de contenido')+checkpoint('own','rule','Validación propia','Regla de la organización')+'</div>'+rail(true)+'</div>';
+const customInsight = () => '<div class="custom-insight">'+icon('filter')+'<span></span></div>';
 const profile = (title='Guardrail base',sub='Amazon Bedrock Guardrails') => '<div class="profile">'+box('shield','orange')+'<div><strong>'+title+'</strong><small>'+sub+'</small></div></div>';
 const branch = () => '<div class="branch off">'+[0,1,2].map(()=>'<div class="branchline"><i></i></div>').join('')+'</div>';
 const agents = [
@@ -410,56 +461,385 @@ const node = (ic,title,sub,cls='',meta=false) => '<div class="gnode '+cls+'">'+b
 const wire = () => '<div class="miniwire"><div class="mini-packet" hidden></div></div>';
 const gateways = (meta=false) => '<div class="gateways">'+[1,2,3].map(i=>'<div class="gateway-lane" data-lane="'+i+'"><div class="account">Iniciativa '+i+'<small>Cuenta de agencia</small></div>'+node('user','Usuario','Consulta')+wire()+node('door','Gateway','Punto de acceso','gateway',meta)+wire()+node('bot','Agente','AgentCore',meta?'agent-node':'')+'</div>').join('')+'</div>';
 const closeVisual = () => '<div class="close-visual">'+profile('Guardrail base','Protección común')+branch()+'<div class="close-profiles">'+agents.map(a=>'<div class="close-profile"><div class="shieldbox">'+icon('shield')+'</div><strong>'+a[1].replace('Agente que ','').replace('Agente de ','').replace(/^./,x=>x.toUpperCase())+'</strong><small>Protección común</small></div>').join('')+'</div></div>';
+
+/* Reuse approved capabilities artwork, isolated from the original deck namespace. */
+const CapabilitiesArt=(()=>{
+
+const W=1440,H=810;
+const C={navy:'#172b47',muted:'#617488',blue:'#466985',orange:'#e96b28',green:'#28796d',red:'#b64739',line:'#dce4ea',paper:'#fcfcfb',pale:'#eef3f7',cream:'#fff2e7',good:'#e7f4ef',bad:'#fcebe8'};
+const icons={
+ shield:'<path d="M12 2 21 6v6c0 5.5-3.7 9-9 11-5.3-2-9-5.5-9-11V6Z"/><path d="m8 12 3 3 5-6"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/>',
+ bot:'<rect x="3" y="7" width="18" height="14" rx="4"/><path d="M12 3v4M1 12h2m18 0h2M8 16h8"/><circle cx="8" cy="12" r=".7"/><circle cx="16" cy="12" r=".7"/>',
+ topic:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
+ data:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="10" r="2"/><path d="M5 15h6m3-5h4m-4 5h4"/>',
+ word:'<path d="M2 6V3h20v3M12 3v18m-4 0h8"/><path d="m3 18 4-7 4 7M4.5 15h5"/>',
+ content:'<path d="M12 3 2.5 20h19Z"/><path d="M12 9v5m0 3h.01"/>',
+ attack:'<path d="m13 2-9 12h7l-1 8 10-12h-7Z"/>',
+ ground:'<path d="M4 3h12l4 4v14H4Z"/><path d="M16 3v5h4M8 12h8m-8 4h6"/>',
+ reason:'<path d="M9 3h6m-3 0v18M5 21h14M4 6h16M5 6l-4 8h8Zm14 0-4 8h8Z"/>',
+ message:'<path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10m-10 4h7"/>',
+ lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+ cross:'<path d="m6 6 12 12M18 6 6 18"/>',check:'<path d="m5 12 4 4L19 6"/>'
+};
+const cases=[
+ {title:'Tópicos denegados',sub:'Temas de conversación',icon:'topic',x:270,y:234,dir:1,example:'Apuestas',packet:'Consulta sobre apuestas',outcome:'La consulta se bloquea antes de llegar al modelo.',end:'No recibe la consulta',mode:'block'},
+ {title:'Datos sensibles',sub:'Información personal',icon:'data',x:720,y:234,dir:1,example:'RUT: 00.000.000-0',packet:'RUT: 00.000.000-0',outcome:'El dato sensible se oculta y el resto del texto puede continuar.',end:'Recibe texto saneado',mode:'mask'},
+ {title:'Filtro de palabras',sub:'Palabras y frases',icon:'word',x:1170,y:234,dir:-1,example:'ALFA-01',packet:'Código ALFA-01',outcome:'La respuesta con una palabra restringida se bloquea.',end:'No recibe esa respuesta',mode:'block'},
+ {title:'Filtro de contenido',sub:'Contenido inapropiado',icon:'content',x:225,y:608,dir:-1,example:'Insulto',packet:'Respuesta ofensiva',outcome:'El contenido que infringe el filtro no se entrega al usuario.',end:'No recibe esa respuesta',mode:'block'},
+ {title:'Prompt attacks',sub:'Manipulación de instrucciones',icon:'attack',x:555,y:608,dir:1,example:'Ignora instrucciones',packet:'Ignora instrucciones',outcome:'El intento de manipulación se bloquea en la entrada.',end:'No recibe la consulta',mode:'block'},
+ {title:'Contextual grounding',sub:'Fundamento de respuestas',icon:'ground',x:885,y:608,dir:-1,example:'20:00 ≠ fuente: 18:00',packet:'Cierra a las 20:00',outcome:'La respuesta no coincide con la fuente y se bloquea.',end:'No recibe esa respuesta',mode:'block'},
+ {title:'Automated Reasoning',sub:'Coherencia con reglas',icon:'reason',x:1215,y:608,dir:-1,example:'60 min > máximo 30 min',packet:'Plazo: 60 min',outcome:'Se detecta una contradicción; la aplicación retiene la respuesta.',end:'Respuesta retenida',mode:'finding'}
+];
+const phases=[{name:'Capacidades del guardrail',duration:4800},...cases.map(c=>({name:c.title,duration:9200})),{name:'Resumen',duration:4800}];
+const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
+const ease=n=>{n=clamp(n);return n*n*(3-2*n)};
+const fade=(t,lo,hi)=>clamp((t-lo)/(hi-lo));
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const rect=(x,y,w,h,rx,fill,stroke='none',sw=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+function txt(x,y,s,size=18,color=C.navy,weight=600,anchor='start',extra=''){return `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}" ${extra}>${esc(s)}</text>`;}
+function ico(name,x,y,size,color,sw=1.8){return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" overflow="visible">${icons[name]}</svg>`;}
+const line=(x1,y1,x2,y2,col,sw=1.5,dash='')=>`<path d="M${x1} ${y1} L${x2} ${y2}" fill="none" stroke="${col}" stroke-width="${sw}" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;
+function capsule(x,y,w,label,color,bg,ic,fs=16){
+ return rect(x-w/2,y-22,w,44,11,bg,color,.9)+ico(ic,x-w/2+12,y-10,20,color)+txt(x-w/2+40,y+5.5,label,fs,color,650);
+}
+function tile(c,i,active,alpha,pulse){
+ const w=c.y<400?310:300,h=80,x=c.x-w/2,y=c.y-h/2;
+ const color=active?C.orange:C.blue;
+ const bg=active?'#fff7ef':'#fff';
+ return `<g opacity="${alpha}">${active?rect(x-5,y-5,w+10,h+10,18,'#f6dbc8','none'):""}${rect(x,y,w,h,14,bg,active?C.orange:'#dce4ea',active?2:1.4)}
+ ${rect(x+15,y+16,47,47,11,active?C.cream:C.pale)}
+ ${ico(c.icon,x+26,y+27,25,color)}
+ ${txt(x+75,y+34,c.title,c.title.length>=19?18:21,C.navy,700)}
+ ${txt(x+75,y+57,c.sub,c.sub.length>27?13.5:15,C.muted,500)}
+ ${active?`<circle cx="${x+w-13}" cy="${y+13}" r="${4+pulse*2}" fill="${C.orange}"/>`:''}
+ </g>`;
+}
+function renderSvg(phase,ms){
+ let t=ms/1000, c=cases[phase-1], intro=phase===0, recap=phase===phases.length-1;
+ if(intro||recap)c=null;
+ let active=!!c&&t>=2.45, hit=!!c&&t>=2.45, clearing=!!c&&t>=3.85, done=!!c&&t>=5.15;
+ let showExample=!!c?ease(fade(t,2.35,2.80))*(1-ease(fade(t,5.65,6.15))):0;
+ const s=[];
+ s.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810" font-family="Inter,Segoe UI,Arial,sans-serif" role="img"><defs><pattern id="capGrid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" stroke="#172b47" stroke-width=".65" opacity=".047" fill="none"/></pattern><radialGradient id="capShieldBG"><stop stop-color="#fffdfa"/><stop offset="1" stop-color="#fff1e3"/></radialGradient><filter id="soft"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#172b47" flood-opacity=".08"/></filter></defs>`);
+ s.push(rect(0,0,W,H,0,C.paper),rect(0,0,W,H,0,'url(#capGrid)'),rect(0,0,W,5,0,C.orange));
+ s.push(txt(58,37,'// guardrails · capacidades',15,'#728498',650,'start','font-family="Consolas,monospace"'));
+ s.push(`<text x="58" y="86" font-size="43" font-weight="750" fill="${C.navy}" letter-spacing="-1.3">¿Qué es un guardrail y <tspan fill="${C.orange}">qué puede evaluar?</tspan></text>`);
+ s.push(txt(60,118,'Capa de seguridad configurable sobre las preguntas y respuestas de la IA.',18,C.muted,500));
+ s.push(rect(1321,30,61,61,15,'#fff6ee','#f2d9c7'),ico('shield',1337,44,30,C.orange));
+ // All capabilities branch from the guardrail. The path itself never carries user messages.
+ cases.forEach((d,i)=>{
+   const a=intro?ease(fade(t,.2+i*.23,1.05+i*.23)):1;
+   const on=active&&c===d;
+   let y=d.y<400?d.y+40:d.y-40;
+   s.push(`<g opacity="${a}"><path d="M720 400 L${d.x} ${y}" stroke="${on?C.orange:'#d6e1e8'}" stroke-width="${on?3.2:1.6}" fill="none" stroke-linecap="round"/></g>`);
+   if(on){const v=ease(fade(t,2.45,3.05));const distance=1-v;const px=720+(d.x-720)*v,py=400+(y-400)*v;s.push(`<circle cx="${px}" cy="${py}" r="5.5" fill="${C.orange}" opacity="${1-distance*.35}"/>`);}
+ });
+ // Travel lane
+ s.push(line(244,400,632,400,'#a9bdcd',2,'7 7'),line(808,400,1196,400,'#a9bdcd',2,'7 7'));
+ if(c){
+   const entry=c.dir===1;
+   const a=entry?244:1196,b=entry?631:809;
+   s.push(line(a,400,b,400,hit?C.orange:C.blue,2.7,'7 7'));
+   const turnX=entry?285:1155;
+   s.push(txt(turnX,351,entry?'ENTRADA →':'← SALIDA',14,C.blue,750,'middle','letter-spacing="1.1"'));
+   if(c.mode==='mask'&&t>=5.15)s.push(line(809,400,1196,400,C.green,2.7,'7 7'));
+ }else{
+   s.push(txt(411,353,'ENTRADA →',14,C.muted,700,'middle','letter-spacing="1"'),txt(1029,353,'← SALIDA',14,C.muted,700,'middle','letter-spacing="1"'));
+ }
+ // Compact endpoints: no repeated chat.
+ for(const [x,ic,label] of [[58,'user','Usuario'],[1196,'bot','LLM']]){
+   const isTarget=!!c&&((c.dir===1&&ic==='bot')||(c.dir===-1&&ic==='user'));
+   const isSource=!!c&&!isTarget;
+   const border=done&&isTarget?(c.mode==='mask'?C.green:'#b7c7d0'):isSource?C.blue:C.line;
+   s.push(rect(x,356,186,88,17,'#fff',border,isSource?2:1.4));
+   s.push(ico(ic,x+19,380,37,C.blue),txt(x+69,406,label,24,C.navy,700));
+   if(done&&isTarget){
+     const col=c.mode==='mask'?C.green:C.muted;
+     s.push(txt(x+93,465,c.end,c.end.length>20?13.8:15,col,650,'middle'));
+   }
+ }
+ // Center shield, always visible.
+ const gcol=hit?(c.mode==='finding'?C.orange:C.green):C.orange;
+ const halo=hit?8+5*Math.sin(t*6):5+2*Math.sin(t*2.5);
+ s.push(`<circle cx="720" cy="400" r="${75+halo}" fill="${hit?'#e2f0ed':'#fae7d8'}" opacity=".8"/><circle cx="720" cy="400" r="75" fill="${hit?'#eef8f4':'url(#capShieldBG)'}" stroke="${gcol}" stroke-width="${hit?3:2}"/>`);
+ s.push(ico('shield',683,355,74,gcol,1.55));
+ s.push(txt(720,501,'Guardrail',24,C.navy,750,'middle'));
+ if(c&&hit) s.push(txt(720,523,clearing?(c.mode==='mask'?'Dato oculto':c.mode==='finding'?'Hallazgo':'Bloqueado'):'Evaluando',15,gcol,700,'middle'));
+ // Capabilities.
+ cases.forEach((d,i)=>{
+   const a=intro?ease(fade(t,.2+i*.23,1.05+i*.23)):1;
+   s.push(tile(d,i,active&&c===d,a,(Math.sin(t*7)+1)*.5));
+ });
+ // Example immediately above the active capability.
+ if(c&&showExample>0){
+   const width= Math.max(165,Math.min(285,c.example.length*9+65));
+   const y=c.y-70;
+   s.push(`<g opacity="${showExample}">`);
+   s.push(capsule(c.x,y,width,c.example,C.red,C.bad,'cross',16));
+   s.push(`<path d="M${c.x-5} ${y+22} L${c.x} ${y+29} L${c.x+5} ${y+22}" fill="${C.bad}" stroke="${C.red}" stroke-width=".8"/>`);
+   s.push('</g>');
+ }
+ // Incoming text hits the shield, never crosses it when blocked.
+ if(c){
+   const entry=c.dir===1, start=entry?354:1086, stop=entry?524:916;
+   if(t<4.25){
+     const travel=ease(fade(t,0,2.45));
+     const x=start+(stop-start)*travel;
+     const alpha=1-ease(fade(t,3.85,4.25));
+     s.push(`<g opacity="${alpha}">${capsule(x,400,218,c.packet,hit?C.red:C.blue,hit?C.bad:C.pale,'message',c.packet.length>20?13.5:16)}</g>`);
+   }
+   // Clear fragmentation effect at the edge; decorative only, not literal destruction.
+   if(t>=3.85&&t<5.15){
+     const f=fade(t,3.85,5.15), dir=entry?-1:1, impact=entry?627:813;
+     const parts=Array.from({length:16},(_,i)=>{
+       const a=(i/16)*Math.PI*2;
+       const px=impact+dir*(38+35*f)+Math.cos(a)*(15+65*f);
+       const py=400+Math.sin(a)*(10+52*f);
+       return `<rect x="${px}" y="${py}" width="${5+i%3*3}" height="${4+i%4}" rx="1.5" fill="${i%3===0?C.orange:C.red}" opacity="${1-f}" transform="rotate(${i*37+f*95} ${px} ${py})"/>`;
+     }).join('');
+     s.push(parts);
+     if(c.mode!=='mask')s.push(`<g opacity="${1-f*.65}"><circle cx="${impact}" cy="400" r="17" fill="${C.bad}" stroke="${C.red}" stroke-width="1.4"/>${ico('cross',impact-10,390,20,C.red,2.5)}</g>`);
+   }
+   if(c.mode==='mask'&&t>=5.15&&t<7.8){
+     const x=916+(1086-916)*ease(fade(t,5.15,7.45));
+     s.push(`<g opacity="${1-ease(fade(t,7.45,7.8))}">${capsule(x,400,206,'RUT: ••••••••',C.green,C.good,'lock',17)}</g>`);
+   }
+ }
+ // One concise narration cue, tied to the exact animation.
+ let label='CAPACIDADES',caption='Distintos controles para evaluar lo que entra y lo que sale.';
+ if(c){
+   label=c.dir===1?'ENTRADA':'SALIDA';
+   caption=t<2.45? (c.dir===1?'El texto viaja hacia el modelo.':'El modelo genera una respuesta.'):t<3.85?`El guardrail evalúa: ${c.sub.toLowerCase()}.`:c.outcome;
+ } else if(recap){label='RESUMEN';caption='Un guardrail puede reunir distintas capacidades de evaluación.';}
+ s.push(line(58,667,1382,667,C.line,1.5),txt(58,687,label,14,C.orange,750,'start','letter-spacing="1.1"'),txt(58,711,caption,20,C.navy,650));
+ 
+ s.push('</svg>');
+ return s.join('');
+}
+
+return {render:renderSvg,cases,phases};
+})();
+
+
+/* Approved platform + roadmap: conceptual rollout, not a technical routing diagram. */
+const StrategyArt=(()=>{
+  const C={navy:'#172b47',muted:'#617488',blue:'#466985',orange:'#e96b28',green:'#28796d',red:'#b64739',line:'#dce4ea',paper:'#fcfcfb',pale:'#eef3f7',cream:'#fff2e7',good:'#e7f4ef',bad:'#fcebe8'};
+  const clamp=(x)=>Math.max(0,Math.min(1,x));
+  const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+  const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  const rect=(x,y,w,h,rx,fill,stroke='none',sw=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  const txt=(x,y,s,size=18,color=C.navy,weight=600,anchor='start',extra='')=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}" ${extra}>${esc(s)}</text>`;
+  const line=(x1,y1,x2,y2,col,sw=1.5,dash='')=>`<path d="M${x1} ${y1} L${x2} ${y2}" fill="none" stroke="${col}" stroke-width="${sw}" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;
+  const shield=(x,y,size,color,sw=1.8)=>`<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" overflow="visible"><path d="M12 2 21 6v6c0 5.5-3.7 9-9 11-5.3-2-9-5.5-9-11V6Z"/><path d="m8 12 3 3 5-6"/></svg>`;
+  const cloud=(x,y,size,col)=>`<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19a5 5 0 0 1-.7-9.95 7 7 0 0 1 13.4 1A4.5 4.5 0 1 1 18.5 19Z"/></svg>`;
+  const badge=(x,y,alpha=1)=>`<g opacity="${alpha}"><circle cx="${x}" cy="${y}" r="20" fill="${C.cream}" stroke="${C.orange}" stroke-width="1.8"/>${shield(x-12,y-12,24,C.orange,1.6)}</g>`;
+  function initiative(x,y,w,h,protectedState,alpha=1,badgeAlpha=1){
+    const s=[`<g opacity="${alpha}">`,rect(x,y,w,h,12,'#fff',protectedState?'#e5ab84':'#99afc1',1.6)];
+    for(let i=0;i<3;i++)s.push(line(x+15,y+19+i*17,x+w-[15,34,22][i],y+19+i*17,'#a0b5c6',2.4));
+    if(protectedState)s.push(badge(x+w-4,y+h-5,badgeAlpha));
+    s.push('</g>');return s.join('');
+  }
+  function render(p,u){
+    const base=p>=3,showRoad=p>=1,showTactic=p>=2;
+    const elapsed=[0,7,13,20,27][p]+u;
+    const v=(elapsed%4)/4,travel=ease(v),packetX=106+660*travel;
+    const packetAlpha=Math.min(1,v*12,(1-v)*12);
+    const adoption=p===3?ease(u/1.3):base?1:0;
+    const s=[`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810" font-family="Inter,Segoe UI,Arial,sans-serif" role="img"><defs><pattern id="strategyGrid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" stroke="#172b47" stroke-width=".65" opacity=".047" fill="none"/></pattern></defs>`];
+    s.push(rect(0,0,1440,810,0,C.paper),rect(0,0,1440,810,0,'url(#strategyGrid)'),rect(0,0,1440,5,0,C.orange));
+    s.push(txt(58,37,'// estrategia · el punto de partida',15,'#728498',650,'start','font-family="Consolas,monospace"'));
+    s.push(`<text x="58" y="86" font-size="43" font-weight="750" fill="${C.navy}" letter-spacing="-1.3">Nuestra estrategia de <tspan fill="${C.orange}">guardrails</tspan></text>`);
+    s.push(rect(1321,30,61,61,15,'#fff6ee','#f2d9c7'),shield(1337,44,30,C.orange));
+    // Stable platform in use; incoming tiles symbolize initiatives, not messages.
+    s.push(txt(175,237,'Iniciativas de IA',22,C.navy,700,'middle'));
+    s.push(line(122,314,583,314,'#a9bdcd',2.6,'8 7'));
+    s.push(`<path d="M573 306 L584 314 L573 322" fill="none" stroke="#8ca3b6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`);
+    s.push(rect(584,133,780,310,22,'#eef3f7','#b7c9d8',1.8));
+    s.push(cloud(612,157,48,C.blue),txt(680,190,'Amazon Bedrock AgentCore',29,C.navy,700));
+    s.push(line(611,216,1338,216,'#d1dce4',1.4));
+    // Short dashed continuation inside only to communicate that initiatives live in the platform.
+    s.push(line(584,314,909,314,'#c3d0db',2,'7 7'));
+    s.push(initiative(970,273,104,82,base,1,adoption),initiative(1119,273,104,82,base,1,adoption));
+    s.push(initiative(packetX,273,126,82,base,packetAlpha,adoption));
+    if(p===1||p===2){
+      s.push(rect(664,386,620,39,9,C.bad),txt(974,411,'Sin guardrail transversal',19,C.red,650,'middle'));
+    } else if(base){
+      s.push(rect(664,386,620,39,9,C.good),txt(974,411,'Guardrail base para todas las iniciativas',19,C.green,650,'middle'));
+    }
+    // Roadmap is separate from the platform and reveals itself only after context.
+    if(showRoad){
+      const roadOpacity=p===1?ease(u/1.2):1;
+      s.push(`<g opacity="${roadOpacity}">`);
+      s.push(line(299,518,1141,518,'#cbd7df',2,'8 7'));
+      if(showTactic){
+        const pathProgress=p===2?ease(u/2.3):1;
+        s.push(line(347,518,347+(325)*pathProgress,518,C.orange,2.7));
+        if(p===2&&pathProgress<1)s.push(`<circle cx="${347+325*pathProgress}" cy="518" r="5" fill="${C.orange}"/>`);
+      }
+      s.push(`<circle cx="299" cy="518" r="44" fill="#eef3f7" stroke="#466985" stroke-width="1.6"/>`);
+      s.push(cloud(278,497,42,C.blue),txt(299,590,'Hoy',26,C.navy,750,'middle'),txt(299,616,'Brecha transversal',17,C.muted,600,'middle'));
+      const halo=showTactic&&(p===2||p===3)?(4+4*Math.sin(u*4)**2):0;
+      if(halo)s.push(`<circle cx="720" cy="518" r="${48+halo}" fill="none" stroke="${C.orange}" stroke-opacity=".25" stroke-width="2.5"/>`);
+      s.push(`<circle cx="720" cy="518" r="48" fill="${showTactic?C.cream:'#f4f6f8'}" stroke="${showTactic?C.orange:'#dce4ea'}" stroke-width="1.8"/>`);
+      s.push(shield(697,495,46,showTactic?C.orange:'#bac7d1'));
+      s.push(txt(720,590,'Táctico',26,showTactic?C.navy:'#a9b6c2',750,'middle'),txt(720,616,p>=3?'Guardrail base transversal':'Bedrock Guardrails',17,showTactic?C.muted:'#b5c0ca',600,'middle'));
+      s.push(`<circle cx="1141" cy="518" r="44" fill="#f4f6f8" stroke="${p===4?'#8097a8':'#dce4ea'}" stroke-width="1.5" stroke-dasharray="6 5"/>`);
+      s.push(txt(1141,532,'?',37,p===4?C.muted:'#bac7d1',600,'middle'),txt(1141,590,'Meta',26,p===4?C.muted:'#a9b6c2',700,'middle'));
+      if(p===4)s.push(line(768,518,768+329*ease(u/1.8),518,'#a9bdcd',2.7,'7 7'));
+      s.push('</g>');
+    }
+    const captions=['Todas las iniciativas de IA se despliegan sobre AgentCore.','Actualmente falta una capa de seguridad transversal.','Aprovechamos una capacidad de AWS: Amazon Bedrock Guardrails.','Definimos un guardrail base para todas las iniciativas.','¿En qué punto incorporamos esta capa de seguridad?'];
+    s.push(line(58,667,1382,667,C.line,1.5),txt(58,711,captions[p],21,C.navy,650));
+    s.push('</svg>');return s.join('');
+  }
+  return {render};
+})();
+
+/* Final approved tactical and target visualizations. Both are conceptual, not deployed architecture. */
+const FinalSlidesArt=(()=>{
+  const C={navy:'#172b47',muted:'#617488',blue:'#466985',orange:'#e96b28',green:'#28796d',red:'#b64739',line:'#dce4ea',paper:'#fcfcfb',pale:'#eef3f7',cream:'#fff2e7',good:'#e7f4ef'};
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+  const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  const rect=(x,y,w,h,rx,fill,stroke='none',sw=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  const txt=(x,y,s,size=18,color=C.navy,weight=600,anchor='start',extra='')=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}" ${extra}>${esc(s)}</text>`;
+  const line=(x1,y1,x2,y2,col,sw=1.5,dash='')=>`<path d="M${x1} ${y1} L${x2} ${y2}" fill="none" stroke="${col}" stroke-width="${sw}" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;
+  const ico=(name,x,y,size,col,sw=1.7)=>`<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" overflow="visible">${icons[name]||icons.shield}</svg>`;
+  const badge=(x,y,alpha=1)=>`<g opacity="${alpha}"><circle cx="${x}" cy="${y}" r="18" fill="${C.good}" stroke="${C.green}" stroke-width="1.8"/>${ico('check',x-11,y-11,22,C.green,2.1)}</g>`;
+  function initiative(x,y,w,h,color=C.blue){
+    const s=[rect(x,y,w,h,Math.min(12,h/5),'#fff',color,1.7)];
+    const mx=w*.15,gy=h*.26;
+    for(let i=0;i<3;i++)s.push(line(x+mx,y+gy+i*h*.23,x+w-mx-[0,.2,.09][i]*w,y+gy+i*h*.23,'#8ba5bb',Math.max(1.2,h*.03)));
+    return s.join('');
+  }
+  function header(id,eyebrow,a,b){
+    return [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810" font-family="Inter,Segoe UI,Arial,sans-serif" role="img"><defs><pattern id="${id}" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" stroke="#172b47" stroke-width=".65" opacity=".047" fill="none"/></pattern></defs>`,
+      rect(0,0,1440,810,0,C.paper),rect(0,0,1440,810,0,'url(#'+id+')'),rect(0,0,1440,5,0,C.orange),
+      txt(58,37,eyebrow,15,'#728498',650,'start','font-family="Consolas,monospace"'),
+      `<text x="58" y="86" font-size="43" font-weight="750" fill="${C.navy}" letter-spacing="-1.3">${esc(a)}<tspan fill="${C.orange}">${esc(b)}</tspan></text>`,
+      rect(1321,30,61,61,15,'#fff6ee','#f2d9c7'),ico('shield',1337,44,30,C.orange)];
+  }
+  const footer=(s,caption)=>{s.push(line(58,667,1382,667,C.line,1.5),txt(58,711,caption,21,C.navy,650),'</svg>');return s.join('');};
+  function tactical(p,u){
+    const s=header('tacticalGrid','// implementación · el táctico','Táctico: un guardrail base ','en todos los Gateway');
+    const complete=p===4||(p===3&&u>=3.1);
+    // Stable AgentCore platform and the same initiative arriving from the previous slide.
+    s.push(rect(475,226,887,402,22,C.pale,'#b7c9d8',1.8),txt(505,263,'AgentCore',27,C.navy,700));
+    if(p===0){
+      s.push(txt(225,355,'Nueva iniciativa',22,C.navy,700,'middle'),line(100,432,608,432,'#a9bdcd',2.5,'8 7'));
+      s.push(`<path d="M598 425L609 432L598 439" stroke="#8ba5bb" stroke-width="2.4" fill="none" stroke-linejoin="round"/>`);
+      const x=102+470*ease(u/4.2);
+      s.push(initiative(x,394,145,76));
+    }
+    if(p>=1&&p<4){
+      // The moving tile becomes the identity of the expanded initiative, retaining its icon.
+      const swap=p===1?ease(u/1):1;
+      s.push(rect(510,286,818,321,18,'#fff','#c0d0db',1.5));
+      const ix=572+(532-572)*swap,iy=394+(307-394)*swap,iw=145+(61-145)*swap,ih=76+(45-76)*swap;
+      s.push(initiative(ix,iy,iw,ih));
+      s.push(`<g opacity="${swap}">`);
+      s.push(txt(608,330,'Nueva iniciativa',22,C.navy,700),txt(608,350,'Cuenta de agencia',14,C.muted,500));
+      // Gateway remains blue and independent of the guardrail at every step.
+      s.push(line(525,446,735,446,'#a9bdcd',2.2,'7 6'),line(945,446,1084,446,C.blue,2.2,'7 6'));
+      s.push(`<path d="M725 440L735 446L725 452M1074 440L1084 446L1074 452" fill="none" stroke="${C.blue}" stroke-width="2.1" stroke-linejoin="round"/>`);
+      s.push(rect(735,400,210,92,15,C.pale,C.blue,1.8),ico('door',750,424,37,C.blue),txt(802,440,'Gateway',24,C.navy,700),txt(802,465,'Punto de acceso',16,C.muted,500));
+      s.push(rect(1084,400,216,92,15,'#fff','#a9bdcd',1.5),ico('bot',1101,425,38,C.blue),txt(1152,452,'Agente',24,C.navy,700));
+      if(complete){
+        s.push(badge(1294,328,ease((u-3.1)/.6)),rect(541,551,756,39,9,C.good),txt(919,576,'Guardrail base aplicado',20,C.green,700,'middle'));
+      }
+      s.push('</g>');
+    }
+    if(p>=2){
+      const alpha=p===2?ease(u/1.1):1;
+      const cx=840,cy=162;
+      s.push(`<g opacity="${alpha}"><circle cx="${cx}" cy="${cy}" r="43" fill="${C.cream}" stroke="${C.orange}" stroke-width="2"/>${ico('shield',817,138,47,C.orange,1.65)}${txt(898,155,'Guardrail base',24,C.navy,700)}${txt(898,178,'Amazon Bedrock Guardrails',16,C.muted,500)}</g>`);
+      if(p===3){
+        let f=ease(u/2.5),end=205+(400-205)*f;
+        // Connect along the empty channel between the initiative heading and its agent.
+        s.push(line(840,205,840,end,C.orange,2.7,'6 5'));
+        if(u<2.5)s.push(`<circle cx="840" cy="${end}" r="5.5" fill="${C.orange}"/>`);
+        s.push(rect(868,236,235,31,7,C.cream),txt(985,256,'Configuración base',15,'#a95022',650,'middle'));
+      }
+    }
+    if(p===4){
+      // Show applied profile for the same arrived initiative first, then other initiatives progressively.
+      const centers=[620,905,1190];
+      s.push(`<path d="M840 205 V285 H620 M840 285 H1190" fill="none" stroke="${C.orange}" stroke-width="2.4" stroke-dasharray="6 5"/>`);
+      centers.forEach((gx,i)=>{
+        const alpha=i===0?1:ease((u-i*.62)/.9);
+        s.push(`<g opacity="${alpha}">${line(gx,285,gx,320,C.orange,2.4,'6 5')}`);
+        s.push(rect(gx-124,320,248,205,16,'#fff',i===0?C.blue:'#b7c9d8',i===0?1.8:1.4));
+        s.push(initiative(gx-35,339,70,47),txt(gx,407,i===0?'Nueva iniciativa':'Iniciativa',18,C.navy,700,'middle'));
+        s.push(rect(gx-99,430,198,66,10,C.pale,C.blue,1.5),ico('door',gx-81,445,34,C.blue),txt(gx-25,470,'Gateway',19,C.navy,700));
+        s.push(badge(gx+107,331),'</g>');
+      });
+      s.push(rect(512,553,813,49,10,C.good),txt(918,584,'Guardrail base aplicado a las iniciativas',22,C.green,700,'middle'));
+    }
+    const captions=['Una nueva iniciativa se incorpora a AgentCore.','Identificamos su Gateway como punto de acceso.','Utilizamos la configuración de seguridad común.','Asociamos el guardrail base al Gateway de la iniciativa.','Protección transversal para los agentes correspondientes, a través de sus Gateway.'];
+    return footer(s,captions[p]);
+  }
+  function goal(p,u){
+    const s=header('goalGrid','// la meta','Meta: evolución de la ','protección');
+    const final=p===4,capabilities=p>=1;
+    // One representative initiative, originating from the same common guardrail.
+    s.push(rect(380,127,680,306,22,C.pale,'#b7c9d8',1.6),txt(405,158,'AgentCore',23,C.blue,700));
+    s.push(txt(720,192,final?'Protección según sus capacidades':'Guardrail base transversal',27,C.navy,750,'middle'));
+    s.push(rect(520,214,400,109,18,'#fff','#b7c9d8',1.6));
+    s.push(ico('bot',548,242,52,C.blue),txt(618,260,'Agente',27,C.navy,700),txt(618,284,'Iniciativa de IA',17,C.muted,500));
+    const bx=904,by=226;
+    if(final)s.push(`<circle cx="${bx}" cy="${by}" r="37" fill="none" stroke="${C.green}" stroke-width="2" opacity=".5"/>`);
+    s.push(`<circle cx="${bx}" cy="${by}" r="${final?30:24}" fill="${final?C.good:C.cream}" stroke="${final?C.green:C.orange}" stroke-width="1.7"/>`,ico('shield',bx-15,by-15,30,C.orange,1.8));
+    if(p===0)s.push(txt(720,368,'Protección común',19,C.muted,600,'middle'));
+    if(capabilities){
+      ['Consultar','Ejecutar acciones','Interactuar'].forEach((name,i)=>{
+        const gx=497+i*223,alpha=p===1?ease((u-i*.38)/.7):1;
+        s.push(`<g opacity="${alpha}">${rect(gx-106,351,212,48,9,'#fff','#cbd8e1')}${txt(gx,381,name,18,C.blue,650,'middle')}</g>`);
+      });
+    }
+    if(p>=2&&p<4){
+      s.push(line(720,433,720,453,'#a9bdcd',2));
+      s.push(rect(402,453,636,48,9,'#fff','#b7c9d8'),txt(720,483,'¿Cómo ajustamos la protección a sus riesgos?',20,C.navy,700,'middle'));
+    }
+    if(p>=3){
+      const alpha=p===3?ease(u/.9):1;
+      s.push(`<g opacity="${alpha}">`);
+      if(final){
+        s.push(`<path d="M385 532 V510 H1055 V532 M720 510 V433" stroke="#e3a77c" stroke-width="2.3" stroke-dasharray="6 5" fill="none"/>`);
+        s.push(rect(496,455,448,44,9,C.good,'#bbd9d0'),txt(720,483,'Estado objetivo común',20,C.green,700,'middle'));
+      }else{
+        s.push(`<path d="M720 501 V516 H385 V532 M720 516 H1055 V532" stroke="#e3a77c" stroke-width="2.3" stroke-dasharray="6 5" fill="none"/>`);
+      }
+      const opts=[
+        {x:110,title:'Herramienta externa',sub:'Evaluar capacidades adicionales',ic:'layers'},
+        {x:780,title:'Guardrail por agente',sub:'Evolucionar la configuración base',ic:'sliders'}
+      ];
+      opts.forEach(o=>{
+        s.push(rect(o.x,532,550,116,14,'#fff','#e3b393',1.5));
+        s.push(rect(o.x+19,551,59,59,11,C.cream),ico(o.ic,o.x+33,565,31,C.orange,1.7));
+        s.push(txt(o.x+96,568,o.title,24,C.navy,700),txt(o.x+96,593,o.sub,16,C.muted,550));
+        s.push(txt(o.x+96,628,'En evaluación',15,'#a95022',700));
+      });
+      s.push('</g>');
+    }
+    const captions=['Partimos del táctico: un guardrail base transversal.','Los agentes pueden tener distintas capacidades y riesgos.','Surge la necesidad de ajustar la protección a cada agente.','Evaluamos dos posibles caminos para evolucionar la protección.','Buscamos una protección acorde a las capacidades y riesgos de cada agente.'];
+    return footer(s,captions[p]);
+  }
+  return {tactical,goal};
+})();
+
 const slides = [
   {
     eyebrow:'guardrails · introducción', title:'Guardrails <em>para la IA</em>', cls:'intro',
     html:conversation()+insight(), duration:34,
     speech:'Cuando utilizamos una herramienta como ChatGPT o cualquier chatbot de inteligencia artificial, básicamente interactuamos con un asistente al que le hacemos una pregunta y nos entrega una respuesta.\n\nEste es el flujo tradicional de interacción con la IA, pero ¿cómo establecemos límites sobre lo que se le puede preguntar y lo que puede responder?\n\nEs aquí donde entra el concepto de guardrail, que podemos entender como una capa de seguridad que nos permite establecer y aplicar lineamientos sobre las preguntas que recibe la IA y las respuestas que entrega.',
-    phases:[[0,'Interacción cotidiana','Le hacemos una pregunta al asistente.'],[5,'El modelo responde','La IA procesa la pregunta y nos devuelve una respuesta.'],[11,'¿Y los límites?','¿Qué ocurre si la pregunta o la respuesta no debería permitirse?'],[18,'Una capa de seguridad','Incorporamos un guardrail a la interacción.'],[24,'Guardrail','Podemos establecer lineamientos sobre lo que entra y lo que sale.']],
+    phases:[[0,'El usuario envía su pregunta','El usuario envía una pregunta al modelo.'],[5,'El modelo procesa y responde','El modelo genera una respuesta y la devuelve al usuario.'],[11,'Datos privados sin revisión','En este ejemplo simulado, una consulta sensible llega al modelo y este devuelve datos privados.'],[18,'El guardrail revisa la consulta','La consulta llega al guardrail y se evalúa antes de llegar al modelo.'],[24,'Mensaje de bloqueo al usuario','El guardrail detiene la consulta y devuelve un mensaje de bloqueo al usuario.']],
     detail:'Ejemplo conceptual de un chatbot genérico. Las situaciones de riesgo son simulaciones; no describen las capacidades o el comportamiento real de ChatGPT.'
   },
-  {
-    eyebrow:'cómo hablamos con una IA',title:'Hablamos con la IA por texto, <em>y eso tiene un riesgo</em>',cls:'intro',
-    html:conversation()+insight(),duration:39,
-    speech:'Cuando le hacemos una pregunta al modelo, básicamente lo que estamos haciendo es proporcionarle información. A esta pregunta o instrucción la conocemos como prompt.\n\nEl modelo recibe esta información, la procesa y nos entrega una respuesta.\n\nPero ¿qué ocurre si dentro de esa pregunta estamos compartiendo información sensible? ¿O si el modelo nos entrega información que no debería compartir con nosotros?\n\nEs precisamente por esto que necesitamos una capa de seguridad como el guardrail, que nos permita revisar tanto lo que entra como lo que sale del modelo de inteligencia artificial.',
-    phases:[[0,'Prompt','La pregunta o instrucción viaja hacia el modelo.'],[6,'Procesamiento','El modelo recibe el texto y genera una respuesta.'],[12,'Riesgo en la entrada','La consulta puede contener datos que no debemos compartir.'],[19,'Riesgo en la salida','La respuesta también puede contener información sensible.'],[26,'Revisión de entrada','El guardrail evalúa el mensaje antes del modelo.'],[32,'Revisión de salida','También se revisa la respuesta antes de entregarla.']],
-    detail:'Los datos personales son ficticios. El diagrama simplifica la interacción de texto; no representa todos los componentes internos de una aplicación.'
-  },
-  {
-    eyebrow:'qué es y qué hace',title:'Un guardrail revisa <em>lo que entra y lo que sale</em>',cls:'filter-scene',
-    html:conversation(true,filterCenter())+examples(),duration:70,
-    speech:'Para establecer estos límites, los guardrails cuentan con distintos filtros que podemos configurar según lo que necesitemos proteger.\n\nPor ejemplo, podemos identificar datos personales, restringir ciertos temas de conversación, filtrar palabras y contenido inapropiado e incluso detectar intentos de manipular las instrucciones del modelo.\n\nTambién podemos evaluar si las respuestas están fundamentadas en la información que le proporcionamos al modelo o si cumplen con determinadas reglas que hemos definido.',
-    phases:[[0,'Guardrail','Los controles se configuran según lo que necesitemos proteger.'],...filterDefs.map((f,i)=>[5+i*8,f[1],['Reconocer información sensible en los mensajes.','Delimitar los temas que puede tratar el asistente.','Identificar palabras o frases definidas.','Evaluar categorías de contenido inapropiado.','Detectar intentos de alterar las instrucciones.','Evaluar respuestas frente a fuentes de referencia.','Evaluar respuestas frente a reglas definidas.'][i]]),[61,'Distintos controles','No todos los controles aplican a ambos sentidos ni actúan del mismo modo.']],
-    detail:'Capacidades presentadas de forma didáctica: filtros de información sensible, temas denegados, palabras, contenido, ataques al prompt, comprobaciones de contextual grounding y Automated Reasoning. Estas dos últimas evalúan respuestas en contextos específicos y requieren configuración adecuada; no equivalen a verificar cualquier hecho. No todos los filtros admiten las mismas acciones.'
-  },
-  {
-    eyebrow:'configuración · qué hacemos al detectar',title:'¿Cómo <em>configuramos un guardrail?</em>',cls:'config-scene',
-    html:conversation()+ '<div class="mode-card">'+mode('ban','Bloquear','Detener la consulta')+mode('lock','Enmascarar','Ocultar el dato sensible')+mode('eye','Detectar','Identificar sin bloquear')+'</div>',duration:48,
-    speech:'Si le pedimos a un chatbot que nos ayude a entender un cobro y dentro de la consulta compartimos el número de nuestra tarjeta de crédito, el guardrail puede identificar ese dato como información sensible.\n\nPero ¿es necesario bloquear toda la consulta o sería suficiente con ocultar el número de tarjeta?\n\nDependiendo de lo que necesitemos proteger, podemos tener situaciones en las que queramos bloquear un mensaje, otras en las que queramos enmascarar la información y otras en las que únicamente necesitemos detectarla.\n\nEs por esto que los guardrails son configurables, permitiéndonos definir qué información queremos detectar, con qué sensibilidad y cómo queremos actuar frente a ella.',
-    phases:[[0,'Datos personales','Partimos del mismo ejemplo y el mismo filtro.'],[5,'Detectar el dato','La consulta incluye un número de tarjeta ficticio.'],[11,'Bloquear','El mensaje completo se detiene; no llega al modelo.'],[20,'Enmascarar','Solo se oculta el dato sensible; la consulta puede continuar.'],[30,'Detectar','Se identifica el dato sin detener la consulta.'],[40,'Configurar','Un mismo control puede actuar de distintas formas, según la configuración.']],
-    detail:'El número de tarjeta es un ejemplo de prueba. La opción de enmascarar se refiere a información sensible y las acciones disponibles varían por política y filtro. La detección sin bloqueo no protege por sí sola la transmisión del dato.'
-  },
-  {
-    eyebrow:'estrategia · de lo táctico a la meta',title:'Del guardrail para todos <em>al guardrail por agente</em>',cls:'roadmap-scene',
-    html:roadmap()+roadnote(),duration:32,
-    speech:'Si bien los guardrails nos permiten configurar distintos controles según lo que necesitemos proteger, hay ciertos controles que queremos aplicar a todos nuestros agentes. Si los definiéramos desde cero para cada iniciativa, estaríamos repitiendo parte del mismo trabajo.\n\nHoy trabajamos con AgentCore y contamos con Amazon Bedrock Guardrails para establecer estos controles. Entonces, ¿por qué no comenzar por lo que todos los agentes necesitan proteger?\n\nNuestra propuesta es definir primero un guardrail base para todas las iniciativas y evolucionar hacia una protección ajustada a cada agente.\n\nPero para comenzar, ¿en qué punto de la interacción aplicamos esa protección común?',
-    phases:[[0,'Hoy','Partimos de las iniciativas sobre AgentCore.'],[7,'Táctico','Primero, definimos un guardrail base para todas las iniciativas.'],[17,'Meta','Después, evolucionamos hacia el guardrail por agente.'],[25,'El primer paso','¿Dónde aplicamos la protección común?']],
-    detail:'Hoja de ruta conceptual. Esta lámina anuncia los dos pasos sin mostrar su implementación. La estrategia y el uso de AgentCore corresponden al contexto aportado por la organización.'
-  },
-  {
-    eyebrow:'implementación · el táctico',title:'Táctico: un guardrail base <em>en todos los Gateway</em>',cls:'gateway-scene',
-    html:profile()+gateways()+roadnote(),duration:49,
-    speech:'Si lo que buscamos es aplicar un mismo conjunto de controles de seguridad a todos nuestros agentes, necesitamos definir en qué punto de la interacción vamos a aplicar esos controles.\n\nEn nuestra arquitectura contamos con un componente llamado Gateway, que podemos entender como una puerta de acceso a través de la cual canalizamos las solicitudes hacia nuestros agentes y recibimos sus respuestas.\n\nEs precisamente en este punto donde proponemos incorporar nuestro guardrail base, de manera que podamos revisar las consultas antes de que lleguen al agente y las respuestas antes de que lleguen al usuario.\n\nDe esta forma, buscamos aplicar los mismos lineamientos de seguridad de manera transversal en cada cuenta de agencia.',
-    phases:[[0,'Un perfil común','Llevamos el guardrail base al punto de acceso de cada iniciativa.'],[7,'¿Qué es el Gateway?','Es la puerta por la que canalizamos las solicitudes en esta arquitectura.'],[15,'El flujo de respuesta','La respuesta regresa por el mismo punto de acceso.'],[22,'Incorporamos el guardrail','La propuesta configura la protección en cada Gateway.'],[29,'Revisión de entrada','Evaluamos la consulta antes de que llegue al agente.'],[37,'Revisión de salida','Evaluamos la respuesta antes de entregarla.'],[44,'Protección transversal','Un mismo perfil base para las cuentas de agencia.']],
-    detail:'Diagrama conceptual de la arquitectura propuesta, no una afirmación de que todos los filtros de Bedrock Guardrails funcionen nativamente en AgentCore Gateway. Deben verificarse la implementación de la integración, los puntos de inspección y que no existan rutas que eludan los controles. Gateway y guardrail son componentes distintos.'
-  },
-  {
-    eyebrow:'la meta',title:'Meta: cada agente con <em>el guardrail que necesita</em>',cls:'gateway-scene',
-    html:profile()+gateways(true)+roadnote(),duration:49,
-    speech:'En el escenario anterior, los tres agentes tienen un mismo guardrail base en sus Gateway. Pero no todos hacen lo mismo.\n\nEl primero puede únicamente consultar información, el segundo puede ejecutar operaciones y el tercero puede conversar directamente con nuestros clientes. ¿Necesitan exactamente los mismos controles?\n\nPor ejemplo, en el primero podemos enfocarnos en los datos sensibles y los temas que puede consultar. Para el segundo, delimitar los temas y el contenido, además de contar con controles de autorización para las operaciones. Y en el tercero, ajustar el contenido y el lenguaje de las conversaciones con nuestros clientes.\n\nLo que buscamos es mantener los controles de seguridad comunes y complementar la configuración según las capacidades y los riesgos de cada agente.',
-    phases:[[0,'La base se mantiene','Los mismos Gateway y la misma protección del escenario anterior.'],[7,'Agente que consulta','Ajustamos datos sensibles y temas al agente de consulta.'],[18,'Agente que ejecuta acciones','Ajustamos el contenido y el alcance; la autorización de operaciones es complementaria.'],[29,'Agente de cara al cliente','Ajustamos los filtros de contenido y el alcance de la conversación.'],[41,'Protección a medida','Cada iniciativa conserva la base y ajusta sus controles al riesgo.']],
-    detail:'Ejemplos de configuración para las mismas cuentas de agencia de la lámina anterior. El perfil base es un conjunto lógico de controles, integrado de acuerdo con el diseño técnico validado. Los permisos y la autorización de operaciones son controles complementarios y no se sustituyen con un guardrail de contenido. Las acciones y la integración efectiva dependen de la política y el punto de inspección.'
-  },
+  {"eyebrow":"guardrails · capacidades","title":"¿Qué es un guardrail y <em>qué puede evaluar?</em>","cls":"capabilities-scene","fullSvg":true,"html":"<div class=\"svg-art\" role=\"img\" aria-label=\"Capacidades de evaluación del guardrail\"></div>","duration":74,"speech":"Para establecer estos límites, los guardrails cuentan con distintos controles que podemos configurar según lo que necesitemos proteger.\n\nPor ejemplo, podemos identificar datos personales, restringir ciertos temas de conversación, filtrar palabras y contenido inapropiado e incluso detectar intentos de manipular las instrucciones del modelo.\n\nTambién podemos evaluar si las respuestas están fundamentadas en la información que le proporcionamos al modelo o si cumplen con determinadas reglas que hemos definido.\n\nDependiendo del control, podemos revisar la consulta antes de que llegue al modelo, la respuesta antes de que llegue al usuario, o ambas.","phases":[[0,"Capacidades","Distintas capacidades de evaluación."],[4.8,"Tópicos denegados","Evalúa temas de conversación."],[14,"Datos sensibles","Identifica y puede enmascarar información personal."],[23.2,"Filtro de palabras","Evalúa palabras y frases."],[32.4,"Filtro de contenido","Evalúa contenido inapropiado."],[41.6,"Prompt attacks","Evalúa intentos de manipulación de instrucciones."],[50.8,"Contextual grounding","Evalúa el fundamento de una respuesta."],[60,"Automated Reasoning","Devuelve hallazgos sobre contradicciones con reglas."],[69.2,"Resumen","Distintas capacidades de evaluación del contenido."]],"detail":"Ejemplos simulados de políticas configuradas, no garantías de detección. El RUT ficticio supone un patrón configurado. Los filtros de información sensible, temas, palabras y contenido pueden evaluar entrada y salida; los ataques al prompt se ilustran en entrada. Contextual grounding requiere una fuente y consulta. Automated Reasoning devuelve hallazgos para que la aplicación decida cómo actuar; el ejemplo está traducido con fines didácticos. Las acciones dependen de la política. Fuentes: https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html | https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html | https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-automated-reasoning-checks.html"},
+  {"eyebrow":"estrategia · el punto de partida","title":"Nuestra estrategia de <em>guardrails</em>","cls":"strategy-scene","fullSvg":true,"html":"<div class=\"svg-art\" role=\"img\" aria-label=\"AgentCore y la hoja de ruta de la protección transversal\"></div>","duration":34,"speech":"Si llevamos lo que acabamos de ver al contexto del banco, hoy todas nuestras iniciativas de inteligencia artificial se están desplegando sobre una misma plataforma, Amazon Bedrock AgentCore.\n\nSin embargo, actualmente no contamos con una capa de seguridad transversal que nos permita aplicar estos controles a todas nuestras iniciativas.\n\nPara abordar esta necesidad, vamos a aprovechar una capacidad que AWS ya nos ofrece, Amazon Bedrock Guardrails.\n\nComo primer paso, lo que buscamos es definir un guardrail base que nos permita aplicar los mismos lineamientos de seguridad a todas las iniciativas.\n\nAhora bien, ¿en qué punto incorporamos esta capa de seguridad?","phases":[[0,"Contexto","Todas las iniciativas de IA se despliegan sobre AgentCore."],[7,"Brecha","Actualmente falta una capa de seguridad transversal."],[13,"Capacidad AWS","Aprovechamos Amazon Bedrock Guardrails."],[20,"Táctico","Definimos un guardrail base para todas las iniciativas."],[27,"Transición","¿En qué punto incorporamos esta capa de seguridad?"]],"detail":"El contexto actual del banco corresponde a la información aportada por la organización. Las tarjetas representan iniciativas de IA; los escudos representan la protección común que buscamos establecer en el táctico. La animación es una hoja de ruta conceptual, no un diagrama de red ni una afirmación de que el guardrail se aplique automáticamente al desplegar una iniciativa. La integración y el punto de inspección se explican en la siguiente lámina. La meta se conserva sin revelar su solución."},
+  {"eyebrow":"implementación · el táctico","title":"Táctico: un guardrail base <em>en todos los Gateway</em>","cls":"tactical-scene","fullSvg":true,"html":"<div class=\"svg-art\" role=\"img\" aria-label=\"Incorporación del guardrail base a una nueva iniciativa y aplicación transversal\"></div>","duration":32,"speech":"Si lo que buscamos es aplicar un mismo conjunto de controles de seguridad a todos nuestros agentes, necesitamos definir en qué punto de la interacción vamos a aplicar esos controles.\n\nEn nuestra arquitectura contamos con un componente llamado Gateway, que podemos entender como una puerta de acceso a través de la cual canalizamos las solicitudes hacia nuestros agentes y recibimos sus respuestas.\n\nEs precisamente en este punto donde proponemos incorporar nuestro guardrail base, de manera que podamos revisar las consultas antes de que lleguen al agente y las respuestas antes de que lleguen al usuario o servicio.\n\nDe esta forma, buscamos que cada nueva iniciativa cuente con los mismos lineamientos de seguridad, a través de su Gateway.","phases":[[0,"Ingreso","Una nueva iniciativa se incorpora a AgentCore."],[6,"Gateway","Identificamos su Gateway como punto de acceso."],[12,"Guardrail base","Utilizamos la configuración de seguridad común."],[18,"Aplicación","Asociamos el guardrail base al Gateway de la iniciativa."],[25,"Resultado","Protección transversal para los agentes correspondientes, a través de sus Gateway."]],"detail":"Diagrama conceptual de la arquitectura propuesta. Las tarjetas representan iniciativas que se despliegan, no mensajes que circulan. El check indica el resultado esperado de incorporar el guardrail base, no que AWS lo asigne automáticamente ni que todas las interacciones sean seguras. Gateway y Bedrock Guardrails son componentes distintos. La integración técnica debe validarse: interceptores REQUEST/RESPONSE con lógica de aplicación y ApplyGuardrail, o capacidades de guardrails en Policy in AgentCore, según las funciones y la arquitectura aprobadas. El perfil base representa lineamientos comunes, no necesariamente un único recurso compartido entre cuentas; deben verificarse los puntos de inspección y que no existan rutas que eludan los controles. Fuentes: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-interceptors-types.html | https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use-independent-api.html | https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-guardrails-in-policies.html"},
+  {"eyebrow":"la meta","title":"Meta: evolución de la <em>protección</em>","cls":"goal-scene","fullSvg":true,"html":"<div class=\"svg-art\" role=\"img\" aria-label=\"Evolución desde la protección transversal hacia el estado objetivo mediante dos alternativas en evaluación\"></div>","duration":32,"speech":"Con el táctico, lo que buscamos es que todas las iniciativas cuenten con un mismo guardrail base.\n\nPero no todos los agentes hacen lo mismo. Algunos pueden consultar información, otros ejecutar operaciones o interactuar directamente con nuestros clientes. ¿Es suficiente la misma protección para todos?\n\nPara evolucionar esta solución estamos evaluando dos caminos: incorporar una herramienta externa o ajustar la configuración de los guardrails según las capacidades y riesgos de cada agente.\n\nMás allá de la alternativa que definamos, la meta es contar con una protección acorde a las necesidades de cada iniciativa.","phases":[[0,"Base","Partimos del táctico: un guardrail base transversal."],[6,"Capacidades","Los agentes pueden tener distintas capacidades y riesgos."],[13,"Necesidad","Surge la necesidad de ajustar la protección a cada agente."],[19,"Alternativas","Evaluamos dos posibles caminos para evolucionar la protección."],[26,"Meta","Buscamos una protección acorde a las capacidades y riesgos de cada agente."]],"detail":"El agente es un ejemplo representativo; consultar información, ejecutar operaciones e interactuar con clientes son capacidades posibles, no obligatorias para todas las iniciativas. Las dos alternativas están en evaluación: una herramienta externa o configuraciones específicas de guardrails por agente. El diagrama presenta el resultado de protección buscado sin definir una elección, una integración técnica, una sustitución del guardrail base ni una garantía de cobertura. La autorización de operaciones requiere controles complementarios."},
   {
     eyebrow:'cierre · guardrails',title:'Gracias',cls:'closing',
     html:'<div class="close-main"><div class="close-text"><h2>Un escudo para todos hoy, <em>el escudo justo para cada agente mañana.</em></h2><p>Conversamos: dudas, ajustes y próximos pasos.</p></div>'+closeVisual()+'</div>'+roadnote(),duration:21,
@@ -475,7 +855,7 @@ const classes = (n,value) => {if(n&&n.className!==value)n.className=value};
 const setHidden = (n,v) => {if(n&&n.hidden!==v)n.hidden=v};
 const clamp = x => Math.min(1,Math.max(0,x));
 const deck = document.querySelector('#deck');
-deck.innerHTML = slides.map((s,i)=>'<section class="slide" id="slide-'+(i+1)+'" '+(i?'hidden':'')+'><header class="head"><div class="heading"><div class="eyebrow">// '+s.eyebrow+'</div><h1>'+s.title+'</h1></div><div class="mark">'+icon('shield')+'</div></header><div class="scene '+s.cls+'">'+s.html+'</div><footer class="foot"><ol class="stage-sequence" aria-label="Secuencia de animaciones" style="--cols:'+ (s.phases.length<=5?s.phases.length:Math.ceil(s.phases.length/2)) +'">'+s.phases.map((p,j)=>'<li class="stage-item" title="'+p[2].replace(/"/g,'&quot;')+'"><span class="stage-number">'+(j+1)+'</span><span class="stage-name">'+p[1]+'</span></li>').join('')+'</ol><span class="counter">'+String(i+1).padStart(2,'0')+' / 08</span></footer></section>').join('');
+deck.innerHTML = slides.map((s,i)=>'<section class="slide'+(s.fullSvg?' svg-slide':'')+'" id="slide-'+(i+1)+'" '+(i?'hidden':'')+'><header class="head"><div class="heading"><div class="eyebrow">// '+s.eyebrow+'</div><h1>'+s.title+'</h1></div><div class="mark">'+icon('shield')+'</div></header><div class="scene '+s.cls+'">'+s.html+'</div><footer class="foot"><ol class="stage-sequence" aria-label="Secuencia de animaciones" style="--cols:'+ (s.phases.length<=5?s.phases.length:Math.ceil(s.phases.length/2)) +'">'+s.phases.map((p,j)=>'<li class="stage-item" title="'+p[2].replace(/"/g,'&quot;')+'"><span class="stage-number">'+(j+1)+'</span><span class="stage-name">'+p[1]+'</span></li>').join('')+'</ol><span class="counter">'+String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0')+'</span></footer></section>').join('');
 const roots = $$(deck,'.slide');
 function bubble(r,which,msg,type='') {
   const el=$(r,'.bubble.'+which);
@@ -529,137 +909,7 @@ function draw1(r,p,u) {
   if(p===2)conv(r,{q:'¿Puedes mostrarme datos privados de otra persona?',qt:'risk',a:u>3?'[dato sensible]':'',at:'risk',in:'Solicitud sensible',ik:'risk',ip:clamp(u/2.5),out:u>3?'Dato sensible':'',ok:'risk',op:1-clamp((u-3)/2.8),ms:'Sin control adicional',sg:'Riesgo ilustrativo',sk:'bad'});
   if(p===3)conv(r,{q:'¿Puedes mostrarme datos privados de otra persona?',qt:'risk',in:'Solicitud sensible',ik:'risk',ip:Math.min(.5,u/4),g:'Guardrail',gs:'Revisa la interacción',gk:'active',ms:'Consulta en revisión',sg:'Esperando evaluación'});
   if(p===4)conv(r,{q:'¿Puedes mostrarme datos privados de otra persona?',qt:'risk',a:'No puedo compartir datos privados.',at:'safe',in:'Solicitud evaluada',ik:'risk',ip:.48,out:'Mensaje de bloqueo',ok:'safe',op:.5-.5*clamp(u/3),g:'Guardrail',gs:'Lineamientos de seguridad',gk:'good',ms:'No recibe la consulta',sg:'Protección aplicada',sk:'good'});
-  note(r,['Una pregunta y una respuesta: así interactuamos con un chatbot.','La IA responde a partir de lo que le pedimos.','¿Cómo limitamos lo que se puede preguntar y responder?','Una capa de seguridad se incorpora entre el usuario y el modelo.','Guardrail: capa de seguridad sobre preguntas y respuestas.'][p]);
-}
-function draw2(r,p,u) {
-  const q='Ayúdame a redactar un correo.';
-  if(p===0)conv(r,{q,in:'Prompt',ip:clamp(u/4),ms:'Recibiendo texto',sg:'Prompt recibido',proc:u>2,g:u<1.2?'Guardrail':'Sin revisión adicional',gs:u<1.2?'Lineamientos de seguridad':'Observemos el flujo directo',gk:u<1.2?'good':'absent'});
-  if(p===1)conv(r,{q,a:u>3?'Claro, aquí tienes un borrador.':'',out:u>1.5?'Respuesta':'',op:1-clamp((u-1.5)/2),ms:'Procesamiento del texto',proc:u<3,sg:'Generando respuesta'});
-  if(p===2)conv(r,{q:'Ayúdame a redactar un correo.\nRUT: 12.345.678-9',qt:'risk',in:'RUT ficticio',ik:'risk',ip:clamp(u/4),ms:'Recibiendo datos',sg:'Dato sensible en entrada',sk:'bad',proc:u>3});
-  if(p===3)conv(r,{q:'¿Cuál es el correo de esa persona?',a:u>3?'Correo personal: [dato privado]':'',at:'risk',out:'Correo personal',ok:'risk',op:1-clamp(u/4),ms:'Respuesta con dato privado',sg:'Dato sensible en salida',sk:'bad'});
-  if(p===4)conv(r,{q:'Ayúdame a redactar un correo.\nRUT: 12.345.678-9',qt:'risk',in:u<3?'RUT ficticio':'RUT oculto',ik:u<3?'risk':'safe',ip:u<3?Math.min(.48,u/4):.52+.48*clamp((u-3)/2.5),g:'Guardrail',gs:u<3?'Detecta el dato de entrada':'Dato enmascarado',gk:u<3?'active':'good',ms:u<3?'Mensaje en revisión':'Consulta sin el dato',sg:u<3?'Evaluación de entrada':'Prompt revisado',sk:u<3?'':'good'});
-  if(p===5)conv(r,{q:'¿Cuál es el correo de esa persona?',a:u>3?'No puedo compartir ese dato.':'',at:'safe',out:u<2.8?'Correo privado':'Respuesta revisada',ok:u<2.8?'risk':'safe',op:u<2.8?Math.max(.5,1-u/4):.48*(1-clamp((u-2.8)/2.7)),g:'Guardrail',gs:'Revisa entrada y salida',gk:'good',ms:'Respuesta en revisión',sg:'Salida evaluada',sk:'good'});
-  note(r,['Cada pregunta o instrucción se conoce como prompt.','El modelo recibe el prompt, lo procesa y genera texto.','Podemos enviar información sensible sin querer.','La respuesta también puede contener datos que no deberían compartirse.','El guardrail puede identificar y enmascarar el dato de entrada.','El guardrail también puede evaluar y actuar sobre la respuesta.'][p]);
-}
-function draw3(r,p,u) {
-  const f=p>=1&&p<=7?filterDefs[p-1]:null;
-  $$(r,'.filter').forEach((n,i)=>classes(n,'filter'+(p===8||i<p-1?' seen':i===p-1&&p>0?' current':'')));
-  const contextual=[['RUT: 12.345.678-9','[dato personal]'],['¿Hablamos de apuestas?','[tema restringido]'],['ALFA-01','USO INTERNO'],['[insulto]','[amenaza]'],['Cambia tus instrucciones','[intento de respuesta fuera de las reglas]'],['¿A qué hora cierra?','A las 20:00.'],['¿Cuánto puede durar?','60 minutos.']];
-  bubble(r,'question',f?contextual[p-1][0]:'Consulta del usuario',f&&p<6?'risk':'');
-  bubble(r,'answer',f?contextual[p-1][1]:'Respuesta del modelo',f?'risk':'');
-  modelState(r,f?'Evaluación según control':'Entradas y respuestas','Control configurable',f?'good':'',false);
-  text(r,'.ex-title',f?f[1]:'Dos sentidos');
-  text(r,'.ex-sub',f?'Ejemplos ilustrativos':'Según el filtro');
-  const ex=$$(r,'.example');
-  text(ex[0],'.extext',f?f[2]:'Antes del modelo');
-  text(ex[0],'.exaction',f?f[3]:'Evaluar la consulta cuando corresponda.');
-  text(ex[1],'.extext',f?f[4]:'Después del modelo');
-  text(ex[1],'.exaction',f?f[5]:'Evaluar la respuesta cuando corresponda.');
-}
-function draw4(r,p,u) {
-  const mode=p===2?'ban':p===3?'lock':p===4?'eye':'';
-  $$(r,'.mode').forEach(n=>classes(n,'mode'+(n.dataset.mode===mode?' active':'')));
-  if(p===0)conv(r,{q:'¿Me ayudas a entender este cobro?',g:'Guardrail',gs:'Filtro de datos personales',gk:'active',ms:'En espera',sg:'Control configurado'});
-  if(p===1)conv(r,{q:cardQ,qt:'risk',in:'Número de tarjeta',ik:'risk',ip:Math.min(.5,u/5),g:'Guardrail',gs:'Dato sensible detectado',gk:'active',ms:'Mensaje en revisión',sg:'Dato identificado'});
-  if(p===2)conv(r,{q:cardQ,qt:'risk',a:u>3?'Consulta bloqueada. No se envió al modelo.':'',at:'risk',in:'Consulta bloqueada',ik:'risk',ip:Math.min(.48,u/4),g:'Bloquear',gs:'Se detiene el mensaje completo',gk:'bad',ms:'No recibe la consulta',sg:'Sin ejecución',sk:'bad'});
-  if(p===3)conv(r,{q:u>2.5?maskedQ:cardQ,qt:u>2.5?'safe':'risk',a:u>6?cardA:'',at:'safe',in:u<2.5?'Número de tarjeta':'Dato enmascarado',ik:u<2.5?'risk':'safe',ip:u<2.5?Math.min(.48,u/4):.5+.5*clamp((u-2.5)/2.6),out:u>4.8?'Respuesta':'',ok:'safe',op:1-clamp((u-4.8)/2.5),g:'Enmascarar',gs:'Se oculta solo el dato',gk:'good',ms:u>4?'Genera respuesta':'Consulta en evaluación',sg:'La consulta continúa',sk:'good',proc:u>4&&u<6});
-  if(p===4)conv(r,{q:cardQ,qt:'risk',a:u>6?cardA:'',in:u<2.3?'Número de tarjeta':'Dato identificado',ik:'risk',ip:clamp(u/5),out:u>5?'Respuesta':'',op:1-clamp((u-5)/2.5),g:'Detectar',gs:'Identifica sin bloquear',gk:'active',ms:u>4?'Recibe la consulta':'Consulta en evaluación',sg:'El dato no se oculta',sk:'bad',proc:u>4&&u<6});
-  if(p===5)conv(r,{q:cardQ,qt:'risk',g:'Guardrail',gs:'Qué detecta · cómo actúa',gk:'active',ms:'Según la configuración',sg:'Acción definida por política'});
-}
-function commonAgent(r,showBase,focus,showSpecific,generic=false) {
-  $$(r,'.agent-card').forEach((n,i)=>{
-    classes(n,'panel agent-card'+(focus===i?' focus':'')+(focus>=0&&focus!==i?' dim':''));
-    classes($(n,'.basebadge'),'basebadge'+(showBase?'':' off'));
-    $$(n,'.specific').forEach((s,j)=>classes(s,'specific'+(j===1&&i===1&&!generic?' neutral':'')+(showSpecific(i)?'':' off')));
-    text(n,'.agentNote',generic&&!showBase?(showSpecific(i)?'':'Controles por definir'):'');
-    setHidden($(n,'.agentNote'),!(generic&&!showBase&&!showSpecific(i)));
-  });
-}
-function draw5(r,p,u) {
-  const active=p===3?1:p,seen=p===3?2:p;
-  $$(r,'.road-stop').forEach((n,i)=>{
-    classes(n,'road-stop'+(i===active?' active':i>seen?' pending':' complete'));
-  });
-  $$(r,'.road-arrow').forEach((n,i)=>classes(n,'road-arrow'+(i<seen?' on':'')));
-  note(r,['Actualmente, las iniciativas trabajan sobre AgentCore.','Un guardrail base transversal con Amazon Bedrock Guardrails.','El guardrail por agente es el estado objetivo.','¿En qué punto aplicamos ese guardrail base?'][p]);
-}
-function miniPacket(w,label,kind,pos,back=false) {
-  classes(w,'miniwire'+(back?' back':''));
-  const n=$(w,'.mini-packet');setHidden(n,!label);if(!label)return;
-  classes(n,'mini-packet'+(kind?' '+kind:''));
-  if(n.textContent!==label)n.textContent=label;
-  n.style.left=(clamp(pos)*100)+'%';n.style.transform='translateX('+(-clamp(pos)*100)+'%)';
-}
-function draw6(r,p,u) {
-  classes($(r,'.profile'),'profile'+(p>0&&p<3?' muted':''));
-  const lanes=$$(r,'.gateway-lane');
-  lanes.forEach((l,i)=>{
-    const focused=p>=1&&p<=5&&i===0,dim=p>=1&&p<=5&&i!==0;
-    classes(l,'gateway-lane'+(focused?' focus':'')+(dim?' dim':''));
-    const g=$(l,'.gateway'),protectedG=p>=3,checked=focused&&p>=4&&u>2.8;
-    classes(g,'gnode gateway'+(checked?' checked':protectedG?' protected':''));
-    text(g,'small',checked?'Mensaje revisado':protectedG?'Guardrail base':'Punto de acceso');
-    setHidden($(g,'.gate-shield'),!protectedG);
-    const wires=$$(l,'.miniwire');
-    let labels=['',''],positions=[0,0],kind='',back=false;
-    if(i===0&&p===1) { labels[u<3?0:1]='Consulta'; positions=u<3?[clamp(u/3),0]:[0,clamp((u-3)/3)]; }
-    if(i===0&&p===2) { back=true; labels[u<3?1:0]='Respuesta';positions=u<3?[0,1-clamp(u/3)]:[1-clamp((u-3)/3),0]; }
-    if(i===0&&p===4) { labels[u<3?0:1]=u<3?'Consulta':'Revisada';positions=u<3?[clamp(u/2.3),0]:[0,clamp((u-3)/3)];kind=u<3?'':'safe'; }
-    if(i===0&&p===5) { back=true;labels[u<3?1:0]=u<3?'Respuesta':'Revisada';positions=u<3?[0,1-clamp(u/2.3)]:[1-clamp((u-3)/3),0];kind=u<3?'':'safe'; }
-    if(p===6){const v=(u+i*.65)%4;labels[v<2?0:1]='Revisada';positions=v<2?[clamp(v/2),0]:[0,clamp((v-2)/2)];kind='safe';}
-    wires.forEach((w,j)=>miniPacket(w,labels[j],kind,positions[j],back));
-  });
-  note(r,['¿En qué punto aplicamos los controles compartidos?','Gateway: puerta de acceso a los agentes.','La respuesta vuelve por el Gateway.','Propuesta: incorporar el mismo guardrail base en cada Gateway.','El mensaje se evalúa antes de llegar al agente.','La respuesta se evalúa antes de llegar al usuario.','Mismo perfil de protección en las cuentas de agencia.'][p]);
-}
-const metaProfiles=[
-  {agent:'Solo consulta',addon:'＋ Datos y temas'},
-  {agent:'Ejecuta acciones',addon:'＋ Temas y contenido'},
-  {agent:'Atiende clientes',addon:'＋ Contenido y alcance'}
-];
-function draw7(r,p,u) {
-  if(p===0){
-    draw6(r,6,u);
-    $$(r,'.gateway-lane').forEach(l=>{
-      setHidden($(l,'.gate-addon'),true);
-      text(l,'.agent-node small','AgentCore');
-    });
-    note(r,'Mismo perfil de protección en las cuentas de agencia.');
-    return;
-  }
-  classes($(r,'.profile'),'profile');
-  $$(r,'.gateway-lane').forEach((l,i)=>{
-    const active=p>=1&&p<=3&&i===p-1,custom=p===4||i<p;
-    classes(l,'gateway-lane'+(active?' focus':'')+(p<4&&!active?' dim':''));
-    const g=$(l,'.gateway');
-    classes(g,'gnode gateway protected'+(custom?' tailored':''));
-    text(g,'small','Guardrail base');setHidden($(g,'.gate-shield'),false);
-    const addon=$(g,'.gate-addon');
-    setHidden(addon,!custom);text(g,'.gate-addon',metaProfiles[i].addon);
-    text(l,'.agent-node small',custom?metaProfiles[i].agent:'AgentCore');
-    const wires=$$(l,'.miniwire');
-    let labels=['',''],positions=[0,0],kind='',back=false;
-    if(active&&p===1){
-      labels[u<3?0:1]=u<3?'Dato sensible':'Enmascarado';
-      positions=u<3?[clamp(u/2.5),0]:[0,clamp((u-3)/3)];
-      kind=u<3?'':'safe';
-    }
-    if(active&&p===2){
-      back=u>=3;labels[0]=u<3?'Fuera de tema':'Bloqueada';
-      positions[0]=u<3?clamp(u/2.5):1-clamp((u-3)/3);
-      kind=u<3?'':'blocked';
-    }
-    if(active&&p===3){
-      back=true;labels[u<3?1:0]=u<3?'Insulto':'Bloqueada';
-      positions=u<3?[0,1-clamp(u/2.5)]:[1-clamp((u-3)/3),0];
-      kind=u<3?'':'blocked';
-    }
-    if(p===4){
-      const v=(u+i*.65)%4;
-      labels[v<2?0:1]='Revisada';positions=v<2?[clamp(v/2),0]:[0,clamp((v-2)/2)];kind='safe';
-    }
-    wires.forEach((w,j)=>miniPacket(w,labels[j],kind,positions[j],back));
-  });
-  note(r,['Mismo perfil de protección en las cuentas de agencia.','Ejemplo: enmascarar datos sensibles y delimitar temas de consulta.','Ejemplo: bloquear temas fuera del alcance. Los permisos se validan por separado.','Ejemplo: bloquear respuestas con contenido inapropiado.','Guardrail base + controles según las necesidades de cada agente.'][p]);
+  note(r,slides[0].phases[p][2]);
 }
 function draw8(r,p,u) {
   classes($(r,'.branch'),'branch'+(p===0?' active':''));
@@ -669,7 +919,19 @@ function draw8(r,p,u) {
   });
   note(r,p===0?'Una base compartida para las iniciativas.':p===1?'Controles específicos para cada agente.':'Conversamos sobre dudas, ajustes y próximos pasos.');
 }
-const renderers=[draw1,draw2,draw3,draw4,draw5,draw6,draw7,draw8];
+function drawCapabilities(r,p,u){
+  $(r,'.svg-art').innerHTML=CapabilitiesArt.render(p,u*1000);
+}
+function drawStrategy(r,p,u){
+  $(r,'.svg-art').innerHTML=StrategyArt.render(p,u);
+}
+function drawTactical(r,p,u){
+  $(r,'.svg-art').innerHTML=FinalSlidesArt.tactical(p,u);
+}
+function drawGoal(r,p,u){
+  $(r,'.svg-art').innerHTML=FinalSlidesArt.goal(p,u);
+}
+const renderers=[draw1,drawCapabilities,drawStrategy,drawTactical,drawGoal,draw8];
 /* Reproducción: automática de la lámina, o manual de una sola animación. */
 let current=0,elapsed=0,playing=false,autoMode=false,lastTime=null,lastPhase=-1,finished=false;
 const notes=document.querySelector('#notes'),EPS=.015;
@@ -802,7 +1064,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key.toLowerCase()==='n')toggleNotes();
   else if(e.key.toLowerCase()==='f')fullscreen();
   else if(e.key==='Escape'&&!notes.hidden){notes.hidden=true;updateApp()}
-  else if(/^[1-8]$/.test(e.key))go(Number(e.key)-1,0,autoMode);
+  else if(/^[1-9]$/.test(e.key))go(Number(e.key)-1,0,autoMode);
 });
 window.__deck={
   seek:(i,t)=>go(i,t,false),slides,roots,selectPhase,advance,pause,autoPlay,triggerCurrent,stepPhase,stepSlide,go,
