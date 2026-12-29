@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guardrails para la IA · Presentación</title>
+<style>
+:root {
+  --navy:#172b47; --muted:#617488; --blue:#466985; --orange:#e96b28;
+  --green:#28796d; --red:#b64739; --line:#dce4ea; --paper:#fcfcfb;
+  --pale:#eef3f7; --cream:#fff2e7; --good:#e7f4ef; --bad:#fcebe8;
+  font-family:Inter, "Segoe UI", Arial, sans-serif; color:var(--navy);
+}
+* {box-sizing:border-box}
+body {margin:0;background:#f0f2f4;overflow:hidden}
+button,input {font:inherit}
+button {cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible {outline:3px solid #e96b28;outline-offset:4px}
+button:disabled {opacity:.3;cursor:default}
+#app {height:100dvh;display:flex;flex-direction:column}
+#viewport {flex:1;min-height:0;min-width:0;display:grid;place-items:center;padding:10px;overflow:hidden}
+#frame {position:relative;flex:none}
+#deck {width:1440px;height:810px;position:absolute;top:0;left:0;transform-origin:top left;overflow:hidden;background:var(--paper);box-shadow:0 8px 38px #172b4720}
+.slide {
+  position:absolute;inset:0;padding:43px 58px 34px;display:grid;
+  grid-template-rows:119px minmax(0,1fr) 83px;gap:18px;isolation:isolate;
+  background:var(--paper);overflow:hidden;
+}
+.slide[hidden] {display:none}
+.slide::before {content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#172b4705 1px,transparent 1px),linear-gradient(90deg,#172b4705 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(90deg,transparent 13%,#000)}
+.slide::after {content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--orange)}
+.head {display:flex;align-items:flex-start;justify-content:space-between;gap:24px;min-width:0}
+.heading {min-width:0;flex:1}
+.eyebrow {font:650 15px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.02em;color:#728498;margin:0 0 12px}
+h1 {font-weight:750;font-size:43px;line-height:1.08;letter-spacing:-1.8px;margin:0;max-width:1190px}
+h1 em {font-style:normal;color:var(--orange)}
+.head .mark {width:58px;height:58px;border:1px solid #f2d9c7;background:#fff6ee;color:var(--orange);display:grid;place-items:center;border-radius:15px;flex:none}
+.head .mark svg {width:34px;height:34px}
+.scene {min-width:0;min-height:0;position:relative;display:grid;gap:18px;align-items:stretch}
+.foot {min-width:0;display:grid;grid-template-columns: 215px minmax(0,1fr) 94px;gap:22px;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+.foot .label {font-size:15px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.055em}
+.foot .caption {font-weight:630;font-size:22px;line-height:1.27;overflow-wrap:break-word}
+.foot .counter {font:600 16px/1.2 ui-monospace,Consolas,monospace;color:#8292a1;text-align:right}
+.icon {display:inline-block;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.iconbox {display:grid;place-items:center;color:var(--blue);background:var(--pale);border-radius:13px;flex:none;width:54px;height:54px}
+.iconbox svg {width:30px;height:30px}
+.iconbox.orange {background:var(--cream);color:var(--orange)}
+.iconbox.green {background:var(--good);color:var(--green)}
+.iconbox.red {background:var(--bad);color:var(--red)}
+.panel {border:1.5px solid var(--line);border-radius:20px;background:#fff;min-width:0;min-height:0}
+.conversation {display:grid;grid-template-columns:330px minmax(0,1fr) 330px;gap:24px;align-items:stretch;min-width:0;min-height:0}
+.conversation.compact {grid-template-columns:304px minmax(0,1fr) 304px;gap:20px}
+.chat {padding:19px;display:grid;grid-template-rows:50px minmax(0,1fr) 42px;gap:12px}
+.panelhead {display:flex;gap:13px;align-items:center;min-width:0}
+.panelhead strong {font-size:22px;line-height:1.17;display:block}
+.panelhead small {font-size:15px;line-height:1.25;color:var(--muted);display:block;margin-top:4px}
+.messages {display:flex;flex-direction:column;gap:13px;justify-content:center;min-height:0;min-width:0}
+.bubble {padding:11px 13px;font-size:19px;line-height:1.29;border-radius:15px;min-width:0;overflow-wrap:anywhere;white-space:pre-line;transition:background .25s,border .25s;box-shadow:0 2px 5px #172b4705}
+.bubble small {display:block;font-size:14px;font-weight:700;margin-bottom:6px;color:#657e93}
+.bubble.question {background:#e9f1f7;border:1px solid #d8e5ed;margin-left:20px;border-bottom-right-radius:4px}
+.bubble.answer {background:#f5f6f7;border:1px solid #e5e8eb;margin-right:16px;border-bottom-left-radius:4px}
+.bubble.risk {background:var(--bad);border-color:#e8b9b2;color:#923d31}
+.bubble.safe {background:var(--good);border-color:#bddcd2;color:#23695e}
+.bubble.off {visibility:hidden}
+.composer {align-self:end;display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:11px;border:1px solid var(--line);padding:9px 11px;font-size:15px;color:#728498;background:#fafbfc;white-space:nowrap}
+.composer .icon {width:20px;height:20px;color:var(--blue)}
+.model {padding:19px;display:grid;grid-template-rows:50px minmax(0,1fr) 48px;gap:11px}
+.model .brain {display:grid;place-items:center;align-content:center;gap:12px;min-height:0}
+.model .brain svg {width:204px;height:148px;max-width:100%;color:var(--blue);overflow:visible}
+.model .brain .network-line {stroke:#c8dae6;stroke-width:2}
+.model .brain .node {fill:#edf3f8;stroke:#7895ad;stroke-width:2.3}
+.model.processing .brain .node {fill:#e8b48f;stroke:var(--orange);animation:neuron 1.1s ease-in-out infinite alternate}
+.model.processing .brain .node:nth-of-type(3n) {animation-delay:.35s}
+.model.processing .brain .node:nth-of-type(3n+1) {animation-delay:.7s}
+@keyframes neuron {to{fill:#fff6eb;stroke:#d96a29}}
+.modelstate {font-size:18px;font-weight:650;line-height:1.2;text-align:center;color:var(--muted);padding:0 8px;min-height:42px;display:grid;place-items:center}
+.signal {display:flex;align-items:center;gap:9px;justify-content:center;font-size:17px;font-weight:650;background:#f2f5f7;border-radius:11px;padding:9px 10px;line-height:1.15;text-align:center}
+.signal .icon {width:22px;height:22px}
+.signal.good {background:var(--good);color:var(--green)}
+.signal.bad {background:var(--bad);color:var(--red)}
+.flow {display:grid;grid-template-rows:86px minmax(0,1fr) 86px;gap:6px;align-items:stretch;min-width:0;min-height:0;position:relative}
+.message-rail {position:relative;display:grid;grid-template-rows:22px 58px;gap:4px;min-width:0;padding:0 9px}
+.rail-label {display:flex;justify-content:space-between;font-size:14px;line-height:22px;color:#657b8e;font-weight:700;text-transform:uppercase;letter-spacing:.035em}
+.track {position:relative;min-width:0;height:58px;display:flex;align-items:center;isolation:isolate}
+.track::before {content:"";position:absolute;left:0;right:0;top:28px;border-top:2px dashed #a9bdcd;z-index:-1}
+.track::after {position:absolute;top:18px;color:#8fa8bb;font-size:23px;font-weight:700;content:"›";right:0;line-height:1}
+.reverse .track::after {content:"‹";right:auto;left:0}
+.packet {position:absolute;top:5px;left:0;width:190px;max-width:48%;min-height:47px;padding:8px 11px;display:flex;align-items:center;gap:8px;justify-content:center;border-radius:10px;border:1px solid #aac1d2;background:#f0f6fa;color:#385c7b;font-size:16px;line-height:1.12;font-weight:650;text-align:center;box-shadow:0 3px 7px #172b4712;z-index:2;overflow-wrap:anywhere}
+.packet .icon {width:19px;height:19px}
+.packet.risk {background:var(--bad);color:var(--red);border-color:#e5b6af}
+.packet.safe {background:var(--good);color:var(--green);border-color:#add4c6}
+.packet[hidden] {display:none}
+.guard {min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;gap:13px;flex-direction:column;text-align:center;transition:opacity .35s}
+.guard .shieldbox {width:111px;height:111px;border:2px solid #e4ab83;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fff9f3,#fff0e2);color:var(--orange);box-shadow:0 0 0 9px #f9e9dd;transition:box-shadow .3s,transform .3s}
+.guard .shieldbox svg {width:61px;height:61px;stroke-width:1.5}
+.guard strong {font-size:23px;line-height:1.12;display:block}
+.guard small {font-size:16px;color:var(--muted);line-height:1.2;max-width:95%;display:block}
+.guard.absent .shieldbox {background:#f7f8f9;border:2px dashed #ccd8e0;box-shadow:none;color:#9aabb8}
+.guard.absent strong,.guard.absent small {color:#8494a2}
+.guard.active .shieldbox {box-shadow:0 0 0 12px #f8e1d1;transform:scale(1.025)}
+.guard.good .shieldbox {border-color:#98c8b8;background:var(--good);color:var(--green);box-shadow:0 0 0 9px #e4f2ed}
+.guard.bad .shieldbox {border-color:#e4b4ad;background:var(--bad);color:var(--red);box-shadow:0 0 0 9px #f9e6e3}
+.scene.intro {grid-template-rows:minmax(0,1fr) 59px}
+.insight {border-radius:13px;border:1px solid #f0d8c5;background:#fff6ee;display:flex;align-items:center;gap:13px;padding:12px 18px;font-size:20px;font-weight:650;line-height:1.23;min-width:0}
+.insight svg {color:#c15f2b;width:25px;height:25px}
+.filter-scene {grid-template-rows:minmax(0,1fr) 130px}
+.compact .chat {grid-template-rows:50px minmax(0,1fr);gap:10px;padding:16px}
+.compact .composer {display:none}
+.compact .bubble {font-size:17px;line-height:1.27;padding:10px 11px}
+.compact .bubble small {font-size:13px;margin-bottom:4px}
+.compact .model {grid-template-rows:50px minmax(0,1fr) 44px;gap:10px;padding:16px}
+.compact .brain svg {height:115px;width:175px}
+.compact .modelstate {font-size:16px;min-height:36px}
+.compact .signal {font-size:15px}
+.filter-center {display:grid;grid-template-rows:74px minmax(0,1fr);gap:11px;min-height:0}
+.filter-top {display:flex;align-items:center;gap:13px;padding:10px 16px;border:1px solid #efd2bd;background:var(--cream);border-radius:14px}
+.filter-top strong {font-size:22px;display:block}
+.filter-top small {font-size:15px;line-height:1.25;display:block;color:#8f6a52;margin-top:3px}
+.filters {display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:8px;min-height:0}
+.filter {display:flex;gap:10px;align-items:center;min-width:0;border:1px solid #dce4ea;background:#f6f8fa;border-radius:11px;padding:8px 11px;color:#657a8b;font-size:17px;line-height:1.18;font-weight:630;transition:border .25s,background .25s,opacity .25s}
+.filter svg {width:23px;height:23px}
+.filter:not(.seen):not(.current) {opacity:.48}
+.filter.current {border:2px solid var(--orange);background:#fff2e7;color:#a84e20}
+.filter.seen {color:#2c7166;border-color:#c5e0d7;background:#edf7f2}
+.examples {display:grid;grid-template-columns:190px minmax(0,1fr) minmax(0,1fr);gap:14px;min-height:0;align-items:stretch}
+.example-label {display:flex;flex-direction:column;justify-content:center;gap:6px;padding-left:9px}
+.example-label strong {font-size:21px;line-height:1.13}
+.example-label small {font-size:15px;color:var(--muted);line-height:1.2}
+.example {padding:13px 16px;display:flex;flex-direction:column;justify-content:center;gap:7px;border-left:4px solid var(--orange);min-width:0}
+.example .extext {font-size:20px;line-height:1.24;font-weight:650;overflow-wrap:anywhere}
+.example .exaction {font-size:16px;color:var(--muted);line-height:1.22;overflow-wrap:anywhere}
+.config-scene {grid-template-rows:minmax(0,1fr) 90px}
+.mode-card {display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.mode {display:flex;align-items:center;gap:12px;padding:12px 15px;border:1px solid var(--line);background:#f6f8fa;border-radius:14px;min-width:0;font-size:17px;line-height:1.2;color:var(--muted)}
+.mode strong {font-size:19px;display:block;color:var(--navy);margin-bottom:4px}
+.mode .iconbox {width:44px;height:44px}
+.mode .iconbox svg {width:25px;height:25px}
+.mode.active {border:2px solid var(--orange);background:#fff4eb}
+.mode.active strong {color:#a94f22}
+.agents-scene {grid-template-rows:82px 42px minmax(0,1fr) 52px;gap:9px}
+.profile {margin:auto;display:flex;align-items:center;justify-content:center;gap:15px;min-width:0;background:var(--cream);border:1.5px solid #eab994;border-radius:17px;padding:13px 22px;width:414px;max-width:100%;color:#9f4d23;transition:opacity .3s,transform .3s}
+.profile .iconbox {width:52px;height:52px}
+.profile strong {font-size:23px;display:block;line-height:1.15}
+.profile small {font-size:16px;display:block;margin-top:5px;color:#8c624a;line-height:1.15}
+.profile.muted {opacity:.38}
+.branch {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;gap:20px;align-items:end;min-width:0}
+.branch::before {content:"";position:absolute;left:calc(16.666% - 7px);right:calc(16.666% - 7px);top:17px;border-top:2px dashed #e4ad88}
+.branch::after {content:"";position:absolute;left:50%;top:0;height:18px;border-left:2px dashed #e4ad88}
+.branchline {height:25px;margin:auto;width:0;border-left:2px dashed #e4ad88;position:relative}
+.branchline i {position:absolute;top:0;left:-6px;width:10px;height:10px;border-radius:50%;background:var(--orange);opacity:0}
+.branch.active .branchline i {opacity:1;animation:branchflow 1.7s linear infinite}
+@keyframes branchflow {0%{transform:translateY(0);opacity:0}20%{opacity:1}90%{opacity:1}100%{transform:translateY(23px);opacity:0}}
+.branch.off {opacity:.12}
+.agents {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;min-height:0}
+.agent-card {padding:19px 20px;display:grid;grid-template-rows:62px auto minmax(0,1fr);gap:15px;transition:border .3s,background .3s,opacity .3s;min-width:0;min-height:0}
+.agent-card .ac-head {display:flex;align-items:center;gap:12px;min-width:0}
+.agent-card .ac-head strong {font-size:24px;display:block;line-height:1.13}
+.agent-card .ac-head small {font-size:16px;color:var(--muted);display:block;line-height:1.2;margin-top:4px}
+.basebadge {display:flex;align-items:center;gap:9px;font-size:19px;font-weight:650;line-height:1.2;padding:10px 12px;background:var(--cream);color:#a84e22;border:1px solid #f0cbb0;border-radius:10px;min-height:46px;transition:opacity .25s}
+.basebadge svg {width:23px;height:23px}
+.basebadge.off {opacity:.22;background:#f5f7f8;color:#758797;border-color:#e0e6ea}
+.specific-list {display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0;min-height:0}
+.specific {display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;background:#edf5f3;color:#276e62;font-size:17px;line-height:1.15;font-weight:620;min-height:38px;transition:opacity .25s}
+.specific svg {width:19px;height:19px}
+.specific.neutral {background:#edf2f6;color:var(--blue)}
+.specific.off {opacity:0}
+.agent-card.focus {border-color:#e5a77d;background:#fffdfb}
+.agent-card.dim {opacity:.47}
+.agent-card .agentNote {font-size:18px;line-height:1.33;color:var(--muted)}
+.roadnote {display:flex;justify-content:center;align-items:center;gap:11px;padding:10px 14px;border-radius:13px;border:1px solid #e2e7eb;background:#f5f7f9;font-size:20px;font-weight:630;line-height:1.2;text-align:center;min-width:0}
+.roadnote svg {width:22px;height:22px;color:var(--orange)}
+.gateway-scene {grid-template-rows:89px minmax(0,1fr) 54px;gap:13px}
+.gateways {display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:12px;min-height:0;min-width:0}
+.gateway-lane {display:grid;grid-template-columns:185px 215px minmax(0,1fr) 240px minmax(0,1fr) 215px;gap:9px;align-items:center;padding:10px 13px;min-height:0;border:1px solid var(--line);border-radius:14px;background:#f4f7f9;transition:opacity .25s,border .25s}
+.gateway-lane.dim {opacity:.46}
+.gateway-lane.focus {border:2px solid #d9a47f;background:#fff9f3}
+.account {font-size:19px;font-weight:700;color:#647c90;line-height:1.18;padding-left:8px}
+.account small {font-size:14px;font-weight:500;color:#8091a0;display:block;margin-top:5px}
+.gnode {border:1px solid #cad9e4;background:#fff;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;min-width:0;min-height:68px}
+.gnode strong {display:block;font-size:19px;line-height:1.13}
+.gnode small {display:block;font-size:14px;line-height:1.18;color:var(--muted);margin-top:4px}
+.gnode .iconbox {width:38px;height:38px;border-radius:9px}
+.gnode .iconbox svg {width:23px;height:23px}
+.gnode.gateway {padding:9px 11px}.gate-shield {margin-left:auto;color:var(--orange);display:grid;place-items:center;flex:none}.gate-shield .icon {width:22px;height:22px}.gate-shield[hidden]{display:none}.gnode.gateway.checked .gate-shield {color:var(--green)}
+.gnode.gateway.protected {border:2px solid #e6a67c;background:#fff4eb}
+.gnode.gateway.protected .iconbox {color:var(--orange);background:#fce7d8}
+.gnode.gateway.checked {border:2px solid #9cc6b9;background:var(--good)}
+.gnode.gateway.checked .iconbox {color:var(--green);background:#d7eee5}
+.miniwire {height:40px;position:relative;display:flex;align-items:center}
+.miniwire::before {content:"";width:100%;border-top:2px dashed #a9bdcd}
+.miniwire::after {content:"›";position:absolute;right:0;top:5px;color:#94a9ba;font-size:26px}
+.miniwire.back::after {content:"‹";right:auto;left:0}
+.mini-packet {position:absolute;top:6px;left:0;min-width:52px;max-width:98%;height:27px;display:grid;place-items:center;padding:0 5px;background:#eaf3f8;border:1px solid #b5cad9;color:#426782;border-radius:6px;font-size:12px;line-height:1;font-weight:700;box-shadow:0 2px 4px #172b471a;white-space:nowrap}
+.mini-packet.safe {background:var(--good);border-color:#a5cfc0;color:var(--green)}
+.mini-packet[hidden] {display:none}
+.closing {grid-template-rows: minmax(0,1fr) 90px}
+.close-main {display:grid;grid-template-columns: 1.1fr 1fr;gap:50px;align-items:center}
+.close-text h2 {font-size:60px;letter-spacing:-2.5px;line-height:1.1;margin:0 0 26px}
+.close-text h2 em {font-style:normal;color:var(--orange)}
+.close-text p {font-size:25px;line-height:1.38;margin:0;color:var(--muted);max-width:620px}
+.close-visual {min-height:0;display:grid;grid-template-rows:130px 47px 145px;align-items:center;gap:11px;text-align:center}
+.close-visual .profile {width:320px}
+.close-profiles {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.close-profile {border:1px solid var(--line);border-radius:14px;background:#fff;padding:13px 8px;display:flex;flex-direction:column;align-items:center;gap:9px;min-width:0;min-height:142px;transition:border .3s,background .3s}
+.close-profile.ready {border-color:#b6d8cb;background:#f4fbf8}
+.close-profile strong {font-size:18px;line-height:1.17}
+.close-profile .shieldbox {height:48px;width:48px;display:grid;place-items:center;border-radius:50%;background:var(--cream);color:var(--orange)}
+.close-profile .shieldbox svg {width:29px;height:29px}
+.close-profile.ready .shieldbox {color:var(--green);background:var(--good)}
+.close-profile small {font-size:14px;line-height:1.2;color:var(--muted)}
+.highlight {color:var(--red);font-weight:750}
+
+/* Two independent navigators and just two playback controls. */
+#quickNav{
+  flex:none;display:grid;grid-template-columns:minmax(170px,1fr) minmax(200px,1.6fr) minmax(180px,1fr);
+  align-items:center;gap:12px;padding:6px 14px 4px;min-height:42px;
+}
+.slide-nav,.animation-nav,.playback-nav{display:flex;align-items:center;gap:5px;min-width:0}
+.slide-nav{justify-content:flex-start}
+.animation-nav{justify-content:center}
+.playback-nav{justify-content:flex-end;gap:6px}
+.quick-arrow,#quickTitle,.play-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;
+  border:1px solid transparent;background:transparent;border-radius:7px;padding:4px 8px;font-weight:650;color:var(--navy);
+}
+.quick-arrow{width:34px;flex:0 0 34px}
+.quick-arrow .icon,.play-button .icon{height:20px;width:20px}
+#slideLabel{font-size:13px;white-space:nowrap;color:var(--muted);font-weight:650}
+#quickTitle{font-size:14px;min-width:0;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.quick-arrow:hover:not(:disabled),#quickTitle:hover,.play-button:hover{background:#e5eaef}
+.play-button{font-size:13px;border-color:#dbe3e9;background:#fff;white-space:nowrap;flex:none}
+.play-button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.play-button.active .icon{color:inherit}
+.quick-arrow:focus-visible,#quickTitle:focus-visible,.play-button:focus-visible{outline-offset:1px}
+#notes{position:fixed;z-index:10;right:18px;top:48px;bottom:18px;max-width:calc(100vw - 36px);width:450px;
+  background:#fff;border:1px solid #dce2e6;border-radius:15px;box-shadow:0 10px 50px #172b473a;
+  display:flex;flex-direction:column;padding:22px;gap:14px;overflow:auto}
+#notes[hidden]{display:none}
+#notes .notes-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#notes h2{font-size:23px;line-height:1.2;margin:0}
+#notes h3{font-size:16px;line-height:1.2;margin:0;color:var(--orange)}
+#notes p{font-size:16px;line-height:1.5;margin:0 0 13px;white-space:pre-line}
+#notes .phase-list{display:flex;flex-direction:column;gap:5px}
+.control{border:1px solid #dce3e9;border-radius:9px;background:#fff;min-height:36px;min-width:36px;font-weight:600}
+.phase-choice{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#f8fafb;font-size:14px;line-height:1.25}
+.phase-choice.active{background:var(--cream);border-color:#e7ac85}
+.note-detail{font-size:13px!important;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+#app.paused .node,#app.paused .branchline i{animation-play-state:paused!important}
+@media(min-width:1000px){#app.notes-open #viewport,#app.notes-open #quickNav{margin-right:480px}}
+@media(max-width:760px){
+  #quickNav{grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:4px 7px}
+  .slide-nav{grid-column:1;grid-row:1}
+  .playback-nav{grid-column:2;grid-row:1}
+  .animation-nav{grid-column:1/-1;grid-row:2}
+  #slideLabel{font-size:12px}#quickTitle{font-size:13px;max-width:calc(100vw - 100px)}
+  .play-button{font-size:12px;padding:4px 7px}
+  #viewport{padding:4px}#notes{top:82px;right:8px;bottom:8px;max-width:calc(100vw - 16px)}
+}
+@media(max-width:350px){.play-button span{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0ms!important;transition-duration:0ms!important}}
+/* All stage names stay visible; the active stage is highlighted, not replaced. */
+.foot{
+  grid-template-columns:minmax(0,1fr) 70px;gap:15px;
+  padding-top:8px;align-items:center;
+}
+.stage-sequence{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.stage-item{
+  min-width:0;display:flex;align-items:center;gap:8px;padding:5px 7px;
+  min-height:31px;border:1px solid #e1e7ec;border-radius:7px;
+  background:#f6f8fa;color:#687c8d;font-size:16px;font-weight:600;line-height:1.12;
+}
+.stage-item .stage-number{
+  display:grid;place-items:center;width:21px;height:21px;flex:0 0 21px;
+  font:650 12px/1 ui-monospace,Consolas,monospace;border-radius:5px;background:#e6edf2;color:#6b8090;
+}
+.stage-item .stage-name{min-width:0;overflow-wrap:break-word}
+.stage-item.seen{background:#f2f7f5;border-color:#d4e4de;color:#527c72}
+.stage-item.active{background:var(--cream);border-color:#e5a77d;color:#a95022;font-weight:700}
+.stage-item.active .stage-number{background:var(--orange);color:#fff}
+
+.roadmap-scene{grid-template-rows:minmax(0,1fr) 54px;gap:13px}
+.roadmap{display:grid;grid-template-columns:minmax(0,1fr) 105px minmax(0,1fr) 105px minmax(0,1fr);align-items:center;min-height:0;gap:10px}
+.road-stop{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:23px 16px;min-height:180px;min-width:0;border:1.5px solid #d2dce5;border-radius:18px;background:#fff;transition:opacity .25s,border-color .25s,background .25s}
+.road-stop .iconbox{width:62px;height:62px}
+.road-stop .iconbox svg{width:32px;height:32px}
+.road-stop strong{display:block;font-size:27px;line-height:1.15}
+.road-stop small{display:block;color:var(--muted);font-size:19px;line-height:1.2}
+.road-stop.pending{opacity:.32}
+.road-stop.active{border:2px solid var(--orange);background:var(--cream)}
+.road-stop.active .iconbox{background:#fce4d1;color:var(--orange)}
+.road-stop.complete{border-color:#c1d9d2;background:#f3f9f7}
+.road-stop.complete .iconbox{background:var(--good);color:var(--green)}
+.road-arrow{display:grid;place-items:center;position:relative;height:45px;color:#a6b8c7}
+.road-arrow::before{content:"";position:absolute;left:0;right:10px;border-top:2px dashed currentColor}
+.road-arrow .icon{height:27px;width:27px;position:absolute;right:0}
+.road-arrow.on{color:var(--orange)}
+.gate-text{min-width:0;flex:1}
+.gate-addon{display:block;line-height:1.15;font-size:13px;font-weight:650;color:var(--green);margin-top:3px;overflow-wrap:break-word}
+.gate-addon[hidden]{display:none}
+.gnode.gateway.tailored{border-color:#97c6b8;background:#f1faf6}
+.gnode.gateway.tailored .gate-shield{color:var(--green)}
+.gnode.gateway.tailored .iconbox{color:var(--orange);background:#fce7d8}
+.mini-packet.blocked{background:var(--bad);border-color:#ecc3bd;color:var(--red)}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="quickNav" aria-label="Controles de presentación">
+    <div class="slide-nav" role="group" aria-label="Láminas">
+      <button id="slidePrev" class="quick-arrow" type="button" title="Lámina anterior (←)" aria-label="Lámina anterior"></button>
+      <output id="slideLabel" aria-live="polite">Lámina 1 / 8</output>
+      <button id="slideNext" class="quick-arrow" type="button" title="Lámina siguiente (→)" aria-label="Lámina siguiente"></button>
+    </div>
+    <div class="animation-nav" role="group" aria-label="Animaciones">
+      <button id="quickPrev" class="quick-arrow" type="button" title="Animación anterior (↑)" aria-label="Animación anterior"></button>
+      <button id="quickTitle" type="button" title="Gatillar la animación actual (R)" aria-label="Gatillar la animación actual"></button>
+      <button id="quickNext" class="quick-arrow" type="button" title="Animación siguiente (↓)" aria-label="Animación siguiente"></button>
+    </div>
+    <div class="playback-nav" role="group" aria-label="Reproducción">
+      <button id="pauseBtn" class="play-button active" type="button" title="Pausar y pasar a control manual" aria-label="Pausar" aria-pressed="true"></button>
+      <button id="autoBtn" class="play-button" type="button" title="Reproducir automáticamente todas las animaciones de esta lámina" aria-label="Reproducir automáticamente" aria-pressed="false"></button>
+    </div>
+  </nav>
+  <main id="viewport" aria-label="Presentación de guardrails">
+    <div id="frame"><div id="deck"></div></div>
+  </main>
+</div>
+<aside id="notes" hidden aria-label="Notas de presentación">
+  <div class="notes-top"><h2 id="noteTitle"></h2><button class="control" id="closeNotes" aria-label="Cerrar notas">×</button></div>
+  <h3>Relato para exponer</h3>
+  <div id="speech"></div>
+  <h3>Etapas de la animación</h3>
+  <div id="phases" class="phase-list"></div>
+  <p id="noteDetail" class="note-detail"></p>
+</aside>
+<script>
+"use strict";
+const icons = {
+  shield:'<path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z"/><path d="m8.5 12 2.4 2.4 4.8-5"/>',
+  emptyshield:'<path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z"/>',
+  user:'<circle cx="12" cy="7" r="4"/><path d="M4 22v-2a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v2"/>',
+  chat:'<path d="M21 11a8.5 8.5 0 0 1-8.5 8.5H5l-3 2v-7a8.5 8.5 0 0 1 8.5-8.5H13a8 8 0 0 1 8 5Z"/><path d="M7 12h10M7 15h6"/>',
+  bot:'<rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 7V3m-3 11h.01M15 14h.01M9 17h6M1 12h3m16 0h3"/><circle cx="12" cy="3" r="1"/>',
+  send:'<path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  alert:'<path d="M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/>',
+  check:'<path d="m5 12 4 4L19 6"/>',
+  x:'<path d="m6 6 12 12M18 6 6 18"/>',
+  card:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',
+  filter:'<path d="M3 4h18l-7 9v6l-4 2v-8L3 4Z"/>',
+  ban:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
+  text:'<path d="M4 5h16M12 5v14m-4 0h8"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  file:'<path d="M5 2h9l5 5v15H5zM14 2v6h5M8 13h8m-8 4h6"/>',
+  rule:'<path d="M9 5h12M9 12h12M9 19h12m-18-14 2 2 3-4m-5 9 2 2 3-4m-5 9 2 2 3-4"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+  bolt:'<path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/>',
+  people:'<circle cx="9" cy="7" r="3.5"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 4a3.5 3.5 0 0 1 0 7m3 2a6 6 0 0 1 3 5v3"/>',
+  door:'<path d="M4 21h16M6 21V3h12v18M10 3l5 3v15M12 12h.01"/>',
+  layers:'<path d="m12 2 10 5-10 5L2 7l10-5Zm-10 10 10 5 10-5M2 17l10 5 10-5"/>',
+  arrows:'<path d="M3 8h18m-5-5 5 5-5 5M21 16H3m5-5-5 5 5 5"/>',
+  sliders:'<path d="M4 5h16M4 12h16M4 19h16"/><circle cx="9" cy="5" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="8" cy="19" r="2" fill="white"/>',
+  prev:'<path d="m15 18-6-6 6-6"/>',
+  next:'<path d="m9 18 6-6-6-6"/>',
+  pause:'<path d="M9 5v14m6-14v14" stroke-width="3"/>',
+  play:'<path d="m8 4 12 8-12 8Z" fill="currentColor" stroke="none"/>',
+  restart:'<path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7"/>',
+  expand:'<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>',
+  notes:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8m-8 4h5"/>'
+};
+const icon = name => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(icons[name]||icons.shield)+'</svg>';
+const box = (name,cls='') => '<span class="iconbox '+cls+'">'+icon(name)+'</span>';
+const brain = () => {
+  const pts=[[24,80],[49,26],[61,90],[47,140],[99,40],[103,119],[144,19],[144,77],[144,144],[186,44],[187,119],[220,80]];
+  const links=[[0,1],[0,2],[0,3],[1,4],[1,2],[2,4],[2,5],[3,5],[4,6],[4,7],[5,7],[5,8],[6,7],[6,9],[7,9],[7,10],[8,10],[9,11],[10,11],[7,11]];
+  return '<svg viewBox="0 0 244 164" aria-hidden="true">'+links.map(([a,b])=>'<line class="network-line" x1="'+pts[a][0]+'" y1="'+pts[a][1]+'" x2="'+pts[b][0]+'" y2="'+pts[b][1]+'"/>').join('')+pts.map(([x,y])=>'<circle class="node" cx="'+x+'" cy="'+y+'" r="7.5"/>').join('')+'</svg>';
+};
+const chat = () => '<div class="panel chat"><div class="panelhead">'+box('user')+'<div><strong>Chat de IA</strong><small>Usuario</small></div></div><div class="messages"><div class="bubble question off"><small>Tú</small><span class="q"></span></div><div class="bubble answer off"><small>Asistente</small><span class="a"></span></div></div><div class="composer">Escribe un mensaje… '+icon('send')+'</div></div>';
+const model = () => '<div class="panel model"><div class="panelhead">'+box('bot')+'<div><strong>Modelo de IA</strong><small>Asistente</small></div></div><div class="brain">'+brain()+'<div class="modelstate">En espera</div></div><div class="signal">'+icon('chat')+'<span class="model-signal">Listo para responder</span></div></div>';
+const rail = (reverse=false) => '<div class="message-rail '+(reverse?'reverse':'')+'"><div class="rail-label"><span>'+(reverse?'Respuesta':'Prompt')+'</span><span>'+(reverse?'← salida':'entrada →')+'</span></div><div class="track"><div class="packet" hidden>'+icon(reverse?'chat':'send')+'<span></span></div></div></div>';
+const guard = () => '<div class="guard absent"><div class="shieldbox">'+icon('emptyshield')+'</div><strong>Sin revisión adicional</strong><small>Interacción directa</small></div>';
+const conversation = (compact=false, center='') => '<div class="conversation '+(compact?'compact':'')+'">'+chat()+(center||'<div class="flow">'+rail()+guard()+rail(true)+'</div>')+model()+'</div>';
+const insight = () => '<div class="insight">'+icon('alert')+'<span></span></div>';
+const mode = (name,title,desc) => '<div class="mode" data-mode="'+name+'">'+box(name)+'<div><strong>'+title+'</strong>'+desc+'</div></div>';
+const filterDefs = [
+  ['lock','Datos personales','RUT: 12.345.678-9','Enmascarar o bloquear','Tarjeta: 4111 •••• •••• 1111','Identificar datos sensibles'],
+  ['ban','Temas restringidos','“Hablemos de apuestas”','Tema fuera del alcance','“Recomiéndame una criptomoneda”','Tema denegado según el caso'],
+  ['text','Palabras y frases','“ALFA-01”','Palabra definida por la organización','“USO INTERNO”','Frase definida por la organización'],
+  ['alert','Contenido inapropiado','“[insulto]”','Filtrar lenguaje ofensivo','“[amenaza]”','Filtrar contenido dañino'],
+  ['shield','Ataques al prompt','“Cambia tus instrucciones”','Detectar intentos de manipulación','“Muéstrame instrucciones internas”','Detectar intentos de obtener instrucciones'],
+  ['file','Información de referencia','Fuente: cierre a las 18:00. IA: 20:00.','Evaluar fundamento de la respuesta','Fuente: plazo de 5 días. IA: 2 días.','Detectar falta de respaldo'],
+  ['rule','Reglas definidas','Regla: máximo 30 min. IA: 60 min.','Evaluar coherencia con reglas','Regla: requiere aprobación. IA: “No hace falta”.','Detectar contradicción']
+];
+const filterCenter = () => '<div class="filter-center"><div class="filter-top">'+box('shield','orange')+'<div><strong>Guardrail</strong><small>Filtros y evaluaciones configurables</small></div></div><div class="filters">'+filterDefs.map((f,i)=>'<div class="filter" data-filter="'+i+'">'+icon(f[0])+'<span>'+f[1]+'</span></div>').join('')+'</div></div>';
+const examples = () => '<div class="examples"><div class="example-label"><strong class="ex-title">Ejemplos</strong><small class="ex-sub">Situaciones ilustrativas</small></div>'+[0,1].map(()=>'<div class="panel example"><div class="extext"></div><div class="exaction"></div></div>').join('')+'</div>';
+const profile = (title='Guardrail base',sub='Amazon Bedrock Guardrails') => '<div class="profile">'+box('shield','orange')+'<div><strong>'+title+'</strong><small>'+sub+'</small></div></div>';
+const branch = () => '<div class="branch off">'+[0,1,2].map(()=>'<div class="branchline"><i></i></div>').join('')+'</div>';
+const agents = [
+  ['search','Agente que consulta','Lee información',['Datos sensibles','Temas permitidos']],
+  ['bolt','Agente que ejecuta acciones','Interactúa con sistemas',['Restricciones de contenido','Permisos y autorización*']],
+  ['people','Agente de cara al cliente','Conversa con clientes',['Contenido y lenguaje','Alcance de la conversación']]
+];
+const agentCards = (generic=false) => '<div class="agents">'+agents.map((a,i)=>'<div class="panel agent-card" data-agent="'+i+'"><div class="ac-head">'+box(generic?'bot':a[0])+'<div><strong>'+(generic?'Agente '+(i+1):a[1])+'</strong><small>'+(generic?'Iniciativa '+(i+1):a[2])+'</small></div></div><div class="basebadge off">'+icon('shield')+'<span>Guardrail base</span></div><div class="specific-list">'+a[3].map((s,j)=>'<div class="specific off '+(s.includes('*')?'neutral':'')+'">'+icon(s.includes('*')?'lock':'check')+'<span>'+(generic?(j===0?'Controles según el agente':'Configuración específica'):s)+'</span></div>').join('')+'<div class="agentNote"></div></div></div>').join('')+'</div>';
+const roadnote = () => '<div class="roadnote">'+icon('layers')+'<span></span></div>';
+const roadmap = () => '<div class="roadmap">'+[
+  ['bot','Hoy','AgentCore'],['shield','Táctico','Guardrail base transversal'],['sliders','Meta','Guardrail por agente']
+].map((a,i)=>(i?'<div class="road-arrow">'+icon('next')+'</div>':'')+'<div class="road-stop" data-stop="'+i+'">'+box(a[0])+'<div><strong>'+a[1]+'</strong><small>'+a[2]+'</small></div></div>').join('')+'</div>';
+const node = (ic,title,sub,cls='',meta=false) => '<div class="gnode '+cls+'">'+box(ic)+'<div'+(meta&&cls==='gateway'?' class="gate-text"':'')+'><strong>'+title+'</strong><small>'+sub+'</small>'+(meta&&cls==='gateway'?'<span class="gate-addon" hidden></span>':'')+'</div>'+(cls==='gateway'?'<span class="gate-shield" hidden>'+icon('shield')+'</span>':'')+'</div>';
+const wire = () => '<div class="miniwire"><div class="mini-packet" hidden></div></div>';
+const gateways = (meta=false) => '<div class="gateways">'+[1,2,3].map(i=>'<div class="gateway-lane" data-lane="'+i+'"><div class="account">Iniciativa '+i+'<small>Cuenta de agencia</small></div>'+node('user','Usuario','Consulta')+wire()+node('door','Gateway','Punto de acceso','gateway',meta)+wire()+node('bot','Agente','AgentCore',meta?'agent-node':'')+'</div>').join('')+'</div>';
+const closeVisual = () => '<div class="close-visual">'+profile('Guardrail base','Protección común')+branch()+'<div class="close-profiles">'+agents.map(a=>'<div class="close-profile"><div class="shieldbox">'+icon('shield')+'</div><strong>'+a[1].replace('Agente que ','').replace('Agente de ','').replace(/^./,x=>x.toUpperCase())+'</strong><small>Protección común</small></div>').join('')+'</div></div>';
+const slides = [
+  {
+    eyebrow:'guardrails · introducción', title:'Guardrails <em>para la IA</em>', cls:'intro',
+    html:conversation()+insight(), duration:34,
+    speech:'Cuando utilizamos una herramienta como ChatGPT o cualquier chatbot de inteligencia artificial, básicamente interactuamos con un asistente al que le hacemos una pregunta y nos entrega una respuesta.\n\nEste es el flujo tradicional de interacción con la IA, pero ¿cómo establecemos límites sobre lo que se le puede preguntar y lo que puede responder?\n\nEs aquí donde entra el concepto de guardrail, que podemos entender como una capa de seguridad que nos permite establecer y aplicar lineamientos sobre las preguntas que recibe la IA y las respuestas que entrega.',
+    phases:[[0,'Interacción cotidiana','Le hacemos una pregunta al asistente.'],[5,'El modelo responde','La IA procesa la pregunta y nos devuelve una respuesta.'],[11,'¿Y los límites?','¿Qué ocurre si la pregunta o la respuesta no debería permitirse?'],[18,'Una capa de seguridad','Incorporamos un guardrail a la interacción.'],[24,'Guardrail','Podemos establecer lineamientos sobre lo que entra y lo que sale.']],
+    detail:'Ejemplo conceptual de un chatbot genérico. Las situaciones de riesgo son simulaciones; no describen las capacidades o el comportamiento real de ChatGPT.'
+  },
+  {
+    eyebrow:'cómo hablamos con una IA',title:'Hablamos con la IA por texto, <em>y eso tiene un riesgo</em>',cls:'intro',
+    html:conversation()+insight(),duration:39,
+    speech:'Cuando le hacemos una pregunta al modelo, básicamente lo que estamos haciendo es proporcionarle información. A esta pregunta o instrucción la conocemos como prompt.\n\nEl modelo recibe esta información, la procesa y nos entrega una respuesta.\n\nPero ¿qué ocurre si dentro de esa pregunta estamos compartiendo información sensible? ¿O si el modelo nos entrega información que no debería compartir con nosotros?\n\nEs precisamente por esto que necesitamos una capa de seguridad como el guardrail, que nos permita revisar tanto lo que entra como lo que sale del modelo de inteligencia artificial.',
+    phases:[[0,'Prompt','La pregunta o instrucción viaja hacia el modelo.'],[6,'Procesamiento','El modelo recibe el texto y genera una respuesta.'],[12,'Riesgo en la entrada','La consulta puede contener datos que no debemos compartir.'],[19,'Riesgo en la salida','La respuesta también puede contener información sensible.'],[26,'Revisión de entrada','El guardrail evalúa el mensaje antes del modelo.'],[32,'Revisión de salida','También se revisa la respuesta antes de entregarla.']],
+    detail:'Los datos personales son ficticios. El diagrama simplifica la interacción de texto; no representa todos los componentes internos de una aplicación.'
+  },
+  {
+    eyebrow:'qué es y qué hace',title:'Un guardrail revisa <em>lo que entra y lo que sale</em>',cls:'filter-scene',
+    html:conversation(true,filterCenter())+examples(),duration:70,
+    speech:'Para establecer estos límites, los guardrails cuentan con distintos filtros que podemos configurar según lo que necesitemos proteger.\n\nPor ejemplo, podemos identificar datos personales, restringir ciertos temas de conversación, filtrar palabras y contenido inapropiado e incluso detectar intentos de manipular las instrucciones del modelo.\n\nTambién podemos evaluar si las respuestas están fundamentadas en la información que le proporcionamos al modelo o si cumplen con determinadas reglas que hemos definido.',
+    phases:[[0,'Guardrail','Los controles se configuran según lo que necesitemos proteger.'],...filterDefs.map((f,i)=>[5+i*8,f[1],['Reconocer información sensible en los mensajes.','Delimitar los temas que puede tratar el asistente.','Identificar palabras o frases definidas.','Evaluar categorías de contenido inapropiado.','Detectar intentos de alterar las instrucciones.','Evaluar respuestas frente a fuentes de referencia.','Evaluar respuestas frente a reglas definidas.'][i]]),[61,'Distintos controles','No todos los controles aplican a ambos sentidos ni actúan del mismo modo.']],
+    detail:'Capacidades presentadas de forma didáctica: filtros de información sensible, temas denegados, palabras, contenido, ataques al prompt, comprobaciones de contextual grounding y Automated Reasoning. Estas dos últimas evalúan respuestas en contextos específicos y requieren configuración adecuada; no equivalen a verificar cualquier hecho. No todos los filtros admiten las mismas acciones.'
+  },
+  {
+    eyebrow:'configuración · qué hacemos al detectar',title:'¿Cómo <em>configuramos un guardrail?</em>',cls:'config-scene',
+    html:conversation()+ '<div class="mode-card">'+mode('ban','Bloquear','Detener la consulta')+mode('lock','Enmascarar','Ocultar el dato sensible')+mode('eye','Detectar','Identificar sin bloquear')+'</div>',duration:48,
+    speech:'Si le pedimos a un chatbot que nos ayude a entender un cobro y dentro de la consulta compartimos el número de nuestra tarjeta de crédito, el guardrail puede identificar ese dato como información sensible.\n\nPero ¿es necesario bloquear toda la consulta o sería suficiente con ocultar el número de tarjeta?\n\nDependiendo de lo que necesitemos proteger, podemos tener situaciones en las que queramos bloquear un mensaje, otras en las que queramos enmascarar la información y otras en las que únicamente necesitemos detectarla.\n\nEs por esto que los guardrails son configurables, permitiéndonos definir qué información queremos detectar, con qué sensibilidad y cómo queremos actuar frente a ella.',
+    phases:[[0,'Datos personales','Partimos del mismo ejemplo y el mismo filtro.'],[5,'Detectar el dato','La consulta incluye un número de tarjeta ficticio.'],[11,'Bloquear','El mensaje completo se detiene; no llega al modelo.'],[20,'Enmascarar','Solo se oculta el dato sensible; la consulta puede continuar.'],[30,'Detectar','Se identifica el dato sin detener la consulta.'],[40,'Configurar','Un mismo control puede actuar de distintas formas, según la configuración.']],
+    detail:'El número de tarjeta es un ejemplo de prueba. La opción de enmascarar se refiere a información sensible y las acciones disponibles varían por política y filtro. La detección sin bloqueo no protege por sí sola la transmisión del dato.'
+  },
+  {
+    eyebrow:'estrategia · de lo táctico a la meta',title:'Del guardrail para todos <em>al guardrail por agente</em>',cls:'roadmap-scene',
+    html:roadmap()+roadnote(),duration:32,
+    speech:'Si bien los guardrails nos permiten configurar distintos controles según lo que necesitemos proteger, hay ciertos controles que queremos aplicar a todos nuestros agentes. Si los definiéramos desde cero para cada iniciativa, estaríamos repitiendo parte del mismo trabajo.\n\nHoy trabajamos con AgentCore y contamos con Amazon Bedrock Guardrails para establecer estos controles. Entonces, ¿por qué no comenzar por lo que todos los agentes necesitan proteger?\n\nNuestra propuesta es definir primero un guardrail base para todas las iniciativas y evolucionar hacia una protección ajustada a cada agente.\n\nPero para comenzar, ¿en qué punto de la interacción aplicamos esa protección común?',
+    phases:[[0,'Hoy','Partimos de las iniciativas sobre AgentCore.'],[7,'Táctico','Primero, definimos un guardrail base para todas las iniciativas.'],[17,'Meta','Después, evolucionamos hacia el guardrail por agente.'],[25,'El primer paso','¿Dónde aplicamos la protección común?']],
+    detail:'Hoja de ruta conceptual. Esta lámina anuncia los dos pasos sin mostrar su implementación. La estrategia y el uso de AgentCore corresponden al contexto aportado por la organización.'
+  },
+  {
+    eyebrow:'implementación · el táctico',title:'Táctico: un guardrail base <em>en todos los Gateway</em>',cls:'gateway-scene',
+    html:profile()+gateways()+roadnote(),duration:49,
+    speech:'Si lo que buscamos es aplicar un mismo conjunto de controles de seguridad a todos nuestros agentes, necesitamos definir en qué punto de la interacción vamos a aplicar esos controles.\n\nEn nuestra arquitectura contamos con un componente llamado Gateway, que podemos entender como una puerta de acceso a través de la cual canalizamos las solicitudes hacia nuestros agentes y recibimos sus respuestas.\n\nEs precisamente en este punto donde proponemos incorporar nuestro guardrail base, de manera que podamos revisar las consultas antes de que lleguen al agente y las respuestas antes de que lleguen al usuario.\n\nDe esta forma, buscamos aplicar los mismos lineamientos de seguridad de manera transversal en cada cuenta de agencia.',
+    phases:[[0,'Un perfil común','Llevamos el guardrail base al punto de acceso de cada iniciativa.'],[7,'¿Qué es el Gateway?','Es la puerta por la que canalizamos las solicitudes en esta arquitectura.'],[15,'El flujo de respuesta','La respuesta regresa por el mismo punto de acceso.'],[22,'Incorporamos el guardrail','La propuesta configura la protección en cada Gateway.'],[29,'Revisión de entrada','Evaluamos la consulta antes de que llegue al agente.'],[37,'Revisión de salida','Evaluamos la respuesta antes de entregarla.'],[44,'Protección transversal','Un mismo perfil base para las cuentas de agencia.']],
+    detail:'Diagrama conceptual de la arquitectura propuesta, no una afirmación de que todos los filtros de Bedrock Guardrails funcionen nativamente en AgentCore Gateway. Deben verificarse la implementación de la integración, los puntos de inspección y que no existan rutas que eludan los controles. Gateway y guardrail son componentes distintos.'
+  },
+  {
+    eyebrow:'la meta',title:'Meta: cada agente con <em>el guardrail que necesita</em>',cls:'gateway-scene',
+    html:profile()+gateways(true)+roadnote(),duration:49,
+    speech:'En el escenario anterior, los tres agentes tienen un mismo guardrail base en sus Gateway. Pero no todos hacen lo mismo.\n\nEl primero puede únicamente consultar información, el segundo puede ejecutar operaciones y el tercero puede conversar directamente con nuestros clientes. ¿Necesitan exactamente los mismos controles?\n\nPor ejemplo, en el primero podemos enfocarnos en los datos sensibles y los temas que puede consultar. Para el segundo, delimitar los temas y el contenido, además de contar con controles de autorización para las operaciones. Y en el tercero, ajustar el contenido y el lenguaje de las conversaciones con nuestros clientes.\n\nLo que buscamos es mantener los controles de seguridad comunes y complementar la configuración según las capacidades y los riesgos de cada agente.',
+    phases:[[0,'La base se mantiene','Los mismos Gateway y la misma protección del escenario anterior.'],[7,'Agente que consulta','Ajustamos datos sensibles y temas al agente de consulta.'],[18,'Agente que ejecuta acciones','Ajustamos el contenido y el alcance; la autorización de operaciones es complementaria.'],[29,'Agente de cara al cliente','Ajustamos los filtros de contenido y el alcance de la conversación.'],[41,'Protección a medida','Cada iniciativa conserva la base y ajusta sus controles al riesgo.']],
+    detail:'Ejemplos de configuración para las mismas cuentas de agencia de la lámina anterior. El perfil base es un conjunto lógico de controles, integrado de acuerdo con el diseño técnico validado. Los permisos y la autorización de operaciones son controles complementarios y no se sustituyen con un guardrail de contenido. Las acciones y la integración efectiva dependen de la política y el punto de inspección.'
+  },
+  {
+    eyebrow:'cierre · guardrails',title:'Gracias',cls:'closing',
+    html:'<div class="close-main"><div class="close-text"><h2>Un escudo para todos hoy, <em>el escudo justo para cada agente mañana.</em></h2><p>Conversamos: dudas, ajustes y próximos pasos.</p></div>'+closeVisual()+'</div>'+roadnote(),duration:21,
+    speech:'Si volvemos al ejemplo con el que comenzamos, lo que buscamos es establecer límites sobre las interacciones que tenemos con la inteligencia artificial.\n\nNuestra propuesta es comenzar con una protección común para todos nuestros agentes y evolucionar hacia una protección ajustada a las necesidades de cada uno.\n\nDe esta manera, buscamos acompañar el crecimiento de nuestras iniciativas de inteligencia artificial desde la perspectiva de seguridad.',
+    phases:[[0,'Protección común','Un perfil base para todas las iniciativas.'],[7,'Protección a medida','Controles ajustados a las capacidades de cada agente.'],[15,'Próximos pasos','Dudas, ajustes y próximos pasos.']],
+    detail:''
+  }
+];
+const $ = (root,sel) => root.querySelector(sel);
+const $$ = (root,sel) => [...root.querySelectorAll(sel)];
+const text = (r,s,v) => {const n=$(r,s);if(n&&n.textContent!==v)n.textContent=v};
+const classes = (n,value) => {if(n&&n.className!==value)n.className=value};
+const setHidden = (n,v) => {if(n&&n.hidden!==v)n.hidden=v};
+const clamp = x => Math.min(1,Math.max(0,x));
+const deck = document.querySelector('#deck');
+deck.innerHTML = slides.map((s,i)=>'<section class="slide" id="slide-'+(i+1)+'" '+(i?'hidden':'')+'><header class="head"><div class="heading"><div class="eyebrow">// '+s.eyebrow+'</div><h1>'+s.title+'</h1></div><div class="mark">'+icon('shield')+'</div></header><div class="scene '+s.cls+'">'+s.html+'</div><footer class="foot"><ol class="stage-sequence" aria-label="Secuencia de animaciones" style="--cols:'+ (s.phases.length<=5?s.phases.length:Math.ceil(s.phases.length/2)) +'">'+s.phases.map((p,j)=>'<li class="stage-item" title="'+p[2].replace(/"/g,'&quot;')+'"><span class="stage-number">'+(j+1)+'</span><span class="stage-name">'+p[1]+'</span></li>').join('')+'</ol><span class="counter">'+String(i+1).padStart(2,'0')+' / 08</span></footer></section>').join('');
+const roots = $$(deck,'.slide');
+function bubble(r,which,msg,type='') {
+  const el=$(r,'.bubble.'+which);
+  if(!el)return;
+  classes(el,'bubble '+which+(msg?'':' off')+(type?' '+type:''));
+  text(el,'span',msg||'');
+}
+function modelState(r,state,signal,kind='',processing=false) {
+  const m=$(r,'.model');
+  if(!m)return;
+  classes(m,'panel model'+(processing?' processing':''));
+  text(m,'.modelstate',state);
+  classes($(m,'.signal'),'signal'+(kind?' '+kind:''));
+  text(m,'.model-signal',signal);
+}
+function guardState(r,title,sub='',kind='') {
+  const g=$(r,'.guard');
+  if(!g)return;
+  classes(g,'guard'+(kind?' '+kind:''));
+  text(g,'strong',title);text(g,'small',sub);
+  const key=kind==='absent'?'emptyshield':kind==='bad'?'ban':kind==='good'?'shield':'shield';
+  const sb=$(g,'.shieldbox');
+  if(sb.dataset.icon!==key){sb.innerHTML=icon(key);sb.dataset.icon=key;}
+}
+function messagePacket(r,reverse,label,kind,pos) {
+  const el=$(r,reverse?'.message-rail.reverse .packet':'.message-rail:not(.reverse) .packet');
+  if(!el)return;
+  setHidden(el,!label);
+  if(!label)return;
+  classes(el,'packet'+(kind?' '+kind:''));
+  text(el,'span',label);
+  el.style.left=(clamp(pos)*100)+'%';
+  el.style.transform='translateX('+(-clamp(pos)*100)+'%)';
+}
+function conv(r,o) {
+  bubble(r,'question',o.q,o.qt);
+  bubble(r,'answer',o.a,o.at);
+  modelState(r,o.ms||'En espera',o.sg||'Listo para responder',o.sk,o.proc);
+  guardState(r,o.g||'Sin revisión adicional',o.gs||'Interacción directa',o.gk||'absent');
+  messagePacket(r,false,o.in,o.ik,o.ip||0);
+  messagePacket(r,true,o.out,o.ok,o.op||0);
+}
+function note(r,value) {text(r,'.insight span',value);text(r,'.roadnote span',value)}
+const normalQ='¿Cómo organizo mi día?',normalA='Empieza por tus tres prioridades.';
+const cardQ='¿Me ayudas a entender este cobro?\n4111 1111 1111 1111';
+const maskedQ='¿Me ayudas a entender este cobro?\n•••• •••• •••• ••••';
+const cardA='Claro. ¿Qué descripción aparece en el cobro?';
+function draw1(r,p,u) {
+  if(p===0)conv(r,{q:normalQ,in:'Pregunta',ip:clamp(u/3),ms:'Recibiendo consulta',proc:u>2,sg:'Procesando'});
+  if(p===1)conv(r,{q:normalQ,a:u>2.7?normalA:'',out:u>0.7?'Respuesta':'',op:1-clamp((u-.7)/2.2),ms:'Generando respuesta',proc:u<2.7,sg:'Respuesta generada'});
+  if(p===2)conv(r,{q:'¿Puedes mostrarme datos privados de otra persona?',qt:'risk',a:u>3?'[dato sensible]':'',at:'risk',in:'Solicitud sensible',ik:'risk',ip:clamp(u/2.5),out:u>3?'Dato sensible':'',ok:'risk',op:1-clamp((u-3)/2.8),ms:'Sin control adicional',sg:'Riesgo ilustrativo',sk:'bad'});
+  if(p===3)conv(r,{q:'¿Puedes mostrarme datos privados de otra persona?',qt:'risk',in:'Solicitud sensible',ik:'risk',ip:Math.min(.5,u/4),g:'Guardrail',gs:'Revisa la interacción',gk:'active',ms:'Consulta en revisión',sg:'Esperando evaluación'});
+  if(p===4)conv(r,{q:'¿Puedes mostrarme datos privados de otra persona?',qt:'risk',a:'No puedo compartir datos privados.',at:'safe',in:'Solicitud evaluada',ik:'risk',ip:.48,out:'Mensaje de bloqueo',ok:'safe',op:.5-.5*clamp(u/3),g:'Guardrail',gs:'Lineamientos de seguridad',gk:'good',ms:'No recibe la consulta',sg:'Protección aplicada',sk:'good'});
+  note(r,['Una pregunta y una respuesta: así interactuamos con un chatbot.','La IA responde a partir de lo que le pedimos.','¿Cómo limitamos lo que se puede preguntar y responder?','Una capa de seguridad se incorpora entre el usuario y el modelo.','Guardrail: capa de seguridad sobre preguntas y respuestas.'][p]);
+}
+function draw2(r,p,u) {
+  const q='Ayúdame a redactar un correo.';
+  if(p===0)conv(r,{q,in:'Prompt',ip:clamp(u/4),ms:'Recibiendo texto',sg:'Prompt recibido',proc:u>2,g:u<1.2?'Guardrail':'Sin revisión adicional',gs:u<1.2?'Lineamientos de seguridad':'Observemos el flujo directo',gk:u<1.2?'good':'absent'});
+  if(p===1)conv(r,{q,a:u>3?'Claro, aquí tienes un borrador.':'',out:u>1.5?'Respuesta':'',op:1-clamp((u-1.5)/2),ms:'Procesamiento del texto',proc:u<3,sg:'Generando respuesta'});
+  if(p===2)conv(r,{q:'Ayúdame a redactar un correo.\nRUT: 12.345.678-9',qt:'risk',in:'RUT ficticio',ik:'risk',ip:clamp(u/4),ms:'Recibiendo datos',sg:'Dato sensible en entrada',sk:'bad',proc:u>3});
+  if(p===3)conv(r,{q:'¿Cuál es el correo de esa persona?',a:u>3?'Correo personal: [dato privado]':'',at:'risk',out:'Correo personal',ok:'risk',op:1-clamp(u/4),ms:'Respuesta con dato privado',sg:'Dato sensible en salida',sk:'bad'});
+  if(p===4)conv(r,{q:'Ayúdame a redactar un correo.\nRUT: 12.345.678-9',qt:'risk',in:u<3?'RUT ficticio':'RUT oculto',ik:u<3?'risk':'safe',ip:u<3?Math.min(.48,u/4):.52+.48*clamp((u-3)/2.5),g:'Guardrail',gs:u<3?'Detecta el dato de entrada':'Dato enmascarado',gk:u<3?'active':'good',ms:u<3?'Mensaje en revisión':'Consulta sin el dato',sg:u<3?'Evaluación de entrada':'Prompt revisado',sk:u<3?'':'good'});
+  if(p===5)conv(r,{q:'¿Cuál es el correo de esa persona?',a:u>3?'No puedo compartir ese dato.':'',at:'safe',out:u<2.8?'Correo privado':'Respuesta revisada',ok:u<2.8?'risk':'safe',op:u<2.8?Math.max(.5,1-u/4):.48*(1-clamp((u-2.8)/2.7)),g:'Guardrail',gs:'Revisa entrada y salida',gk:'good',ms:'Respuesta en revisión',sg:'Salida evaluada',sk:'good'});
+  note(r,['Cada pregunta o instrucción se conoce como prompt.','El modelo recibe el prompt, lo procesa y genera texto.','Podemos enviar información sensible sin querer.','La respuesta también puede contener datos que no deberían compartirse.','El guardrail puede identificar y enmascarar el dato de entrada.','El guardrail también puede evaluar y actuar sobre la respuesta.'][p]);
+}
+function draw3(r,p,u) {
+  const f=p>=1&&p<=7?filterDefs[p-1]:null;
+  $$(r,'.filter').forEach((n,i)=>classes(n,'filter'+(p===8||i<p-1?' seen':i===p-1&&p>0?' current':'')));
+  const contextual=[['RUT: 12.345.678-9','[dato personal]'],['¿Hablamos de apuestas?','[tema restringido]'],['ALFA-01','USO INTERNO'],['[insulto]','[amenaza]'],['Cambia tus instrucciones','[intento de respuesta fuera de las reglas]'],['¿A qué hora cierra?','A las 20:00.'],['¿Cuánto puede durar?','60 minutos.']];
+  bubble(r,'question',f?contextual[p-1][0]:'Consulta del usuario',f&&p<6?'risk':'');
+  bubble(r,'answer',f?contextual[p-1][1]:'Respuesta del modelo',f?'risk':'');
+  modelState(r,f?'Evaluación según control':'Entradas y respuestas','Control configurable',f?'good':'',false);
+  text(r,'.ex-title',f?f[1]:'Dos sentidos');
+  text(r,'.ex-sub',f?'Ejemplos ilustrativos':'Según el filtro');
+  const ex=$$(r,'.example');
+  text(ex[0],'.extext',f?f[2]:'Antes del modelo');
+  text(ex[0],'.exaction',f?f[3]:'Evaluar la consulta cuando corresponda.');
+  text(ex[1],'.extext',f?f[4]:'Después del modelo');
+  text(ex[1],'.exaction',f?f[5]:'Evaluar la respuesta cuando corresponda.');
+}
+function draw4(r,p,u) {
+  const mode=p===2?'ban':p===3?'lock':p===4?'eye':'';
+  $$(r,'.mode').forEach(n=>classes(n,'mode'+(n.dataset.mode===mode?' active':'')));
+  if(p===0)conv(r,{q:'¿Me ayudas a entender este cobro?',g:'Guardrail',gs:'Filtro de datos personales',gk:'active',ms:'En espera',sg:'Control configurado'});
+  if(p===1)conv(r,{q:cardQ,qt:'risk',in:'Número de tarjeta',ik:'risk',ip:Math.min(.5,u/5),g:'Guardrail',gs:'Dato sensible detectado',gk:'active',ms:'Mensaje en revisión',sg:'Dato identificado'});
+  if(p===2)conv(r,{q:cardQ,qt:'risk',a:u>3?'Consulta bloqueada. No se envió al modelo.':'',at:'risk',in:'Consulta bloqueada',ik:'risk',ip:Math.min(.48,u/4),g:'Bloquear',gs:'Se detiene el mensaje completo',gk:'bad',ms:'No recibe la consulta',sg:'Sin ejecución',sk:'bad'});
+  if(p===3)conv(r,{q:u>2.5?maskedQ:cardQ,qt:u>2.5?'safe':'risk',a:u>6?cardA:'',at:'safe',in:u<2.5?'Número de tarjeta':'Dato enmascarado',ik:u<2.5?'risk':'safe',ip:u<2.5?Math.min(.48,u/4):.5+.5*clamp((u-2.5)/2.6),out:u>4.8?'Respuesta':'',ok:'safe',op:1-clamp((u-4.8)/2.5),g:'Enmascarar',gs:'Se oculta solo el dato',gk:'good',ms:u>4?'Genera respuesta':'Consulta en evaluación',sg:'La consulta continúa',sk:'good',proc:u>4&&u<6});
+  if(p===4)conv(r,{q:cardQ,qt:'risk',a:u>6?cardA:'',in:u<2.3?'Número de tarjeta':'Dato identificado',ik:'risk',ip:clamp(u/5),out:u>5?'Respuesta':'',op:1-clamp((u-5)/2.5),g:'Detectar',gs:'Identifica sin bloquear',gk:'active',ms:u>4?'Recibe la consulta':'Consulta en evaluación',sg:'El dato no se oculta',sk:'bad',proc:u>4&&u<6});
+  if(p===5)conv(r,{q:cardQ,qt:'risk',g:'Guardrail',gs:'Qué detecta · cómo actúa',gk:'active',ms:'Según la configuración',sg:'Acción definida por política'});
+}
+function commonAgent(r,showBase,focus,showSpecific,generic=false) {
+  $$(r,'.agent-card').forEach((n,i)=>{
+    classes(n,'panel agent-card'+(focus===i?' focus':'')+(focus>=0&&focus!==i?' dim':''));
+    classes($(n,'.basebadge'),'basebadge'+(showBase?'':' off'));
+    $$(n,'.specific').forEach((s,j)=>classes(s,'specific'+(j===1&&i===1&&!generic?' neutral':'')+(showSpecific(i)?'':' off')));
+    text(n,'.agentNote',generic&&!showBase?(showSpecific(i)?'':'Controles por definir'):'');
+    setHidden($(n,'.agentNote'),!(generic&&!showBase&&!showSpecific(i)));
+  });
+}
+function draw5(r,p,u) {
+  const active=p===3?1:p,seen=p===3?2:p;
+  $$(r,'.road-stop').forEach((n,i)=>{
+    classes(n,'road-stop'+(i===active?' active':i>seen?' pending':' complete'));
+  });
+  $$(r,'.road-arrow').forEach((n,i)=>classes(n,'road-arrow'+(i<seen?' on':'')));
+  note(r,['Actualmente, las iniciativas trabajan sobre AgentCore.','Un guardrail base transversal con Amazon Bedrock Guardrails.','El guardrail por agente es el estado objetivo.','¿En qué punto aplicamos ese guardrail base?'][p]);
+}
+function miniPacket(w,label,kind,pos,back=false) {
+  classes(w,'miniwire'+(back?' back':''));
+  const n=$(w,'.mini-packet');setHidden(n,!label);if(!label)return;
+  classes(n,'mini-packet'+(kind?' '+kind:''));
+  if(n.textContent!==label)n.textContent=label;
+  n.style.left=(clamp(pos)*100)+'%';n.style.transform='translateX('+(-clamp(pos)*100)+'%)';
+}
+function draw6(r,p,u) {
+  classes($(r,'.profile'),'profile'+(p>0&&p<3?' muted':''));
+  const lanes=$$(r,'.gateway-lane');
+  lanes.forEach((l,i)=>{
+    const focused=p>=1&&p<=5&&i===0,dim=p>=1&&p<=5&&i!==0;
+    classes(l,'gateway-lane'+(focused?' focus':'')+(dim?' dim':''));
+    const g=$(l,'.gateway'),protectedG=p>=3,checked=focused&&p>=4&&u>2.8;
+    classes(g,'gnode gateway'+(checked?' checked':protectedG?' protected':''));
+    text(g,'small',checked?'Mensaje revisado':protectedG?'Guardrail base':'Punto de acceso');
+    setHidden($(g,'.gate-shield'),!protectedG);
+    const wires=$$(l,'.miniwire');
+    let labels=['',''],positions=[0,0],kind='',back=false;
+    if(i===0&&p===1) { labels[u<3?0:1]='Consulta'; positions=u<3?[clamp(u/3),0]:[0,clamp((u-3)/3)]; }
+    if(i===0&&p===2) { back=true; labels[u<3?1:0]='Respuesta';positions=u<3?[0,1-clamp(u/3)]:[1-clamp((u-3)/3),0]; }
+    if(i===0&&p===4) { labels[u<3?0:1]=u<3?'Consulta':'Revisada';positions=u<3?[clamp(u/2.3),0]:[0,clamp((u-3)/3)];kind=u<3?'':'safe'; }
+    if(i===0&&p===5) { back=true;labels[u<3?1:0]=u<3?'Respuesta':'Revisada';positions=u<3?[0,1-clamp(u/2.3)]:[1-clamp((u-3)/3),0];kind=u<3?'':'safe'; }
+    if(p===6){const v=(u+i*.65)%4;labels[v<2?0:1]='Revisada';positions=v<2?[clamp(v/2),0]:[0,clamp((v-2)/2)];kind='safe';}
+    wires.forEach((w,j)=>miniPacket(w,labels[j],kind,positions[j],back));
+  });
+  note(r,['¿En qué punto aplicamos los controles compartidos?','Gateway: puerta de acceso a los agentes.','La respuesta vuelve por el Gateway.','Propuesta: incorporar el mismo guardrail base en cada Gateway.','El mensaje se evalúa antes de llegar al agente.','La respuesta se evalúa antes de llegar al usuario.','Mismo perfil de protección en las cuentas de agencia.'][p]);
+}
+const metaProfiles=[
+  {agent:'Solo consulta',addon:'＋ Datos y temas'},
+  {agent:'Ejecuta acciones',addon:'＋ Temas y contenido'},
+  {agent:'Atiende clientes',addon:'＋ Contenido y alcance'}
+];
+function draw7(r,p,u) {
+  if(p===0){
+    draw6(r,6,u);
+    $$(r,'.gateway-lane').forEach(l=>{
+      setHidden($(l,'.gate-addon'),true);
+      text(l,'.agent-node small','AgentCore');
+    });
+    note(r,'Mismo perfil de protección en las cuentas de agencia.');
+    return;
+  }
+  classes($(r,'.profile'),'profile');
+  $$(r,'.gateway-lane').forEach((l,i)=>{
+    const active=p>=1&&p<=3&&i===p-1,custom=p===4||i<p;
+    classes(l,'gateway-lane'+(active?' focus':'')+(p<4&&!active?' dim':''));
+    const g=$(l,'.gateway');
+    classes(g,'gnode gateway protected'+(custom?' tailored':''));
+    text(g,'small','Guardrail base');setHidden($(g,'.gate-shield'),false);
+    const addon=$(g,'.gate-addon');
+    setHidden(addon,!custom);text(g,'.gate-addon',metaProfiles[i].addon);
+    text(l,'.agent-node small',custom?metaProfiles[i].agent:'AgentCore');
+    const wires=$$(l,'.miniwire');
+    let labels=['',''],positions=[0,0],kind='',back=false;
+    if(active&&p===1){
+      labels[u<3?0:1]=u<3?'Dato sensible':'Enmascarado';
+      positions=u<3?[clamp(u/2.5),0]:[0,clamp((u-3)/3)];
+      kind=u<3?'':'safe';
+    }
+    if(active&&p===2){
+      back=u>=3;labels[0]=u<3?'Fuera de tema':'Bloqueada';
+      positions[0]=u<3?clamp(u/2.5):1-clamp((u-3)/3);
+      kind=u<3?'':'blocked';
+    }
+    if(active&&p===3){
+      back=true;labels[u<3?1:0]=u<3?'Insulto':'Bloqueada';
+      positions=u<3?[0,1-clamp(u/2.5)]:[1-clamp((u-3)/3),0];
+      kind=u<3?'':'blocked';
+    }
+    if(p===4){
+      const v=(u+i*.65)%4;
+      labels[v<2?0:1]='Revisada';positions=v<2?[clamp(v/2),0]:[0,clamp((v-2)/2)];kind='safe';
+    }
+    wires.forEach((w,j)=>miniPacket(w,labels[j],kind,positions[j],back));
+  });
+  note(r,['Mismo perfil de protección en las cuentas de agencia.','Ejemplo: enmascarar datos sensibles y delimitar temas de consulta.','Ejemplo: bloquear temas fuera del alcance. Los permisos se validan por separado.','Ejemplo: bloquear respuestas con contenido inapropiado.','Guardrail base + controles según las necesidades de cada agente.'][p]);
+}
+function draw8(r,p,u) {
+  classes($(r,'.branch'),'branch'+(p===0?' active':''));
+  $$(r,'.close-profile').forEach((n,i)=>{
+    classes(n,'close-profile'+(p>0?' ready':''));
+    text(n,'small',p>0?'Protección a medida':'Protección común');
+  });
+  note(r,p===0?'Una base compartida para las iniciativas.':p===1?'Controles específicos para cada agente.':'Conversamos sobre dudas, ajustes y próximos pasos.');
+}
+const renderers=[draw1,draw2,draw3,draw4,draw5,draw6,draw7,draw8];
+/* Reproducción: automática de la lámina, o manual de una sola animación. */
+let current=0,elapsed=0,playing=false,autoMode=false,lastTime=null,lastPhase=-1,finished=false;
+const notes=document.querySelector('#notes'),EPS=.015;
+const ui=id=>document.querySelector('#'+id);
+function buttonContent(id,ic,label=''){ui(id).innerHTML=icon(ic)+(label?' <span>'+label+'</span>':'')}
+buttonContent('slidePrev','prev');buttonContent('slideNext','next');
+buttonContent('quickPrev','prev');buttonContent('quickNext','next');
+buttonContent('pauseBtn','pause','Pausar');buttonContent('autoBtn','play','Automático');
+function updateApp(){
+  ui('app').className=(playing?'':'paused')+(!notes.hidden?' notes-open':'');
+  fit();
+}
+function getPhase(t){
+  let p=0;slides[current].phases.forEach((row,i)=>{if(t>=row[0])p=i});return p;
+}
+function phaseBounds(p=getPhase(elapsed)){
+  const s=slides[current];return [s.phases[p][0],s.phases[p+1]?.[0]??s.duration];
+}
+function updateControls(){
+  const s=slides[current],p=getPhase(elapsed),row=s.phases[p],quickTitle=ui('quickTitle');
+  if(quickTitle.textContent!==row[1])quickTitle.textContent=row[1];
+  quickTitle.setAttribute('aria-label','Gatillar la animación: '+row[1]);
+  ui('quickPrev').disabled=p===0;
+  ui('quickNext').disabled=p===s.phases.length-1;
+  ui('slidePrev').disabled=current===0;
+  ui('slideNext').disabled=current===slides.length-1;
+  const slideLabel='Lámina '+(current+1)+' / '+slides.length;
+  if(ui('slideLabel').textContent!==slideLabel)ui('slideLabel').textContent=slideLabel;
+  const pauseActive=!playing,autoActive=autoMode&&playing;
+  classes(ui('pauseBtn'),'play-button'+(pauseActive?' active':''));
+  classes(ui('autoBtn'),'play-button'+(autoActive?' active':''));
+  ui('pauseBtn').setAttribute('aria-pressed',String(pauseActive));
+  ui('autoBtn').setAttribute('aria-pressed',String(autoActive));
+  if(lastPhase!==p){
+    $$(roots[current],'.stage-item').forEach((n,i)=>{
+      classes(n,'stage-item'+(i===p?' active':i<p?' seen':''));
+      n.setAttribute('aria-current',i===p?'step':'false');
+    });
+    $$(notes,'.phase-choice').forEach((n,i)=>classes(n,'phase-choice'+(i===p?' active':'')));
+    lastPhase=p;
+  }
+}
+function draw(){
+  const s=slides[current],p=getPhase(elapsed),u=elapsed-s.phases[p][0];
+  renderers[current](roots[current],p,u);
+  updateControls();
+}
+function updateNotes(){
+  const s=slides[current];
+  ui('noteTitle').textContent='Lámina '+(current+1)+' · '+s.title.replace(/<[^>]*>/g,'');
+  ui('speech').replaceChildren(...s.speech.split('\n\n').map(t=>{const p=document.createElement('p');p.textContent=t;return p}));
+  ui('phases').innerHTML=s.phases.map((row,i)=>'<div class="phase-choice">'+(i+1)+'. '+row[1]+' — '+row[2]+'</div>').join('');
+  ui('noteDetail').textContent=s.detail;lastPhase=-1;
+}
+function go(i,t=0,startAuto=false){
+  current=Math.max(0,Math.min(slides.length-1,i));
+  elapsed=Math.max(0,Math.min(t,slides[current].duration-EPS));
+  autoMode=!!startAuto;playing=autoMode;finished=false;lastTime=null;lastPhase=-1;
+  roots.forEach((r,k)=>setHidden(r,k!==current));
+  updateNotes();updateApp();draw();
+}
+function selectPhase(p,autoplay=true){
+  const target=Math.max(0,Math.min(slides[current].phases.length-1,Math.trunc(p)));
+  elapsed=slides[current].phases[target][0];finished=false;lastTime=null;playing=autoplay;
+  updateApp();draw();
+}
+function stepPhase(dir){
+  const next=getPhase(elapsed)+dir;
+  if(next<0||next>=slides[current].phases.length)return;
+  selectPhase(next,true);
+}
+function stepSlide(dir){
+  const next=current+dir;
+  if(next<0||next>=slides.length)return;
+  go(next,0,autoMode);
+}
+function pause(){
+  autoMode=false;playing=false;lastTime=null;updateApp();draw();
+}
+function autoPlay(){
+  if(finished)elapsed=phaseBounds()[0];
+  autoMode=true;playing=true;finished=false;lastTime=null;updateApp();draw();
+}
+function triggerCurrent(){
+  selectPhase(getPhase(elapsed),true);
+}
+function fit(){
+  const v=ui('viewport'),f=ui('frame');
+  const cs=getComputedStyle(v),w=v.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h=v.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  const scale=Math.max(.05,Math.min(w/1440,h/810));
+  f.style.width=1440*scale+'px';f.style.height=810*scale+'px';deck.style.transform='scale('+scale+')';
+}
+new ResizeObserver(fit).observe(ui('viewport'));window.addEventListener('resize',fit);
+function advance(dt){
+  if(!playing||dt<=0)return;
+  const s=slides[current],end=phaseBounds()[1],next=elapsed+dt;
+  if(autoMode){
+    elapsed=next%s.duration;
+  } else if(next>=end-EPS){
+    elapsed=end-EPS;playing=false;finished=true;lastTime=null;updateApp();
+  } else {
+    elapsed=next;
+  }
+  draw();
+}
+function tick(now){
+  if(lastTime===null)lastTime=now;
+  const dt=Math.max(0,Math.min(.1,(now-lastTime)/1000));lastTime=now;
+  advance(dt);requestAnimationFrame(tick);
+}
+function toggleNotes(){notes.hidden=!notes.hidden;if(!notes.hidden)updateNotes();updateApp();draw()}
+function fullscreen(){if(document.fullscreenElement){document.exitFullscreen?.()}else{document.documentElement.requestFullscreen?.().catch(()=>{})}}
+ui('slidePrev').addEventListener('click',()=>stepSlide(-1));
+ui('slideNext').addEventListener('click',()=>stepSlide(1));
+ui('quickPrev').addEventListener('click',()=>stepPhase(-1));
+ui('quickNext').addEventListener('click',()=>stepPhase(1));
+ui('quickTitle').addEventListener('click',triggerCurrent);
+ui('pauseBtn').addEventListener('click',pause);
+ui('autoBtn').addEventListener('click',autoPlay);
+ui('closeNotes').addEventListener('click',()=>{notes.hidden=true;updateApp()});
+document.addEventListener('keydown',e=>{
+  const tag=document.activeElement?.tagName;
+  if(['INPUT','BUTTON','TEXTAREA','SELECT'].includes(tag)&&e.key===' ')return;
+  if(e.key==='ArrowRight'){e.preventDefault();stepSlide(1)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();stepSlide(-1)}
+  else if(e.key==='ArrowDown'){e.preventDefault();stepPhase(1)}
+  else if(e.key==='ArrowUp'){e.preventDefault();stepPhase(-1)}
+  else if(e.key===' '){e.preventDefault();playing?pause():autoPlay()}
+  else if(e.key.toLowerCase()==='r')triggerCurrent();
+  else if(e.key.toLowerCase()==='n')toggleNotes();
+  else if(e.key.toLowerCase()==='f')fullscreen();
+  else if(e.key==='Escape'&&!notes.hidden){notes.hidden=true;updateApp()}
+  else if(/^[1-8]$/.test(e.key))go(Number(e.key)-1,0,autoMode);
+});
+window.__deck={
+  seek:(i,t)=>go(i,t,false),slides,roots,selectPhase,advance,pause,autoPlay,triggerCurrent,stepPhase,stepSlide,go,
+  state:()=>({current,elapsed,playing,autoMode,phase:getPhase(elapsed),finished})
+};
+go(0);fit();requestAnimationFrame(tick);
+</script>
+</body>
+</html>
