@@ -1,65 +1,48 @@
-Lámina 1 — ¿Qué es un guardrail?
-¿Qué es un guardrail? Para entenderlo, pensemos en algo sencillo. Supongamos que queremos ofrecerles a nuestros clientes un asistente de inteligencia artificial para gestionar reembolsos.
+Lámina 1. Guardrails para la IA
+Cuando utilizamos una herramienta como ChatGPT o cualquier chatbot de inteligencia artificial, básicamente interactuamos con un asistente al que le hacemos una pregunta y nos entrega una respuesta.
 
-Hasta aquí sabemos para qué queremos utilizar nuestro asistente. Pero también necesitamos establecer ciertos límites: qué información puede recibir, de qué temas puede hablar y qué información puede compartir con nuestros clientes.
+Este es el flujo tradicional de interacción con la IA, pero ¿cómo establecemos límites sobre lo que se le puede preguntar y lo que puede responder?
 
-Ahora bien, ¿cómo hacemos para que estos límites se respeten? Incorporamos un punto de control que revise tanto la información que recibe el modelo de inteligencia artificial como la que este devuelve.
+Es aquí donde entra el concepto de guardrail, que podemos entender como una capa de seguridad que nos permite establecer y aplicar lineamientos sobre las preguntas que recibe la IA y las respuestas que entrega.
+Lámina 2. ¿Qué es un guardrail y qué puede evaluar?
+Para establecer estos límites, los guardrails cuentan con distintos controles que podemos configurar según lo que necesitemos proteger.
 
-Ese punto de control es lo que conocemos como guardrail.
+Por ejemplo, podemos identificar datos personales, restringir ciertos temas de conversación, filtrar palabras y contenido inapropiado e incluso detectar intentos de manipular las instrucciones del modelo.
 
-Lámina 2 — ¿Cómo aplicaremos los guardrails?
-Ahora pensemos un poco más allá de nuestro asistente de reembolsos. El día de mañana podríamos tener un asistente para créditos, otro para inversiones y muchos más.
+También podemos evaluar si las respuestas están fundamentadas en la información que le proporcionamos al modelo o si cumplen con determinadas reglas que hemos definido.
 
-Cada uno tendrá una función diferente y, por lo tanto, necesitará sus propios límites. Pero también hay información que queremos proteger independientemente de lo que haga cada asistente.
+Dependiendo del control, podemos revisar la consulta antes de que llegue al modelo, la respuesta antes de que llegue al usuario, o ambas.
+Lámina 3. Nuestra estrategia de guardrails
+Si llevamos lo que acabamos de ver al contexto del banco, hoy todas nuestras iniciativas de inteligencia artificial se están desplegando sobre una misma plataforma, Amazon Bedrock AgentCore.
 
-¿Por qué no comenzar por ahí?
+Sin embargo, actualmente no contamos con una capa de seguridad transversal que nos permita aplicar estos controles a todas nuestras iniciativas.
 
-Nuestra propuesta es partir con un guardrail base, que reúna aquellas reglas de protección que queremos aplicar a todos nuestros asistentes.
+Para abordar esta necesidad, vamos a aprovechar una capacidad que AWS ya nos ofrece, Amazon Bedrock Guardrails.
 
-Este será nuestro táctico. A medida que vayamos conociendo las necesidades de cada asistente, podremos incorporar reglas más específicas, hasta llegar a nuestra meta: los guardrails de aplicación.
+Como primer paso, lo que buscamos es definir un guardrail base que nos permita aplicar los mismos lineamientos de seguridad a todas las iniciativas.
 
-Lámina 3 — ¿Cómo lo llevaremos a la práctica?
-Para llevar esta propuesta a la práctica, volvamos a nuestro asistente de reembolsos.
+Ahora bien, ¿en qué punto incorporamos esta capa de seguridad?
+Lámina 4. Táctico: un guardrail base en todos los Gateway
+Si lo que buscamos es aplicar un mismo conjunto de controles de seguridad a todos nuestros agentes, necesitamos definir en qué punto de la interacción vamos a aplicar esos controles.
 
-Dentro de AWS contamos con un servicio llamado AgentCore, que es donde funciona nuestro asistente, y otro llamado Bedrock, que nos permite acceder a los modelos de inteligencia artificial.
+En nuestra arquitectura contamos con un componente llamado Gateway, que podemos entender como una puerta de acceso a través de la cual canalizamos las solicitudes hacia nuestros agentes y recibimos sus respuestas.
 
-Es precisamente Bedrock el que nos ofrece la posibilidad de configurar distintos filtros para establecer los límites de los que venimos hablando.
+Es precisamente en este punto donde proponemos incorporar nuestro guardrail base, de manera que podamos revisar las consultas antes de que lleguen al agente y las respuestas antes de que lleguen al usuario o servicio.
 
-De todos estos filtros, comenzaremos por aquellos que nos permiten proteger información sensible, detectar contenido dañino e identificar intentos de manipular las instrucciones del modelo.
+De esta forma, buscamos que cada nueva iniciativa cuente con los mismos lineamientos de seguridad, a través de su Gateway.
+Lámina 5. Meta: evolución de la protección
+Con el táctico, lo que buscamos es que todas las iniciativas cuenten con un mismo guardrail base.
 
-¿Y cómo hacemos para que todos nuestros asistentes utilicen esta protección?
+Pero no todos los agentes hacen lo mismo. Algunos pueden consultar información, otros ejecutar operaciones o interactuar directamente con nuestros clientes. ¿Es suficiente la misma protección para todos?
 
-AWS nos permite hacerlo de forma centralizada, aplicando nuestro guardrail base a las llamadas a los modelos de Bedrock en las cuentas que definamos, sin depender de que cada equipo lo configure por separado.
+Para evolucionar esta solución estamos evaluando dos caminos: incorporar una herramienta externa o ajustar la configuración de los guardrails según las capacidades y riesgos de cada agente.
 
-Lámina 4 — Del alta a producción
-Ya tenemos una protección común para nuestros asistentes, pero recordemos que nuestra meta es llegar a los guardrails de aplicación.
+Más allá de la alternativa que definamos, la meta es contar con una protección acorde a las necesidades de cada iniciativa.
+Lámina 6. Cierre
+Si volvemos al ejemplo con el que comenzamos, lo que buscamos es establecer límites sobre las interacciones que tenemos con la inteligencia artificial.
 
-¿Cómo sabemos qué protecciones necesita cada asistente?
+Nuestra propuesta es comenzar con una protección común para todos nuestros agentes y evolucionar hacia una protección ajustada a las necesidades de cada uno.
 
-Volvamos a nuestro asistente de reembolsos. Para definir sus límites, primero necesitamos conocer qué información maneja, qué temas debe abordar, si consulta documentos, qué herramientas utiliza y con qué modelo funciona.
+De esta manera, buscamos acompañar el crecimiento de nuestras iniciativas de inteligencia artificial desde la perspectiva de seguridad.
 
-A partir de estas respuestas podremos definir las protecciones que necesita nuestro asistente.
-
-Pero antes de activar estas protecciones en producción, necesitamos comprobar que funcionen correctamente. Comenzaremos detectando incumplimientos, para luego probar el bloqueo de ciertas solicitudes en un ambiente controlado.
-
-Por ejemplo, queremos comprobar que nuestro asistente bloquee una solicitud que contenga un PIN ficticio, pero que siga atendiendo normalmente una solicitud de reembolso.
-
-La idea es proteger al asistente sin afectar la función para la que fue creado.
-
-Lámina 5 — ¿Cuánto cuesta proteger nuestros asistentes?
-Volvamos a nuestro asistente de reembolsos. Cada vez que un cliente realiza una consulta, nuestro guardrail revisa tanto la información que recibe el modelo como la respuesta que este genera.
-
-¿Y qué nos cobra AWS por hacer estas revisiones? Principalmente, dos cosas: la cantidad de texto que revisamos y los filtros que utilizamos.
-
-Supongamos que nuestro asistente recibe 1.000 consultas con solicitudes y respuestas cortas. En este escenario, aplicar los filtros de nuestro guardrail base tendría un costo de 0,50 dólares.
-
-Si además incorporamos protecciones específicas para nuestro asistente de reembolsos, como restringir ciertos temas y comprobar sus respuestas contra nuestros documentos, sumaríamos otros 0,40 dólares.
-
-En este ejemplo, proteger 1.000 consultas nos costaría 0,90 dólares. Si llevamos el mismo escenario a 100.000 consultas mensuales, estaríamos hablando de 90 dólares al mes exclusivamente en guardrails.
-
-Ahora bien, para comenzar a implementar nuestra propuesta, necesitamos tomar cuatro decisiones:
-- Qué protecciones formarán parte de nuestra base.
-- En qué región y con qué nivel de protección las aplicaremos.
-- Cómo revisaremos las herramientas que utilizan nuestros asistentes.
-- Qué pruebas realizaremos antes de llevarlos a producción.
-Con estas decisiones podremos comenzar a implementar nuestro táctico y avanzar progresivamente hacia nuestro objetivo.
+Duración estimada del relato completo: entre 4 y 5 minutos, sin contar las pausas para acompañar las animaciones o responder preguntas.
